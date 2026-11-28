@@ -91,7 +91,7 @@ class CentralVerifiedLicenseDeliveryServiceTest extends TestCase
         $this->assertDatabaseCount('central_license_check_state',1);
         $this->assertSame('2026-10-17T23:00:01Z',
             (new DateTimeImmutable(DB::table('central_license_check_state')
-                ->value('last_online_verified_at')))->format('Y-m-d\TH:i:s\Z'));
+                ->value('last_online_verified_at')))->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z'));
         $this->assertDatabaseCount('finance_journals',0);
     }
 
@@ -143,7 +143,7 @@ class CentralVerifiedLicenseDeliveryServiceTest extends TestCase
         $this->assertDatabaseCount('central_signed_license_cache',1);
         $this->assertSame('2026-10-17T23:00:30Z',
             (new DateTimeImmutable(DB::table('central_license_check_state')
-                ->value('last_online_verified_at')))->format('Y-m-d\TH:i:s\Z'));
+                ->value('last_online_verified_at')))->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z'));
         $before=DB::table('central_signed_license_cache')->value('envelope_sha256');
         try {
             $service->verifyExisting($newReceipt,$customer,'hall.example.test',
@@ -153,7 +153,7 @@ class CentralVerifiedLicenseDeliveryServiceTest extends TestCase
         $this->assertSame($before,DB::table('central_signed_license_cache')->value('envelope_sha256'));
         $this->assertSame('2026-10-17T23:00:30Z',
             (new DateTimeImmutable(DB::table('central_license_check_state')
-                ->value('last_online_verified_at')))->format('Y-m-d\TH:i:s\Z'));
+                ->value('last_online_verified_at')))->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z'));
         $this->assertDatabaseCount('finance_journals',0);
     }
 
