@@ -9,6 +9,7 @@ test('active manager session is denied immediately after Owner revocation', asyn
   test.setTimeout(360_000);
   const managerContext=await browser.newContext();
   const manager=await managerContext.newPage();
+  await manager.waitForTimeout(65_000);
   await login(manager,'browser-e2e-inventory-manager-a@example.test','synthetic-inventory-manager-a-only','JBSWY3DPEHPK3PXP');
   await manager.goto('/admin/hall-inventory');
   await expect(manager.getByRole('heading',{name:'Hall Inventory'})).toBeVisible({timeout:20000});
