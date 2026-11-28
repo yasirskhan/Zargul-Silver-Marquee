@@ -48,6 +48,27 @@ class WebsiteWorkspaceLivewireTest extends TestCase
         return [$company, $actor, $pageId];
     }
 
+
+    public function test_owner_creates_first_page_when_active_website_has_zero_pages(): void
+    {
+        $company = Company::create(['name' => 'First Page Venue', 'slug' => 'first-page-venue']);
+        $owner = User::create(['name' => 'First Page Owner', 'email' => 'first-page-owner@example.test', 'password' => 'test-only']);
+        $owner->markEmailAsVerified();
+        CompanyMembership::create(['company_id' => $company->id, 'user_id' => $owner->id, 'role' => 'owner']);
+        DB::table('websites')->insert(['id' => (string) Str::uuid(), 'company_id' => $company->id, 'name' => 'First Page Site']);
+        $this->assertSame(0, DB::table('site_pages')->count());
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $this->be($owner);
+        Livewire::test(WebsiteWorkspace::class)
+            ->set('newPageSlug', 'halls')
+            ->set('newPageTitle', 'Home')
+            ->set('newPageReason', 'Create the first public home page')
+            ->call('createNewPage')
+            ->assertHasNoErrors();
+        $this->assertSame(1, DB::table('site_pages')->where('company_id', $company->id)->count());
+        $this->assertSame('/halls', DB::table('site_pages')->where('company_id', $company->id)->value('slug'));
+    }
+
     public function test_owner_edits_typed_blocks_and_publishes_saved_snapshot(): void
     {
         [$company, , $pageId] = $this->fixture(true);

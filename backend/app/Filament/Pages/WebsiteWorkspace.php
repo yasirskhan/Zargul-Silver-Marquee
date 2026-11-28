@@ -197,6 +197,10 @@ final class WebsiteWorkspace extends Page
 
     public function createNewPage(): void
     {
+        if ($this->currentPage() === null) {
+            $this->createFirstPage();
+            return;
+        }
         [$actor, $page] = $this->authorizeSelectedPage('update');
         $this->checkEditorSnapshot($page);
         $this->validate([
