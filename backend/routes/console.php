@@ -538,6 +538,8 @@ Artisan::command('venuedesk:test-license-window {mode}', function (string $mode)
         'grace' => $now->sub(new \DateInterval('P1D')),
         'expired' => $now->sub(new \DateInterval('P10D')),
         'warning' => $now->add(new \DateInterval('P10D')),
+        'warning16' => $now->add(new \DateInterval('P16D')),
+        'warning15' => $now->add(new \DateInterval('P15D')),
         default => $now->add(new \DateInterval('P1Y')),
     };
     $grant = [

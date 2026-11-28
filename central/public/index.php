@@ -154,6 +154,6 @@ try {
     reply($e->httpStatus, ['api_version' => 'v1', 'error' => $e->errorCode]);
 } catch (Throwable $e) {
     // Keep database and signing details out of externally-visible responses.
-    error_log('Central installation API failure: '.get_class($e).' '.$e->getMessage().' '.$e->getFile().':'.$e->getLine());
+    error_log('Central installation API failure: '.get_class($e));
     reply(500, ['api_version' => 'v1', 'error' => 'internal_error']);
 }
