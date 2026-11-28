@@ -457,6 +457,71 @@ Artisan::command('venuedesk:issue-owner-bootstrap {--company=} {--name=} {--emai
     $this->line(rtrim((string) config('app.url'), '/').'/install/owner/'.$issued['token']);
     return 0;
 })->purpose('Issue a one-time first-Owner bootstrap link');
+Artisan::command('venuedesk:test-license-bootstrap {--domain=wizard.localhost}', function (): int {
+    if (! app()->environment('testing') || ! filter_var(env('VENUE_SYNTHETIC_LICENSE_BOOTSTRAP'), FILTER_VALIDATE_BOOL)) {
+        $this->error('synthetic license bootstrap is disabled');
+        return 1;
+    }
+    $privateFile = storage_path('app/browser-e2e-license-private.key');
+    $publicFile = storage_path('app/browser-e2e-license-public.key');
+    if (! is_file($privateFile) || ! is_file($publicFile)) { $this->error('test signing keys missing'); return 1; }
+    $company = \Illuminate\Support\Facades\DB::table('companies')->where('is_active', true)->orderBy('id')->first();
+    if (! $company) { $this->error('no active company'); return 1; }
+    $identity = \Illuminate\Support\Facades\DB::table('central_installation_identity')->where('singleton_id', 1)->first();
+    $installationId = $identity?->installation_id;
+    if (! $installationId) {
+        $installationId = (string) \Illuminate\Support\Str::uuid();
+        $keypair = sodium_crypto_sign_keypair();
+        $public = rtrim(strtr(base64_encode(sodium_crypto_sign_publickey($keypair)), '+/', '-_'), '=');
+        $secret = rtrim(strtr(base64_encode(sodium_crypto_sign_secretkey($keypair)), '+/', '-_'), '=');
+        \Illuminate\Support\Facades\DB::table('central_installation_identity')->insert([
+            'singleton_id' => 1, 'installation_id' => $installationId,
+            'ed25519_public_key' => $public,
+            'encrypted_private_key' => \Illuminate\Support\Facades\Crypt::encryptString($secret),
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+    $binding = \Illuminate\Support\Facades\DB::table('central_installation_activation')->where('singleton_id', 1)->first();
+    if (! $binding) {
+        $customerId = (string) \Illuminate\Support\Str::uuid();
+        \Illuminate\Support\Facades\DB::table('central_installation_activation')->insert([
+            'singleton_id' => 1, 'installation_id' => $installationId,
+            'customer_id' => $customerId, 'approved_domain' => (string) $this->option('domain'),
+            'status' => 'registered_pending_license', 'central_registered_at' => now(),
+            'company_id' => $company->id, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $binding = \Illuminate\Support\Facades\DB::table('central_installation_activation')->where('singleton_id', 1)->first();
+    }
+    if (\Illuminate\Support\Facades\DB::table('central_signed_license_cache')->where('singleton_id', 1)->exists()) {
+        $this->info('license cache already present');
+        return 0;
+    }
+    $private = base64_decode(strtr(trim(file_get_contents($privateFile)), '-_', '+/'), true);
+    if ($private === false || strlen($private) !== SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) { $this->error('invalid test private key'); return 1; }
+    $b64 = static fn (string $raw): string => rtrim(strtr(base64_encode($raw), '+/', '-_'), '=');
+    $now = now()->toDateTimeImmutable();
+    $licenseId = (string) \Illuminate\Support\Str::uuid();
+    $grant = [
+        'api_version' => 'v1', 'issuer' => 'HAFZATECH', 'product' => 'VenueDesk',
+        'license_id' => $licenseId, 'installation_id' => $binding->installation_id,
+        'customer_id' => $binding->customer_id, 'revision' => 1,
+        'term_months' => 12, 'edition' => 'standard',
+        'approved_domains' => [$binding->approved_domain],
+        'not_before' => $now->sub(new \DateInterval('P2Y'))->format('Y-m-d\TH:i:s\Z'),
+        'expires_at' => $now->add(new \DateInterval('P1Y'))->format('Y-m-d\TH:i:s\Z'),
+        'limits' => ['max_halls' => 5, 'max_staff' => 20],
+        'features' => ['booking' => true, 'inventory' => true, 'finance' => true],
+    ];
+    $raw = json_encode($grant, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    app(\App\Services\CentralSignedLicenseCache::class)->accept([
+        'key_id' => 'browser-e2e-fixture', 'payload' => $b64($raw),
+        'signature' => $b64(sodium_crypto_sign_detached(
+            "HAFZATECH-LICENSE-GRANT-V1\n".$raw, $private)),
+    ], $binding->customer_id, $binding->approved_domain, $now);
+    $this->info('synthetic license accepted for '.$binding->approved_domain);
+    return 0;
+})->purpose('Create verified synthetic license binding for isolated acceptance');
+
 Artisan::command('venuedesk:test-license-window {mode}', function (string $mode): int {
     if (! app()->environment('testing')) { $this->error('test only'); return 1; }
     $privateFile = storage_path('app/browser-e2e-license-private.key');
