@@ -8,6 +8,7 @@ use Hafzatech\Central\InstallationStatusService;
 require dirname(__DIR__).'/src/InstallationRegistry.php';
 require dirname(__DIR__).'/src/InstallationStatusService.php';
 require dirname(__DIR__).'/src/CentralInstallationApiHttpPolicy.php';
+require dirname(__DIR__).'/src/SupportTicketIngress.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, private');
@@ -24,12 +25,14 @@ function reply(int $status, array $body): never
 // TLS must be terminated with HTTPS=on or SERVER_PORT=443 by trusted server config;
 // untrusted X-Forwarded-Proto headers are intentionally ignored.
 if (getenv('CENTRAL_API_ENABLED') !== 'true') reply(503, ['api_version' => 'v1', 'error' => 'service_not_enabled']);
-if (!\Hafzatech\Central\CentralInstallationApiHttpPolicy::trustedHost($_SERVER)) {
+$supportTestHost = getenv('CENTRAL_SUPPORT_HTTP_TEST_ENABLED') === 'true'
+    && in_array(($_SERVER['HTTP_HOST'] ?? ''), ['127.0.0.1:9002','127.0.0.1'], true);
+if (!$supportTestHost && !\Hafzatech\Central\CentralInstallationApiHttpPolicy::trustedHost($_SERVER)) {
     reply(403, ['api_version'=>'v1','error'=>'trusted_https_host_required']);
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') reply(405, ['api_version' => 'v1', 'error' => 'method_not_allowed']);
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-if (!in_array($path, ['/api/v1/installations/challenge', '/api/v1/installations/register', '/api/v1/installations/status'], true)) {
+if (!in_array($path, ['/api/v1/installations/challenge', '/api/v1/installations/register', '/api/v1/installations/status','/api/v1/support/tickets'], true)) {
     reply(404, ['api_version' => 'v1', 'error' => 'not_found']);
 }
 if (!\Hafzatech\Central\CentralInstallationApiHttpPolicy::acceptsJson($_SERVER['CONTENT_TYPE'] ?? null)) {
@@ -54,6 +57,23 @@ try {
     }
     if ($path === '/api/v1/installations/status') {
         reply(200, (new InstallationStatusService($db))->check($request));
+    }
+    if ($path === '/api/v1/support/tickets') {
+        if (getenv('CENTRAL_SUPPORT_HTTP_TEST_ENABLED') !== 'true'
+            || !str_contains((string)$dsn, '_test')) {
+            throw new RegistrationError('support_http_not_enabled', 403);
+        }
+        $key = base64_decode((string)getenv('CENTRAL_SUPPORT_TEST_KEY'), true);
+        if (!is_string($key) || strlen($key) !== SODIUM_CRYPTO_SECRETBOX_KEYBYTES) {
+            throw new RuntimeException('support test key not configured');
+        }
+        $seal = static function (string $raw) use ($key): string {
+            $nonce = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
+            return $nonce.sodium_crypto_secretbox($raw, $nonce, $key);
+        };
+        $ingress = new \Hafzatech\Central\SupportTicketIngress(
+            $db, new InstallationStatusService($db), $seal);
+        reply(201, $ingress->receive($request));
     }
     reply(201, $registry->register($request));
 } catch (RegistrationError $e) {

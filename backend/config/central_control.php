@@ -16,6 +16,7 @@ return [
     'support_enabled' => (bool) env('VENUE_CENTRAL_SUPPORT_ENABLED', false),
     // Dedicated HTTPS support outbox worker release; OFF independently.
     'support_delivery_enabled' => (bool) env('VENUE_CENTRAL_SUPPORT_DELIVERY_ENABLED', false),
+    'support_base_url' => env('VENUE_CENTRAL_SUPPORT_BASE_URL', 'https://lichall.hafzatech.com'),
     // Separate reply inbox/pull rollout; defaults OFF, independent of license checks.
     'support_reply_pull_enabled' => (bool) env('VENUE_CENTRAL_SUPPORT_REPLY_PULL_ENABLED', false),
     // Populate ONLY in the vendor-built installer with audited pinned Ed25519

@@ -62,7 +62,7 @@ final class CentralSupportReplyPullTransport
             $reply=Http::acceptJson()->asJson()
                 ->withOptions(['allow_redirects'=>false])
                 ->connectTimeout(3)->timeout(8)
-                ->post('https://lichall.hafzatech.com/api/v1/support/replies/pull',$payload);
+                ->post(rtrim((string) config('central_control.support_base_url'), '/').'/api/v1/support/replies/pull',$payload);
             if($reply->status()!==200) return ['state'=>'error'];
             $data=$reply->json();
             if(!is_array($data) || ($data['api_version']??null)!=='v1' ||

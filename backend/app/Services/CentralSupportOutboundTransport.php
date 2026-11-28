@@ -22,6 +22,8 @@ final class CentralSupportOutboundTransport
            config('central_control.support_delivery_enabled')!==true) {
             return ['state'=>'disabled'];
         }
+        if ((string) config('central_control.support_base_url') !== 'https://lichall.hafzatech.com'
+            && ! app()->environment('testing')) { return ['state'=>'disabled']; }
         try {
             return DB::transaction(function (): array {
                 DB::select('SELECT pg_advisory_xact_lock(708116, 1119)');
@@ -81,7 +83,7 @@ final class CentralSupportOutboundTransport
                 $response=Http::acceptJson()->asJson()
                     ->withOptions(['allow_redirects'=>false])
                     ->connectTimeout(3)->timeout(8)
-                    ->post('https://lichall.hafzatech.com/api/v1/support/tickets',$payload);
+                    ->post(rtrim((string) config('central_control.support_base_url'), '/').'/api/v1/support/tickets',$payload);
                 if(!in_array($response->status(),[200,201],true))
                     throw new InvalidArgumentException('Trusted support service unavailable.');
                 $answer=$response->json();
