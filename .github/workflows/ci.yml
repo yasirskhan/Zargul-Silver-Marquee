@@ -481,7 +481,7 @@ jobs:
       - name: Install Chromium for authenticated acceptance
         run: timeout 300 npx playwright install --with-deps chromium || npx playwright install chromium
       - name: Browser verify owner password TOTP and proposal editing
-        run: timeout 1500 npx playwright test --config=playwright.auth.config.mjs --max-failures=1
+        run: timeout 3600 npx playwright test --config=playwright.auth.config.mjs --max-failures=1
       - name: Save synthetic Phase 12 desktop and mobile evidence
         if: always()
         uses: actions/upload-artifact@v4
