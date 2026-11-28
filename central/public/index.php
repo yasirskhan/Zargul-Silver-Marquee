@@ -28,7 +28,9 @@ function reply(int $status, array $body): never
 // untrusted X-Forwarded-Proto headers are intentionally ignored.
 if (getenv('CENTRAL_API_ENABLED') !== 'true') reply(503, ['api_version' => 'v1', 'error' => 'service_not_enabled']);
 $supportTestHost = getenv('CENTRAL_SUPPORT_HTTP_TEST_ENABLED') === 'true'
-    && in_array(($_SERVER['HTTP_HOST'] ?? ''), ['127.0.0.1:9002','127.0.0.1'], true);
+    && in_array(($_SERVER['HTTP_HOST'] ?? ''), ['127.0.0.1:9002','127.0.0.1'], true)
+    && in_array(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH),
+        ['/api/v1/support/tickets','/api/v1/support/replies/pull'], true);
 if (!$supportTestHost && !\Hafzatech\Central\CentralInstallationApiHttpPolicy::trustedHost($_SERVER)) {
     reply(403, ['api_version'=>'v1','error'=>'trusted_https_host_required']);
 }
