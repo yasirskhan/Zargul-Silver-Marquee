@@ -150,6 +150,7 @@
                                 @foreach (['capacity' => 'Capacity', 'includedChairs' => 'Included chairs', 'includedTables' => 'Included tables', 'extraChairRateMinor' => 'Extra chair minor units', 'extraTableRateMinor' => 'Extra table minor units', 'guestPriceMinor' => 'Guest package price (PKR minor units)'] as $field => $label)
                                     <label class="space-y-1 text-sm"><span>{{ $label }}</span>
                                         <input type="number" min="0" wire:model="pricing.{{ $hall['id'] }}.{{ $field }}" required class="w-full rounded border p-2">
+                                        @error("pricing.{$hall['id']}.{$field}") <span role="alert" class="text-xs text-red-600">{{ $message }}</span> @enderror
                                     </label>
                                 @endforeach
                             </fieldset>
