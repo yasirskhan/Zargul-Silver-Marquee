@@ -69,6 +69,16 @@ class WebsiteWorkspaceLivewireTest extends TestCase
         $this->assertSame('/halls', DB::table('site_pages')->where('company_id', $company->id)->value('slug'));
     }
 
+
+    public function test_owner_sees_page_and_branding_publish_actions(): void
+    {
+        [$company, , $pageId] = $this->fixture(true);
+        Livewire::test(WebsiteWorkspace::class)
+            ->assertSet('pageId', $pageId)
+            ->assertSee('Publish saved draft')
+            ->assertSee('Publish branding');
+    }
+
     public function test_owner_edits_typed_blocks_and_publishes_saved_snapshot(): void
     {
         [$company, , $pageId] = $this->fixture(true);
