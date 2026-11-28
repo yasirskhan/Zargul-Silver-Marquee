@@ -23,6 +23,8 @@ final class CentralSupportReplyPullTransport
         if(config('central_control.support_enabled')!==true ||
             config('central_control.support_reply_pull_enabled')!==true)
             return ['state'=>'disabled'];
+        if ((string) config('central_control.support_base_url') !== 'https://lichall.hafzatech.com'
+            && ! app()->environment('testing')) { return ['state'=>'disabled']; }
         try {
             $binding=DB::table('central_installation_activation')->where('singleton_id',1)->first();
             $identity=DB::table('central_installation_identity')->where('singleton_id',1)->first();
