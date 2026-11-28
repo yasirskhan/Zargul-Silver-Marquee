@@ -9,6 +9,7 @@ require_once $root.'/src/LicenseTermCalendar.php';
 require_once $root.'/src/DesignerCreditPolicy.php';
 require_once $root.'/src/CentralStaffDesignerCreditService.php';
 require_once $root.'/signing/Ed25519GrantCodec.php';
+if (getenv('CENTRAL_FIXTURE_ALLOWED') !== 'true') { fwrite(STDERR, "fixture disabled\n"); exit(2); }
 $db=new PDO('pgsql:host=127.0.0.1;port=5432;dbname=hafzatech_central_test','postgres','postgres',[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
 $customer='00c00aeb-b268-42b6-ab07-a3db0d15f986';$install='2483d996-9994-4be0-8856-c71d6a0a8351';$domain='wizard.localhost';
 $billing='dd000000-0000-4000-8000-000000000001';$officer='dd000000-0000-4000-8000-000000000002';$provider='dd000000-0000-4000-8000-000000000003';$plan='dd000000-0000-4000-8000-000000000004';$invoice='dd000000-0000-4000-8000-000000000015';$settle='dd000000-0000-4000-8000-000000000016';
