@@ -751,33 +751,38 @@
                         @endif
                         <div class="rounded-lg border p-3 space-y-3" aria-label="Stocktake shortage investigations">
                             <h4 class="font-semibold">Shortage investigations</h4>
-                            <p class="text-xs">A different authorized Owner/Admin must approve any stock reduction. Financial valuation remains a separate Finance decision.</p>
-                            @forelse($shortageInvestigations as $investigation)
-                                <div class="rounded border p-2 text-sm" wire:key="shortage-{{ $investigation['id'] }}">
-                                    <p><strong>{{ $investigation['name'] }}</strong> · {{ $investigation['ownership'] }} · shortage {{ $investigation['shortage_quantity'] }} · {{ strtoupper($investigation['status']) }}</p>
-                                    <p class="text-xs">{{ $investigation['evidence'] }}</p>
-                                    @if($investigation['movement_id'])<p class="text-xs break-all">Movement {{ $investigation['movement_id'] }}</p>@endif
-                                    @if($investigation['status']==='pending')
-                                        <label class="block space-y-1 mt-2"><span class="text-xs">Independent approval/rejection reason</span>
-                                            <input wire:model="shortageApprovalReason" maxlength="500" class="w-full rounded border p-2">
-                                        </label>
-                                        @error('shortageApprovalReason')<p role="alert" class="text-xs text-red-600">{{ $message }}</p>@enderror
-                                        <div class="flex gap-2 mt-2">
-                                            <button type="button" wire:click="approveShortage('{{ $investigation['id'] }}')" class="rounded border px-3 py-1">Approve resolution</button>
-                                            <button type="button" wire:click="rejectShortage('{{ $investigation['id'] }}')" class="rounded border px-3 py-1">Reject investigation</button>
-                                        </div>
-                                    @endif
-                                </div>
-                            @empty
+                            <p class="text-xs">A different authorized Owner/Admin must approve any stock reduction.</p>
+                            @if(count($shortageInvestigations) > 0)
+                                @foreach($shortageInvestigations as $investigation)
+                                    <div class="rounded border p-2 text-sm" wire:key="shortage-{{ $investigation['id'] }}">
+                                        <p><strong>{{ $investigation['name'] }}</strong> · {{ $investigation['ownership'] }} · shortage {{ $investigation['shortage_quantity'] }} · {{ strtoupper($investigation['status']) }}</p>
+                                        <p class="text-xs">{{ $investigation['evidence'] }}</p>
+                                        @if($investigation['movement_id'])<p class="text-xs break-all">Movement {{ $investigation['movement_id'] }}</p>@endif
+                                        @if($investigation['status'] === 'pending')
+                                            <label class="block space-y-1 mt-2"><span class="text-xs">Independent approval/rejection reason</span>
+                                                <input wire:model="shortageApprovalReason" maxlength="500" class="w-full rounded border p-2">
+                                            </label>
+                                            @error('shortageApprovalReason')<p role="alert" class="text-xs text-red-600">{{ $message }}</p>@enderror
+                                            <div class="flex gap-2 mt-2">
+                                                <button type="button" wire:click="approveShortage('{{ $investigation['id'] }}')" class="rounded border px-3 py-1">Approve resolution</button>
+                                                <button type="button" wire:click="rejectShortage('{{ $investigation['id'] }}')" class="rounded border px-3 py-1">Reject investigation</button>
+                                            </div>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            @else
                                 <p class="text-sm">No shortage investigations recorded.</p>
-                            @endforelse
-                            @php($shortageLines=collect($stocktakeVariance)->filter(fn($row)=>($row['usableVariance']??0)<0))
-                            @if($shortageLines->isNotEmpty())
+                            @endif
+                            @if(collect($stocktakeVariance)->contains(fn($row) => ($row['usableVariance'] ?? 0) < 0))
                                 <div class="grid gap-2 md:grid-cols-2">
                                     <label class="block space-y-1"><span class="text-xs">Missing item</span>
                                         <select wire:model="shortageLine" class="w-full rounded border p-2">
                                             <option value="">Choose item</option>
-                                            @foreach($shortageLines as $line)<option value="{{ $line['itemId'].'|'.$line['ownership'] }}">{{ $line['name'] }} ({{ $line['ownership'] }}) · {{ $line['usableVariance'] }}</option>@endforeach
+                                            @foreach($stocktakeVariance as $line)
+                                                @if(($line['usableVariance'] ?? 0) < 0)
+                                                    <option value="{{ $line['itemId'].'|'.$line['ownership'] }}">{{ $line['name'] }} ({{ $line['ownership'] }}) · {{ $line['usableVariance'] }}</option>
+                                                @endif
+                                            @endforeach
                                         </select>
                                     </label>
                                     <label class="block space-y-1"><span class="text-xs">Proposed disposition</span>
@@ -786,8 +791,8 @@
                                 </div>
                                 <label class="block space-y-1"><span class="text-xs">Investigation evidence</span>
                                     <textarea wire:model="shortageEvidence" rows="2" maxlength="3000" class="w-full rounded border p-2"></textarea>
-                                <label class="block space-y-1"><span class="text-xs">Recovery evidence reference (required for recovered stock)</span><input wire:model="shortageRecoveryReference" maxlength="500" class="w-full rounded border p-2"></label>
                                 </label>
+                                <label class="block space-y-1"><span class="text-xs">Recovery evidence reference (required for recovered stock)</span><input wire:model="shortageRecoveryReference" maxlength="500" class="w-full rounded border p-2"></label>
                                 @error('shortageEvidence')<p role="alert" class="text-xs text-red-600">{{ $message }}</p>@enderror
                                 <button type="button" wire:click="proposeShortage" class="rounded border px-3 py-2 text-sm">Open investigation</button>
                             @endif
