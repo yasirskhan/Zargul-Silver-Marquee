@@ -9,6 +9,8 @@ require dirname(__DIR__).'/src/InstallationRegistry.php';
 require dirname(__DIR__).'/src/InstallationStatusService.php';
 require dirname(__DIR__).'/src/CentralInstallationApiHttpPolicy.php';
 require dirname(__DIR__).'/src/SupportTicketIngress.php';
+require dirname(__DIR__).'/src/SupportReplyPullService.php';
+require dirname(__DIR__).'/signing/Ed25519SupportReplyPageCodec.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, private');
@@ -32,7 +34,7 @@ if (!$supportTestHost && !\Hafzatech\Central\CentralInstallationApiHttpPolicy::t
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') reply(405, ['api_version' => 'v1', 'error' => 'method_not_allowed']);
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-if (!in_array($path, ['/api/v1/installations/challenge', '/api/v1/installations/register', '/api/v1/installations/status','/api/v1/support/tickets'], true)) {
+if (!in_array($path, ['/api/v1/installations/challenge', '/api/v1/installations/register', '/api/v1/installations/status','/api/v1/support/tickets','/api/v1/support/replies/pull'], true)) {
     reply(404, ['api_version' => 'v1', 'error' => 'not_found']);
 }
 if (!\Hafzatech\Central\CentralInstallationApiHttpPolicy::acceptsJson($_SERVER['CONTENT_TYPE'] ?? null)) {
@@ -57,6 +59,37 @@ try {
     }
     if ($path === '/api/v1/installations/status') {
         reply(200, (new InstallationStatusService($db))->check($request));
+    }
+    if ($path === '/api/v1/support/replies/pull') {
+        if (getenv('CENTRAL_SUPPORT_HTTP_TEST_ENABLED') !== 'true'
+            || !str_contains((string)$dsn, '_test')) {
+            throw new RegistrationError('support_http_not_enabled', 403);
+        }
+        $key = base64_decode((string)getenv('CENTRAL_SUPPORT_TEST_KEY'), true);
+        if (!is_string($key) || strlen($key) !== SODIUM_CRYPTO_SECRETBOX_KEYBYTES) {
+            throw new RuntimeException('support test key not configured');
+        }
+        $open = static function (string $raw) use ($key): string {
+            $nonce = substr($raw, 0, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
+            $body = substr($raw, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
+            $plain = sodium_crypto_secretbox_open($body, $nonce, $key);
+            if (!is_string($plain)) throw new RuntimeException('support reply unavailable');
+            return $plain;
+        };
+        $pull = new \Hafzatech\Central\SupportReplyPullService(
+            $db, new InstallationStatusService($db), $open);
+        $result = $pull->pull($request);
+        $privateFile = dirname(__DIR__, 2).'/backend/storage/app/browser-e2e-license-private.key';
+        if (!is_file($privateFile)) throw new RuntimeException('test signer unavailable');
+        $secret = base64_decode(strtr(trim((string)file_get_contents($privateFile)), '-_', '+/'), true);
+        if (!is_string($secret) || strlen($secret) !== SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) {
+            throw new RuntimeException('test signer invalid');
+        }
+        $page = ['api_version'=>'v1','next_cursor'=>$result['next_cursor'],'messages'=>$result['messages']];
+        $signed = \Hafzatech\Signing\Ed25519SupportReplyPageCodec::sign(
+            $page, $request['customer_id'], $request['installation_id'],
+            $request['nonce'], (int)$request['cursor'], 'browser-e2e-fixture', $secret);
+        reply(200, ['api_version'=>'v1','signed_page'=>$signed]);
     }
     if ($path === '/api/v1/support/tickets') {
         if (getenv('CENTRAL_SUPPORT_HTTP_TEST_ENABLED') !== 'true'
