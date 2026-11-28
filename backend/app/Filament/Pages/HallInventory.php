@@ -54,6 +54,11 @@ final class HallInventory extends Page
     #[Locked]
     public string $varianceStocktakeId = '';
     public string $varianceReviewReason = '';
+    public string $shortageItemId = '';
+    public string $shortageDisposition = 'write_off';
+    public string $shortageEvidence = '';
+    public string $shortageApprovalReason = '';
+    public array $shortageInvestigations = [];
     public string $varianceAdjudicationReason = '';
     #[Locked]
     public ?string $lastVarianceReclassificationReference = null;
@@ -1350,9 +1355,52 @@ final class HallInventory extends Page
         $this->varianceStocktakeId=$stocktakeId;
         $this->varianceReviewRequestId=(string)Str::uuid();
         $this->varianceReviewReason='';
+        $this->shortageItemId='';
+        $this->refreshShortages();
         $this->lastVarianceReviewReference=null;
         $this->varianceAdjudicationReason='';
         $this->lastVarianceReclassificationReference=null;
+    }
+
+
+    public function refreshShortages(): void
+    {
+        $actor=$this->authorizeSelection();
+        $this->shortageInvestigations=app(\App\Services\HallInventoryShortageService::class)
+            ->list($actor,$this->companyId,$this->hallId);
+    }
+
+    public function proposeShortage(): void
+    {
+        $actor=$this->authorizeSelection();
+        $this->validate(['shortageItemId'=>['required','uuid'],'shortageEvidence'=>['required','string','min:10','max:3000']]);
+        try {
+            app(\App\Services\HallInventoryShortageService::class)->propose($actor,$this->companyId,$this->hallId,
+                $this->varianceStocktakeId,$this->shortageDisposition,$this->shortageEvidence,$this->shortageItemId);
+        } catch (\Throwable $e) { $this->addError('shortageEvidence',$e->getMessage()); return; }
+        $this->shortageEvidence=''; $this->shortageItemId='';
+        $this->refreshShortages();
+        \Filament\Notifications\Notification::make()->title('Shortage investigation opened for independent approval')->success()->send();
+    }
+
+    public function approveShortage(string $id): void
+    {
+        $actor=$this->authorizeSelection();
+        $this->validate(['shortageApprovalReason'=>['required','string','min:3','max:500']]);
+        try {
+            app(\App\Services\HallInventoryShortageService::class)->approve($actor,$this->companyId,$id,$this->shortageApprovalReason);
+        } catch (\Throwable $e) { $this->addError('shortageApprovalReason',$e->getMessage()); return; }
+        $this->shortageApprovalReason=''; $this->refreshShortages();
+    }
+
+    public function rejectShortage(string $id): void
+    {
+        $actor=$this->authorizeSelection();
+        $this->validate(['shortageApprovalReason'=>['required','string','min:3','max:500']]);
+        try {
+            app(\App\Services\HallInventoryShortageService::class)->reject($actor,$this->companyId,$id,$this->shortageApprovalReason);
+        } catch (\Throwable $e) { $this->addError('shortageApprovalReason',$e->getMessage()); return; }
+        $this->shortageApprovalReason=''; $this->refreshShortages();
     }
 
     public function canIndependentlyReviewSelectedVariance():bool

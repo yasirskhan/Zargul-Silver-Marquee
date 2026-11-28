@@ -749,6 +749,48 @@
                                     class="rounded-lg border px-3 py-2 text-sm">Record independent variance review</button>
                             </div>
                         @endif
+                        <div class="rounded-lg border p-3 space-y-3" aria-label="Stocktake shortage investigations">
+                            <h4 class="font-semibold">Shortage investigations</h4>
+                            <p class="text-xs">A different authorized Owner/Admin must approve any stock reduction. Financial valuation remains a separate Finance decision.</p>
+                            @forelse($shortageInvestigations as $investigation)
+                                <div class="rounded border p-2 text-sm" wire:key="shortage-{{ $investigation['id'] }}">
+                                    <p><strong>{{ $investigation['name'] }}</strong> · {{ $investigation['ownership'] }} · shortage {{ $investigation['shortage_quantity'] }} · {{ strtoupper($investigation['status']) }}</p>
+                                    <p class="text-xs">{{ $investigation['evidence'] }}</p>
+                                    @if($investigation['movement_id'])<p class="text-xs break-all">Movement {{ $investigation['movement_id'] }}</p>@endif
+                                    @if($investigation['status']==='pending')
+                                        <label class="block space-y-1 mt-2"><span class="text-xs">Independent approval/rejection reason</span>
+                                            <input wire:model="shortageApprovalReason" maxlength="500" class="w-full rounded border p-2">
+                                        </label>
+                                        @error('shortageApprovalReason')<p role="alert" class="text-xs text-red-600">{{ $message }}</p>@enderror
+                                        <div class="flex gap-2 mt-2">
+                                            <button type="button" wire:click="approveShortage('{{ $investigation['id'] }}')" class="rounded border px-3 py-1">Approve resolution</button>
+                                            <button type="button" wire:click="rejectShortage('{{ $investigation['id'] }}')" class="rounded border px-3 py-1">Reject investigation</button>
+                                        </div>
+                                    @endif
+                                </div>
+                            @empty
+                                <p class="text-sm">No shortage investigations recorded.</p>
+                            @endforelse
+                            @php($shortageLines=collect($stocktakeVariance)->filter(fn($row)=>($row['usableVariance']??0)<0))
+                            @if($shortageLines->isNotEmpty())
+                                <div class="grid gap-2 md:grid-cols-2">
+                                    <label class="block space-y-1"><span class="text-xs">Missing item</span>
+                                        <select wire:model="shortageItemId" class="w-full rounded border p-2">
+                                            <option value="">Choose item</option>
+                                            @foreach($shortageLines as $line)<option value="{{ $line['itemId'] }}">{{ $line['name'] }} ({{ $line['ownership'] }}) · {{ $line['usableVariance'] }}</option>@endforeach
+                                        </select>
+                                    </label>
+                                    <label class="block space-y-1"><span class="text-xs">Proposed disposition</span>
+                                        <select wire:model="shortageDisposition" class="w-full rounded border p-2"><option value="write_off">Confirmed loss / write-off</option><option value="recovered">Recovered stock</option></select>
+                                    </label>
+                                </div>
+                                <label class="block space-y-1"><span class="text-xs">Investigation evidence</span>
+                                    <textarea wire:model="shortageEvidence" rows="2" maxlength="3000" class="w-full rounded border p-2"></textarea>
+                                </label>
+                                @error('shortageEvidence')<p role="alert" class="text-xs text-red-600">{{ $message }}</p>@enderror
+                                <button type="button" wire:click="proposeShortage" class="rounded border px-3 py-2 text-sm">Open investigation</button>
+                            @endif
+                        </div>
                         @if(config('inventory_controls.variance_reclassification_enabled') &&
                             collect($stocktakeVariance)->contains(fn($row) => $row['reclassificationEligible']))
                             <div class="space-y-2 rounded-lg border p-3">

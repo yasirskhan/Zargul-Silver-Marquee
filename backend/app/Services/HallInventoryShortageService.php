@@ -16,27 +16,29 @@ final class HallInventoryShortageService
     public function __construct(private readonly TenantAccess $access) {}
 
     public function propose(User $actor, string $companyId, string $hallId, string $stocktakeId,
-        string $disposition, string $evidence): string
+        string $disposition, string $evidence, ?string $itemId = null, string $ownership = 'owned'): string
     {
         $this->authorizeManager($actor, $companyId, $hallId);
         $evidence = trim($evidence);
-        if (! in_array($disposition, ['recovered', 'write_off'], true)
+        if (! in_array($disposition, ['recovered', 'write_off'], true) || ! in_array($ownership, ['owned','borrowed'], true)
             || mb_strlen($evidence) < 10 || mb_strlen($evidence) > 3000) {
             throw new InvalidArgumentException('Disposition and investigation evidence are required.');
         }
-        return DB::transaction(function () use ($actor, $companyId, $hallId, $stocktakeId, $disposition, $evidence): string {
+        return DB::transaction(function () use ($actor, $companyId, $hallId, $stocktakeId, $disposition, $evidence, $itemId, $ownership): string {
             $review = DB::table('hall_inventory_variance_review_acknowledgments')
                 ->where('company_id', $companyId)->where('hall_id', $hallId)
                 ->where('stocktake_id', $stocktakeId)->first();
             if (! $review) throw new ConflictHttpException('Independent variance review is required first.');
             if (DB::table('hall_inventory_shortage_investigations')->where('company_id', $companyId)
-                ->where('stocktake_id', $stocktakeId)->exists()) {
+                ->where('stocktake_id', $stocktakeId)->where('ownership', $ownership)
+                ->when($itemId !== null, fn ($q) => $q->where('item_id', $itemId))->exists()) {
                 throw new ConflictHttpException('A shortage investigation already exists for this count.');
             }
             $line = DB::table('hall_inventory_stocktake_lines as l')
                 ->join('hall_inventory_stocktake_book_snapshots as s', 's.stocktake_line_id', '=', 'l.id')
                 ->where('l.company_id', $companyId)->where('l.hall_id', $hallId)
-                ->where('l.stocktake_id', $stocktakeId)->where('l.ownership', 'owned')
+                ->where('l.stocktake_id', $stocktakeId)->where('l.ownership', $ownership)
+                ->when($itemId !== null, fn ($q) => $q->where('l.item_id', $itemId))
                 ->where('s.book_state', 'POSTED_BOOK_SNAPSHOT')
                 ->orderBy('l.item_id')->first(['l.item_id','l.usable_count','s.book_usable','s.book_revision']);
             if (! $line) throw new ConflictHttpException('Trusted owned-count baseline is unavailable.');
@@ -46,7 +48,7 @@ final class HallInventoryShortageService
             DB::table('hall_inventory_shortage_investigations')->insert([
                 'id' => $id, 'company_id' => $companyId, 'hall_id' => $hallId,
                 'item_id' => $line->item_id, 'stocktake_id' => $stocktakeId,
-                'variance_review_id' => $review->id, 'book_quantity' => (int) $line->book_usable,
+                'variance_review_id' => $review->id, 'ownership' => $ownership, 'book_quantity' => (int) $line->book_usable,
                 'counted_quantity' => (int) $line->usable_count, 'shortage_quantity' => $shortage,
                 'book_revision' => (int) $line->book_revision, 'disposition' => $disposition,
                 'status' => 'pending', 'evidence' => $evidence,
@@ -115,6 +117,46 @@ final class HallInventoryShortageService
                 ['disposition' => $row->disposition, 'shortage' => (int) $row->shortage_quantity,
                     'movementId' => $movementId, 'reason' => $reason]);
             return ['movementId' => $movementId, 'disposition' => $row->disposition];
+        });
+    }
+
+
+    public function list(User $actor, string $companyId, string $hallId): array
+    {
+        $this->authorizeManager($actor, $companyId, $hallId);
+        return DB::table('hall_inventory_shortage_investigations as i')
+            ->join('hall_inventory_items as it', function ($j): void {
+                $j->on('it.company_id','=','i.company_id')->on('it.hall_id','=','i.hall_id')->on('it.id','=','i.item_id');
+            })->where('i.company_id',$companyId)->where('i.hall_id',$hallId)
+            ->orderByDesc('i.created_at')->get(['i.id','i.item_id','it.name','i.ownership',
+                'i.book_quantity','i.counted_quantity','i.shortage_quantity','i.disposition',
+                'i.status','i.evidence','i.movement_id','i.proposed_by','i.approved_by'])
+            ->map(fn ($r) => (array) $r)->all();
+    }
+
+    public function reject(User $actor, string $companyId, string $investigationId, string $reason): void
+    {
+        $reason = trim($reason);
+        if (mb_strlen($reason) < 3 || mb_strlen($reason) > 500) {
+            throw new InvalidArgumentException('Rejection reason is required.');
+        }
+        DB::transaction(function () use ($actor, $companyId, $investigationId, $reason): void {
+            $row = DB::table('hall_inventory_shortage_investigations')->where('company_id',$companyId)
+                ->where('id',$investigationId)->lockForUpdate()->first();
+            if (! $row) throw new InvalidArgumentException('Shortage investigation not found.');
+            $hall = Hall::query()->where('company_id',$companyId)->where('id',$row->hall_id)->first();
+            if (! $hall || ! $this->access->canManageHallInventory($actor,$hall)
+                || ! in_array(DB::table('company_memberships')->where('company_id',$companyId)
+                    ->where('user_id',$actor->getKey())->value('role'), ['owner','admin'], true)) {
+                throw new AuthorizationException('Independent owner/admin inventory authority required.');
+            }
+            if ((int) $row->proposed_by === (int) $actor->getKey()) throw new AuthorizationException('The investigator cannot reject their own shortage.');
+            if ($row->status !== 'pending') throw new ConflictHttpException('Shortage investigation is already resolved.');
+            DB::table('hall_inventory_shortage_investigations')->where('id',$investigationId)->update([
+                'status'=>'rejected','approved_by'=>$actor->getKey(),'approved_at'=>now(),
+                'evidence'=>$row->evidence."\nRejected: ".$reason,'updated_at'=>now(),
+            ]);
+            $this->audit($actor,$companyId,'hall_inventory.shortage_rejected',$investigationId,['reason'=>$reason]);
         });
     }
 
