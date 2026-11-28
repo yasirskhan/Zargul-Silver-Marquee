@@ -1,4 +1,4 @@
-﻿import { test, expect } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import { createHmac } from 'node:crypto';
 
 function base32(input){const a='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits=0,v=0;const out=[];for(const ch of input.toUpperCase()){const d=a.indexOf(ch);if(d<0)throw new Error('bad secret');v=(v<<5)|d;bits+=5;if(bits>=8){bits-=8;out.push((v>>>bits)&255);}}return Buffer.from(out);}
@@ -12,7 +12,7 @@ test('active manager session is denied immediately after Owner revocation', asyn
   await manager.waitForTimeout(65_000);
   await login(manager,'browser-e2e-inventory-manager-a@example.test','synthetic-inventory-manager-a-only','JBSWY3DPEHPK3PXP');
   await manager.goto('/admin/hall-inventory');
-  await expect(manager.getByRole('heading',{name:'Hall Inventory'})).toBeVisible({timeout:20000});
+  await expect(manager.getByRole('heading',{name:'Hall Inventory'}).first()).toBeVisible({timeout:20000});
 
   const ownerContext=await browser.newContext();
   const owner=await ownerContext.newPage();
@@ -26,8 +26,12 @@ test('active manager session is denied immediately after Owner revocation', asyn
   await expect(owner.getByText(/revoked|revocation/i).first()).toBeVisible({timeout:20000});
 
   const response=await manager.goto('/admin/hall-inventory');
-  expect(manager.url()).toContain('/admin/login');
-  expect(response?.status()).toBeLessThan(500);
+  expect([403, 302]).toContain(response?.status());
+  if (manager.url().includes('/admin/hall-inventory')) {
+    await expect(manager.getByRole('heading', { name: '403' })).toBeVisible();
+  } else {
+    expect(manager.url()).toContain('/admin/login');
+  }
   await managerContext.close();
   await ownerContext.close();
 });
