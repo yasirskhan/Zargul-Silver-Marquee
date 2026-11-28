@@ -16,15 +16,16 @@ final class HallInventoryShortageService
     public function __construct(private readonly TenantAccess $access) {}
 
     public function propose(User $actor, string $companyId, string $hallId, string $stocktakeId,
-        string $disposition, string $evidence, ?string $itemId = null, string $ownership = 'owned'): string
+        string $disposition, string $evidence, ?string $itemId = null, string $ownership = 'owned', ?string $recoveryReference = null): string
     {
         $this->authorizeManager($actor, $companyId, $hallId);
         $evidence = trim($evidence);
         if (! in_array($disposition, ['recovered', 'write_off'], true) || ! in_array($ownership, ['owned','borrowed'], true)
-            || mb_strlen($evidence) < 10 || mb_strlen($evidence) > 3000) {
+            || mb_strlen($evidence) < 10 || mb_strlen($evidence) > 3000
+            || ($disposition === 'recovered' && mb_strlen(trim((string) $recoveryReference)) < 10)) {
             throw new InvalidArgumentException('Disposition and investigation evidence are required.');
         }
-        return DB::transaction(function () use ($actor, $companyId, $hallId, $stocktakeId, $disposition, $evidence, $itemId, $ownership): string {
+        return DB::transaction(function () use ($actor, $companyId, $hallId, $stocktakeId, $disposition, $evidence, $itemId, $ownership, $recoveryReference): string {
             $review = DB::table('hall_inventory_variance_review_acknowledgments')
                 ->where('company_id', $companyId)->where('hall_id', $hallId)
                 ->where('stocktake_id', $stocktakeId)->first();
@@ -48,7 +49,7 @@ final class HallInventoryShortageService
             DB::table('hall_inventory_shortage_investigations')->insert([
                 'id' => $id, 'company_id' => $companyId, 'hall_id' => $hallId,
                 'item_id' => $line->item_id, 'stocktake_id' => $stocktakeId,
-                'variance_review_id' => $review->id, 'ownership' => $ownership, 'book_quantity' => (int) $line->book_usable,
+                'variance_review_id' => $review->id, 'ownership' => $ownership, 'recovery_reference' => $recoveryReference, 'book_quantity' => (int) $line->book_usable,
                 'counted_quantity' => (int) $line->usable_count, 'shortage_quantity' => $shortage,
                 'book_revision' => (int) $line->book_revision, 'disposition' => $disposition,
                 'status' => 'pending', 'evidence' => $evidence,
@@ -86,6 +87,9 @@ final class HallInventoryShortageService
                 throw new ConflictHttpException('Posted stock changed after the count; a new investigation is required.');
             }
             $movementId = null;
+            if ($row->disposition === 'write_off' && $row->ownership !== 'owned') {
+                throw new ConflictHttpException('Borrowed-custody shortage write-off is not released.');
+            }
             if ($row->disposition === 'write_off') {
                 if ((int) $position->owned_usable < (int) $row->shortage_quantity) {
                     throw new ConflictHttpException('Shortage exceeds current owned usable stock.');
@@ -154,7 +158,7 @@ final class HallInventoryShortageService
             if ($row->status !== 'pending') throw new ConflictHttpException('Shortage investigation is already resolved.');
             DB::table('hall_inventory_shortage_investigations')->where('id',$investigationId)->update([
                 'status'=>'rejected','approved_by'=>$actor->getKey(),'approved_at'=>now(),
-                'evidence'=>$row->evidence."\nRejected: ".$reason,'updated_at'=>now(),
+                'decision_reason'=>$reason,'updated_at'=>now(),
             ]);
             $this->audit($actor,$companyId,'hall_inventory.shortage_rejected',$investigationId,['reason'=>$reason]);
         });

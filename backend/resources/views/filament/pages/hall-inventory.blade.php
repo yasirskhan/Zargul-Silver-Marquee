@@ -775,9 +775,9 @@
                             @if($shortageLines->isNotEmpty())
                                 <div class="grid gap-2 md:grid-cols-2">
                                     <label class="block space-y-1"><span class="text-xs">Missing item</span>
-                                        <select wire:model="shortageItemId" class="w-full rounded border p-2">
+                                        <select wire:model="shortageLine" class="w-full rounded border p-2">
                                             <option value="">Choose item</option>
-                                            @foreach($shortageLines as $line)<option value="{{ $line['itemId'] }}">{{ $line['name'] }} ({{ $line['ownership'] }}) · {{ $line['usableVariance'] }}</option>@endforeach
+                                            @foreach($shortageLines as $line)<option value="{{ $line['itemId'].'|'.$line['ownership'] }}">{{ $line['name'] }} ({{ $line['ownership'] }}) · {{ $line['usableVariance'] }}</option>@endforeach
                                         </select>
                                     </label>
                                     <label class="block space-y-1"><span class="text-xs">Proposed disposition</span>
@@ -786,6 +786,7 @@
                                 </div>
                                 <label class="block space-y-1"><span class="text-xs">Investigation evidence</span>
                                     <textarea wire:model="shortageEvidence" rows="2" maxlength="3000" class="w-full rounded border p-2"></textarea>
+                                <label class="block space-y-1"><span class="text-xs">Recovery evidence reference (required for recovered stock)</span><input wire:model="shortageRecoveryReference" maxlength="500" class="w-full rounded border p-2"></label>
                                 </label>
                                 @error('shortageEvidence')<p role="alert" class="text-xs text-red-600">{{ $message }}</p>@enderror
                                 <button type="button" wire:click="proposeShortage" class="rounded border px-3 py-2 text-sm">Open investigation</button>

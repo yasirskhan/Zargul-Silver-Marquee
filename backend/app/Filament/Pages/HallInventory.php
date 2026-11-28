@@ -54,7 +54,8 @@ final class HallInventory extends Page
     #[Locked]
     public string $varianceStocktakeId = '';
     public string $varianceReviewReason = '';
-    public string $shortageItemId = '';
+    public string $shortageLine = '';
+    public string $shortageRecoveryReference = '';
     public string $shortageDisposition = 'write_off';
     public string $shortageEvidence = '';
     public string $shortageApprovalReason = '';
@@ -1373,12 +1374,15 @@ final class HallInventory extends Page
     public function proposeShortage(): void
     {
         $actor=$this->authorizeSelection();
-        $this->validate(['shortageItemId'=>['required','uuid'],'shortageEvidence'=>['required','string','min:10','max:3000']]);
+        $this->validate(['shortageLine'=>['required','string'],'shortageEvidence'=>['required','string','min:10','max:3000']]);
+        [$itemId,$ownership]=array_pad(explode('|',$this->shortageLine,2),2,'owned');
+        if (! \Illuminate\Support\Str::isUuid($itemId) || ! in_array($ownership,['owned','borrowed'],true)) { $this->addError('shortageLine','Choose a valid stocktake line.'); return; }
         try {
             app(\App\Services\HallInventoryShortageService::class)->propose($actor,$this->companyId,$this->hallId,
-                $this->varianceStocktakeId,$this->shortageDisposition,$this->shortageEvidence,$this->shortageItemId);
-        } catch (\Throwable $e) { $this->addError('shortageEvidence',$e->getMessage()); return; }
-        $this->shortageEvidence=''; $this->shortageItemId='';
+                $this->varianceStocktakeId,$this->shortageDisposition,$this->shortageEvidence,$itemId,$ownership,$this->shortageRecoveryReference);
+        } catch (\Illuminate\Auth\Access\AuthorizationException|\InvalidArgumentException|\Symfony\Component\HttpKernel\Exception\ConflictHttpException $e) { $this->addError('shortageEvidence',$e->getMessage()); return; }
+        catch (\Throwable) { $this->addError('shortageEvidence','The investigation could not be opened. Refresh and retry.'); return; }
+        $this->shortageEvidence=''; $this->shortageLine=''; $this->shortageRecoveryReference='';
         $this->refreshShortages();
         \Filament\Notifications\Notification::make()->title('Shortage investigation opened for independent approval')->success()->send();
     }
@@ -1389,7 +1393,8 @@ final class HallInventory extends Page
         $this->validate(['shortageApprovalReason'=>['required','string','min:3','max:500']]);
         try {
             app(\App\Services\HallInventoryShortageService::class)->approve($actor,$this->companyId,$id,$this->shortageApprovalReason);
-        } catch (\Throwable $e) { $this->addError('shortageApprovalReason',$e->getMessage()); return; }
+        } catch (\Illuminate\Auth\Access\AuthorizationException|\InvalidArgumentException|\Symfony\Component\HttpKernel\Exception\ConflictHttpException $e) { $this->addError('shortageApprovalReason',$e->getMessage()); return; }
+        catch (\Throwable) { $this->addError('shortageApprovalReason','The decision could not be recorded. Refresh and retry.'); return; }
         $this->shortageApprovalReason=''; $this->refreshShortages();
     }
 
@@ -1399,7 +1404,8 @@ final class HallInventory extends Page
         $this->validate(['shortageApprovalReason'=>['required','string','min:3','max:500']]);
         try {
             app(\App\Services\HallInventoryShortageService::class)->reject($actor,$this->companyId,$id,$this->shortageApprovalReason);
-        } catch (\Throwable $e) { $this->addError('shortageApprovalReason',$e->getMessage()); return; }
+        } catch (\Illuminate\Auth\Access\AuthorizationException|\InvalidArgumentException|\Symfony\Component\HttpKernel\Exception\ConflictHttpException $e) { $this->addError('shortageApprovalReason',$e->getMessage()); return; }
+        catch (\Throwable) { $this->addError('shortageApprovalReason','The decision could not be recorded. Refresh and retry.'); return; }
         $this->shortageApprovalReason=''; $this->refreshShortages();
     }
 
