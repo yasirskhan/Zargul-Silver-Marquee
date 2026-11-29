@@ -423,7 +423,6 @@ jobs:
           php artisan migrate --force --no-interaction
           php artisan filament:assets --no-interaction
           php artisan venuedesk:seed-browser-e2e
-          php artisan venuedesk:publish-standard-pages --owner=browser-e2e-inventory-owner-c@example.test
       - name: Start isolated local central status endpoint
         run: |
           nohup env CENTRAL_LOCAL_STATUS_TEST=true php -S 127.0.0.1:9001 central/tests/local_status_server.php > /tmp/central-status.log 2>&1 </dev/null &
