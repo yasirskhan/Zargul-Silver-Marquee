@@ -496,6 +496,16 @@ jobs:
         run: |
           createdb -h 127.0.0.1 -U venue hafzatech_central_test || true
           bash tests/integration/two_app_acceptance.sh
+      - name: Isolated backup and restore acceptance
+        env:
+          PGPASSWORD: venue
+          PGUSER: venue
+          PGHOST: 127.0.0.1
+          VENUE_DB: venue_test
+          CENTRAL_DB: hafzatech_central_test
+          VENUE_RESTORE: venue_restore_test
+          CENTRAL_RESTORE: central_restore_test
+        run: bash tests/integration/backup_restore_acceptance.sh
       - name: Save synthetic Phase 12 desktop and mobile evidence
         if: always()
         uses: actions/upload-artifact@v4
