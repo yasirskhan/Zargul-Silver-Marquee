@@ -561,4 +561,57 @@ Artisan::command('venuedesk:test-license-window {mode}', function (string $mode)
     ], $binding->customer_id, $binding->approved_domain, $now);
     $this->info('test license window: '.$mode);
     return 0;
-})->purpose('Set isolated test license warning/grace window');
+})->purpose('Set isolated test license warning/grace window');use App\Models\SitePage;
+use App\Models\User;
+use App\Services\SitePagePublishingService;
+use App\Services\SiteWorkspaceService;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+Artisan::command('venuedesk:publish-standard-pages {--owner=}', function (): int {
+    if (! app()->environment('testing')) { $this->error('test/acceptance only'); return 1; }
+    $ownerQuery = User::query()->where('is_active', true)->whereNotNull('email_verified_at')
+        ->whereIn('id', DB::table('company_memberships')->where('role', 'owner')->where('is_active', true)->pluck('user_id'));
+    if (is_string($this->option('owner')) && $this->option('owner') !== '') {
+        $ownerQuery->where('email', $this->option('owner'));
+    }
+    $owner = $ownerQuery->first();
+    if (! $owner) { $this->error('owner missing'); return 1; }
+    Auth::login($owner);
+    $companyId = DB::table('company_memberships')->where('user_id', $owner->id)
+        ->where('role', 'owner')->where('is_active', true)->value('company_id');
+    $site = DB::table('websites')->where('company_id', $companyId)->where('is_active', true)->first();
+    $hall = DB::table('halls')->where('company_id', $companyId)->orderBy('created_at')->first();
+    if (! $site || ! $hall) { $this->error('site or hall missing'); return 1; }
+    $company = DB::table('companies')->where('id', $companyId)->first();
+    $address = trim((string) ($hall->address ?? '')) ?: 'the venue';
+    $phone = trim((string) ($hall->phone ?? '')) ?: 'the venue';
+    $pages = [
+        '/halls' => ['Halls', 'Our halls', "{$hall->name} accommodates up to {$hall->capacity} guests at {$address}. Call {$phone} to arrange a viewing."],
+        '/packages' => ['Packages', 'Packages', 'Guest packages are quoted from the venue\'s approved pricing for your event date, guest count and selected program.'],
+        '/services' => ['Services', 'Services', 'Music, lighting, stage and decoration services can be arranged for your celebration.'],
+        '/gallery' => ['Gallery', 'Gallery', 'Approved venue photography is published here as it completes review.'],
+        '/about' => ['About', 'About the venue', "{$company->name} hosts weddings and celebrations at {$address}."],
+        '/contact' => ['Contact', 'Contact the venue', "Call {$phone} or submit the enquiry form on this website. The venue replies during operating hours."],
+        '/privacy' => ['Privacy', 'Privacy', 'This venue\'s privacy policy is pending operator legal approval. Contact the venue for the current privacy terms.'],
+        '/terms' => ['Terms', 'Terms', 'This venue\'s booking terms are pending operator legal approval. Contact the venue for the current terms.'],
+    ];
+    $workspace = app(SiteWorkspaceService::class);
+    $publisher = app(SitePagePublishingService::class);
+    foreach ($pages as $slug => [$title, $heading, $body]) {
+        $page = DB::table('site_pages')->where('company_id', $companyId)->where('slug', $slug)->first();
+        if (! $page) {
+            $pageId = (string) Str::uuid();
+            $workspace->createPage($owner, $companyId, $site->id, $pageId, $slug, $title, 'Create approved public page');
+            $page = DB::table('site_pages')->where('id', $pageId)->first();
+        }
+        if ($page->published_revision_id) { $this->line("{$slug} already published"); continue; }
+        $content = ['sections' => [['id' => 'section_'.Str::lower(Str::random(16)), 'type' => 'text', 'data' => ['title' => $heading, 'body' => $body]]], 'seoTitle' => $title];
+        $draft = (int) $page->draft_revision;
+        $next = $publisher->saveDraft($owner, $companyId, $page->id, $content, $draft, 'Save approved page content');
+        $publisher->publish($owner, $companyId, $page->id, $next, 'Publish approved public page');
+        $this->line("{$slug} published");
+    }
+    return 0;
+})->purpose('Publish the approved public CMS pages for isolated acceptance');
