@@ -102,6 +102,28 @@ test('authenticated Central operator journey through the real entrypoint', async
   await expect(page.locator('section[aria-label="Private HAFZATECH staff audit"]')).toBeVisible();
   await page.screenshot({ path: 'docs/evidence/central-audit-desktop.png', fullPage: true });
 
+  const centralPages = [
+    ['home','/staff/home'],
+    ['directory','/staff/customers'],
+    ['customer','/staff/customers/11111111-1111-4111-8111-111111111111'],
+    ['licensing','/staff/customers/11111111-1111-4111-8111-111111111111/licensing'],
+    ['plans','/staff/plans'],
+    ['team','/staff/team'],
+    ['staff','/staff/staff'],
+    ['audit','/staff/audit'],
+  ];
+  for (const width of [1280, 768, 360]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [name, path] of centralPages) {
+      const response = await page.goto(path);
+      expect(response?.status(), name + ' at ' + width).toBeLessThan(400);
+      const overflow = await page.evaluate(() =>
+        document.documentElement.scrollWidth > window.innerWidth + 1);
+      expect(overflow, name + ' overflow at ' + width).toBe(false);
+      await page.screenshot({path: `docs/evidence/central-${name}-${width}.png`, fullPage: true});
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
   const foreign = await page.goto('/staff/customers/22222222-2222-4222-8222-222222222222');
   expect(foreign.status()).toBeGreaterThanOrEqual(400);
   await expect(page.getByText('Foreign Central Venue')).toHaveCount(0);
@@ -134,6 +156,20 @@ test('separate billing operator sees invoices and support but not staff administ
   await expect(page.getByText('Payment evidence decision recorded')).toBeVisible({ timeout: 20000 });
   await page.goto('/staff/customers/11111111-1111-4111-8111-111111111111/billing');
   await expect(page.getByText('BROWSER-CLAIM-0001')).toHaveCount(0);
+  for (const width of [1280, 768, 360]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [name, path] of [
+      ['billing','/staff/customers/11111111-1111-4111-8111-111111111111/billing'],
+      ['support','/staff/customers/11111111-1111-4111-8111-111111111111/support'],
+    ]) {
+      const response = await page.goto(path);
+      expect(response?.status(), name + ' at ' + width).toBeLessThan(400);
+      const overflow = await page.evaluate(() =>
+        document.documentElement.scrollWidth > window.innerWidth + 1);
+      expect(overflow, name + ' overflow at ' + width).toBe(false);
+      await page.screenshot({path: `docs/evidence/central-${name}-${width}.png`, fullPage: true});
+    }
+  }
   await page.goto('/staff/customers/11111111-1111-4111-8111-111111111111/support');
   await expect(page.locator('section[aria-label="Private HAFZATECH support queue"]')).toBeVisible();
   await page.getByLabel('Reply body').fill('Synthetic browser support reply');
