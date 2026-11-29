@@ -482,6 +482,20 @@ jobs:
         run: timeout 300 npx playwright install --with-deps chromium || npx playwright install chromium
       - name: Browser verify owner password TOTP and proposal editing
         run: timeout 3600 npx playwright test --config=playwright.auth.config.mjs --max-failures=1
+      - name: Two-application HTTP licensing and support acceptance
+        env:
+          PGPASSWORD: venue
+          CENTRAL_DB_DSN: pgsql:host=127.0.0.1;port=5432;dbname=hafzatech_central_test
+          CENTRAL_DB_USERNAME: venue
+          CENTRAL_DB_PASSWORD: venue
+          CENTRAL_SUPPORT_TEST_KEY: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+          VENUE_DB_DSN: pgsql:host=127.0.0.1;port=5432;dbname=venue_test
+          VENUE_DB_USERNAME: venue
+          VENUE_DB_PASSWORD: venue
+          VENUE_ACCEPTANCE_OWNER_EMAIL: browser-e2e-inventory-owner-c@example.test
+        run: |
+          createdb -h 127.0.0.1 -U venue hafzatech_central_test || true
+          bash tests/integration/two_app_acceptance.sh
       - name: Save synthetic Phase 12 desktop and mobile evidence
         if: always()
         uses: actions/upload-artifact@v4
