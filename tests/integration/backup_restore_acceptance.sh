@@ -32,4 +32,13 @@ c_after="$(psql -h "$HOST" -U "$USER" -d "$CENTRAL_RESTORE" -tAc "$central_count
 [ "$c_before" = "$c_after" ] || { echo "FAIL central restore $c_before != $c_after"; exit 2; }
 echo "PASS: VenueDesk restore counts $v_before"
 echo "PASS: Central restore counts $c_before"
+value_hash_venue="select md5(coalesce(string_agg(id::text||':'||status||':'||event_date::text,',' order by id),'')) from venue_reservations; select md5(coalesce(string_agg(id::text||':'||invoice_number||':'||total_minor::text,',' order by id),'')) from venue_invoices; select md5(coalesce(string_agg(id::text||':'||entry_type||':'||amount_minor::text,',' order by id),'')) from finance_journals; select md5(coalesce(string_agg(item_id::text||':'||owned_usable::text||':'||revision::text,',' order by item_id),'')) from hall_inventory_positions;"
+value_hash_central="select md5(coalesce(string_agg(id::text||':'||ticket_number::text||':'||client_ticket_id::text,',' order by id),'')) from vendor_support_tickets; select md5(coalesce(string_agg(id::text||':'||revision::text||':'||state,',' order by id),'')) from central_paid_license_revisions;"
+vhash_before="$(psql -h "$HOST" -U "$USER" -d "$VENUE_DB" -tAc "$value_hash_venue" | tr -d '[:space:]')"
+chash_before="$(psql -h "$HOST" -U "$USER" -d "$CENTRAL_DB" -tAc "$value_hash_central" | tr -d '[:space:]')"
+vhash_after="$(psql -h "$HOST" -U "$USER" -d "$VENUE_RESTORE" -tAc "$value_hash_venue" | tr -d '[:space:]')"
+chash_after="$(psql -h "$HOST" -U "$USER" -d "$CENTRAL_RESTORE" -tAc "$value_hash_central" | tr -d '[:space:]')"
+[ "$vhash_before" = "$vhash_after" ] || { echo "FAIL venue critical values differ"; exit 2; }
+[ "$chash_before" = "$chash_after" ] || { echo "FAIL central critical values differ"; exit 2; }
+echo "PASS: restored critical VenueDesk and Central values match"
 echo "PASS: isolated backup and restore acceptance"

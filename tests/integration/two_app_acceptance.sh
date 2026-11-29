@@ -38,6 +38,10 @@ php -S 127.0.0.1:9002 central/public/index.php > /tmp/central-integration.log 2>
 SERVER_PID=$!
 trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
 sleep 1
+export CENTRAL_BASE_URL=http://127.0.0.1:9002
+export TEST_LICENSE_PRIVATE_KEY="$ROOT/backend/storage/app/browser-e2e-license-private.key"
+(cd "$ROOT/backend" && php artisan tinker --execute='echo \Illuminate\Support\Facades\Crypt::decryptString(\Illuminate\Support\Facades\DB::table("central_installation_identity")->value("encrypted_private_key"));') > /tmp/installation-private
+VENUE_INSTALLATION_PRIVATE_B64="$(tail -n1 /tmp/installation-private | tr -d '[:space:]')" php "$ROOT/central/tests/http_status_negative.php"
 cd "$ROOT/backend"
 php artisan tinker --execute='\Illuminate\Support\Facades\DB::table("central_signed_license_cache")->delete(); \Illuminate\Support\Facades\DB::table("central_license_check_state")->delete(); echo json_encode(app(\App\Services\CentralInstallationStatusTransport::class)->check(now()->toDateTimeImmutable()));' > /tmp/license-delivery.json
 cat /tmp/license-delivery.json
