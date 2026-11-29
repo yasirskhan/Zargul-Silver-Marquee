@@ -25,6 +25,12 @@ export CENTRAL_SIGNED_STATUS_ENABLED=true
 export CENTRAL_SIGNED_STATUS_TEST_ENABLED=true
 export CENTRAL_GRANT_DELIVERY_ENABLED=true
 php central/bin/migrate.php >/dev/null
+php central/tests/staff_sessions.php
+php central/tests/staff_session_authorization.php
+php central/tests/staff_paid_license_preparation.php
+php central/tests/installation_identity.php
+php central/tests/grant_signature_codec.php
+php central/tests/support_ticket_ingress.php
 php central/venue_license_fixture.php > /tmp/license-fixture.json
 cat /tmp/license-fixture.json
 grep -q '"state":"signed"' /tmp/license-fixture.json
