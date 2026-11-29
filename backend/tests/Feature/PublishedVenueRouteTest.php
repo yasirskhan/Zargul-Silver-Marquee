@@ -60,6 +60,34 @@ class PublishedVenueRouteTest extends TestCase
         $pages->publish($owner, $company->id, $page, 1, 'Publish synthetic landing');
     }
 
+
+    public function test_all_eight_approved_public_pages_publish_and_render(): void
+    {
+        [$company, $owner, $site, $home] = $this->fixture();
+        $this->enable($company->id, $site);
+        $this->publish($company, $owner, $site, $home);
+        $workspace = app(\App\Services\SiteWorkspaceService::class);
+        $publisher = app(SitePagePublishingService::class);
+        $approved = [
+            '/halls' => 'Our halls', '/packages' => 'Packages', '/services' => 'Services',
+            '/gallery' => 'Gallery', '/about' => 'About the venue',
+            '/contact' => 'Contact the venue', '/privacy' => 'Privacy', '/terms' => 'Terms',
+        ];
+        foreach ($approved as $slug => $heading) {
+            $pageId = (string) Str::uuid();
+            $workspace->createPage($owner, $company->id, $site, $pageId, $slug,
+                trim($heading, '/').' page', 'Create approved public page');
+            $draft = (int) DB::table('site_pages')->where('id', $pageId)->value('draft_revision');
+            $publisher->saveDraft($owner, $company->id, $pageId, ['sections' => [[
+                'id' => 'section_'.Str::lower(Str::random(12)), 'type' => 'text',
+                'data' => ['title' => $heading, 'body' => 'Approved public content for '.$heading.'.'],
+            ]]], $draft, 'Save approved public page');
+            $publisher->publish($owner, $company->id, $pageId, $draft + 1, 'Publish approved public page');
+            $this->get('http://venue.example.test'.$slug)->assertOk()
+                ->assertSee($heading)->assertSee('Approved public content for '.$heading.'.');
+        }
+    }
+
     public function test_disabled_public_route_preserves_existing_foundation_response(): void
     {
         $this->get('http://venue.example.test/')->assertOk()
