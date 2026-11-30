@@ -117,6 +117,9 @@ test('authenticated Central operator journey through the real entrypoint', async
     for (const [name, path] of centralPages) {
       const response = await page.goto(path);
       expect(response?.status(), name + ' at ' + width).toBeLessThan(400);
+      const overflow = await page.evaluate(() =>
+        document.documentElement.scrollWidth > window.innerWidth + 1);
+      expect(overflow, name + ' overflow at ' + width).toBe(false);
       await page.screenshot({path: `docs/evidence/central-${name}-${width}.png`, fullPage: true});
     }
   }
@@ -161,6 +164,9 @@ test('separate billing operator sees invoices and support but not staff administ
     ]) {
       const response = await page.goto(path);
       expect(response?.status(), name + ' at ' + width).toBeLessThan(400);
+      const overflow = await page.evaluate(() =>
+        document.documentElement.scrollWidth > window.innerWidth + 1);
+      expect(overflow, name + ' overflow at ' + width).toBe(false);
       await page.screenshot({path: `docs/evidence/central-${name}-${width}.png`, fullPage: true});
     }
   }

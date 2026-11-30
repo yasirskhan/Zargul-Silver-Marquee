@@ -41,7 +41,7 @@ function centralStaffChrome(string $inner): string
 {
     $css = <<<'CSS'
 :root{--f:#17372e;--g:#caa56b;--c:#fcfaf5;--line:#e3e7df}
-*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}body{margin:0;background:var(--c);color:var(--f);font-family:'DM Sans',system-ui,sans-serif;line-height:1.55}
+*{box-sizing:border-box}body{margin:0;background:var(--c);color:var(--f);font-family:'DM Sans',system-ui,sans-serif;line-height:1.55}
 a{color:#8a6a3e}
 .central-top{background:linear-gradient(115deg,#10271f,#17372e);color:#fff;padding:20px clamp(18px,5vw,54px);display:flex;justify-content:space-between;align-items:center;gap:16px}
 .brand{font-family:Georgia,'Times New Roman',serif;font-size:1.55rem;letter-spacing:.06em;color:#fff;text-decoration:none}.brand b{color:var(--g);font-size:.62rem;letter-spacing:.22em;display:block;font-family:'DM Sans',sans-serif}
