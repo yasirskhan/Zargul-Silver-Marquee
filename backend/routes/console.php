@@ -569,7 +569,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-Artisan::command('venuedesk:publish-standard-pages {--owner=}', function (): int {
+Artisan::command('venuedesk:publish-standard-pages {--owner=} {--website=}', function (): int {
     if (! app()->environment('testing')) { $this->error('test/acceptance only'); return 1; }
     $ownerQuery = User::query()->where('is_active', true)->whereNotNull('email_verified_at')
         ->whereIn('id', DB::table('company_memberships')->where('role', 'owner')->where('is_active', true)->pluck('user_id'));
@@ -581,7 +581,9 @@ Artisan::command('venuedesk:publish-standard-pages {--owner=}', function (): int
     Auth::login($owner);
     $companyId = DB::table('company_memberships')->where('user_id', $owner->id)
         ->where('role', 'owner')->where('is_active', true)->value('company_id');
-    $site = DB::table('websites')->where('company_id', $companyId)->where('is_active', true)->first();
+    $siteQuery = DB::table('websites')->where('company_id', $companyId)->where('is_active', true);
+    if (is_string($this->option('website')) && $this->option('website') !== '') { $siteQuery->where('id', $this->option('website')); }
+    $site = $siteQuery->first();
     $hall = DB::table('halls')->where('company_id', $companyId)->orderBy('created_at')->first();
     if (! $site || ! $hall) { $this->error('site or hall missing'); return 1; }
     $company = DB::table('companies')->where('id', $companyId)->first();

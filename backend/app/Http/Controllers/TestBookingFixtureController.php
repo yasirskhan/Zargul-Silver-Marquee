@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Company;
 use App\Models\Hall;
 use App\Models\User;
+use App\Services\PublicBookingFinanceBridge;
 use App\Services\PublicBookingPaymentService;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -96,6 +98,24 @@ final class TestBookingFixtureController
             'ci-verifier', hash_hmac('sha256', $canonical, $secret));
 
         return response()->json($verified);
+    }
+
+
+    public function finance(PublicBookingFinanceBridge $bridge)
+    {
+        $this->guard();
+        $confirmation=DB::table('public_booking_confirmations')->latest('confirmed_at')->firstOrFail();
+        $owner=User::where('email','browser-e2e-inventory-owner-c@example.test')->firstOrFail();
+        Auth::login($owner);
+        config([
+            'booking_controls.confirmation_enabled'=>true,
+            'quote_controls.issuance_enabled'=>true,
+            'invoice_controls.issuance_enabled'=>true,
+            'invoice_controls.tax_rate_bps'=>0,
+            'payment_controls.enabled'=>true,
+            'finance_controls.posting_enabled'=>true,
+        ]);
+        return response()->json($bridge->connect($owner,$confirmation->company_id,$confirmation->id));
     }
 
     private function guard(): void
