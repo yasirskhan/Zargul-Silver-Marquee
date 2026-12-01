@@ -34,7 +34,8 @@ for(const m of ref.items) {
   let target=null, facts=null, sameScreen=true, qualifier='';
   if(m.area==='central'){
     const alias=centralMap[m.screen];
-    if(alias){target=path.join(central,'central-'+alias+'-'+m.width+'.png');
+    if(alias){target=path.join(central,'docs/evidence/central-'+alias+'-'+m.width+'.png');
+      if (!(await exists(target))) target=path.join(central,'central-'+alias+'-'+m.width+'.png');
       sameScreen=!consolidated.has(m.screen);
       if(!sameScreen)qualifier='Shared module, not the approved independent screen';
     } else qualifier='No distinct live screen has been mapped or captured';
