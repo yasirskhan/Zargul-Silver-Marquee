@@ -7,6 +7,7 @@ use App\Filament\Pages\PaymentSettings;
 use App\Filament\Pages\EmailSettings;
 use App\Filament\Pages\SecuritySettings;
 use App\Filament\Pages\ApprovalSettings;
+use App\Filament\Pages\TelegramSettings;
 use App\Filament\Pages\Enquiries;
 use App\Filament\Pages\ApprovalCenter;
 use App\Filament\Pages\OperationsPlanning;
@@ -65,7 +66,7 @@ class AdminPanelProvider extends PanelProvider
                 TrustedAppAuthentication::make()->recoverable(),
             ], isRequired: false)
             ->login(VenueLogin::class)
-            ->pages([VenueOverview::class, InternalQuickSearch::class, OperationsPlanning::class, ApprovalCenter::class, FinanceDesk::class, AuditHistory::class, BookingProposals::class, VenueReservations::class, CustomerDirectory::class, EventOperations::class, HallCalendar::class, HallInventory::class, HallPrograms::class, HallPricingTiers::class, PublicBookings::class, HallPhotos::class, WebsiteWorkspace::class, Licensing::class, HistoricalInvoices::class, InstallationSetup::class, VenueSetupWizard::class, StaffManagement::class, SupportInbox::class, Enquiries::class, PaymentSettings::class, EmailSettings::class, SecuritySettings::class, ApprovalSettings::class])
+            ->pages([VenueOverview::class, InternalQuickSearch::class, OperationsPlanning::class, ApprovalCenter::class, FinanceDesk::class, AuditHistory::class, BookingProposals::class, VenueReservations::class, CustomerDirectory::class, EventOperations::class, HallCalendar::class, HallInventory::class, HallPrograms::class, HallPricingTiers::class, PublicBookings::class, HallPhotos::class, WebsiteWorkspace::class, Licensing::class, HistoricalInvoices::class, InstallationSetup::class, VenueSetupWizard::class, StaffManagement::class, SupportInbox::class, Enquiries::class, PaymentSettings::class, EmailSettings::class, SecuritySettings::class, ApprovalSettings::class, TelegramSettings::class])
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn (): \Illuminate\Contracts\View\View => view('filament.hooks.venuedesk-theme'),
