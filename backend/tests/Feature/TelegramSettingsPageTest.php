@@ -23,6 +23,7 @@ class TelegramSettingsPageTest extends TestCase
         $owner->markEmailAsVerified();
         CompanyMembership::create(['company_id' => $company->id, 'user_id' => $owner->id, 'role' => 'owner']);
         Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $this->assertSame('/admin/telegram-settings', parse_url(TelegramSettings::getUrl(), PHP_URL_PATH));
         $this->be($owner);
 
         Livewire::test(TelegramSettings::class)
