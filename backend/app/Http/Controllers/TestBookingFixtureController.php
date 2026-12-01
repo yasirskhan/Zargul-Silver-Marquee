@@ -101,6 +101,36 @@ final class TestBookingFixtureController
     }
 
 
+    /** Complete catalog revisions BEFORE quoting in the isolated Finance test. */
+    public function financeSetup()
+    {
+        $this->guard();
+        $fixture = $this->hall()->getData(true);
+        $owner = User::where('email', 'browser-e2e-inventory-owner-c@example.test')->firstOrFail();
+        Auth::login($owner);
+        $hall = Hall::where('company_id', $fixture['companyId'])->where('id', $fixture['hallId'])->firstOrFail();
+        if ((int) $hall->seating_price_revision === 0) {
+            app(\App\Services\HallSeatingPriceService::class)->configure(
+                $owner, $hall->company_id, $hall->id, [
+                    'capacity' => (int) $hall->capacity, 'includedChairs' => 0,
+                    'includedTables' => 0, 'extraChairRateMinor' => 0,
+                    'extraTableRateMinor' => 0,
+                ], 'PKR', 0, 'Isolated Finance browser seating catalog',
+            );
+        }
+        if ((int) $hall->addon_catalog_revision === 0) {
+            app(\App\Services\HallAddonCatalogService::class)->configure(
+                $owner, $hall->company_id, $hall->id, [], 'PKR', 0,
+                'Isolated Finance browser empty add-on catalog',
+            );
+        }
+        $hall->refresh();
+        return response()->json($fixture + [
+            'seatingRevision' => (int) $hall->seating_price_revision,
+            'addonRevision' => (int) $hall->addon_catalog_revision,
+        ]);
+    }
+
     public function finance(PublicBookingFinanceBridge $bridge)
     {
         $this->guard();

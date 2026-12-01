@@ -42,6 +42,7 @@ Route::get('/book/status', [\App\Http\Controllers\PublicBookingController::class
 Route::get('/__test/booking-fixture', [\App\Http\Controllers\TestBookingFixtureController::class, 'hall']);
 Route::get('/__test/booking-fixture/verify', [\App\Http\Controllers\TestBookingFixtureController::class, 'verify']);
 Route::get('/__test/booking-fixture/reset', [\App\Http\Controllers\TestBookingFixtureController::class, 'reset']);
+Route::get('/__test/booking-fixture/finance-setup', [\App\Http\Controllers\TestBookingFixtureController::class, 'financeSetup']);
 Route::get('/__test/booking-fixture/finance', [\App\Http\Controllers\TestBookingFixtureController::class, 'finance']);
 Route::get('/robots.txt', \App\Http\Controllers\PublishedVenueRobotsController::class);
 Route::get('/sitemap.xml', \App\Http\Controllers\PublishedVenueSitemapController::class);

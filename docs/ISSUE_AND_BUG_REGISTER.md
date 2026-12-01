@@ -483,3 +483,20 @@ No NEW defect was discovered by this documentation-only policy change. Existing 
   its Actions run. A passing wizard or historical integration run is insufficient.
   Production deployment, real settlement and operator release remain outside
   this acceptance.
+
+
+## BUG-FRESH-20261130-002 — Incomplete catalog in earlier Finance browser fixture
+
+- Source `a72ad8b`, [run 46546546345](https://github.com/yasirskhan/Zargul-Silver-Marquee/actions/runs/46546546345):
+  new connected fresh-install job SUCCESS; authenticated-panel-e2e failed at
+  `GET /__test/booking-fixture/finance`. PostgreSQL rejected the snapshot with
+  `SQLSTATE[23514]`, constraint `quote_snapshot_state`.
+- The earlier test's synthetic booking hall had seating/add-on revision zero,
+  unlike a completed wizard installation. Do not weaken the snapshot constraint.
+- Test-only preparation now creates both approved catalog revisions through
+  authorized services BEFORE taking the customer quote. The browser asserts
+  positive revision IDs and explicitly books that prepared hall. Conversion
+  keeps the existing invoice/payment/receipt/journal assertions.
+- The dedicated fresh-install journey continues to use only its wizard-created
+  halls and never calls these fixture endpoints. Required final CI is pending
+  this repair's exact source SHA; production behavior/release flags unchanged.
