@@ -191,6 +191,9 @@ test('real owner password and TOTP flow protects mobile proposal editing without
   // Real 360px MFA-authenticated overview must surface role-scoped counts and
   // navigate straight back to the owner's current company proposal workflow.
   await page.goto('/admin/overview');
+  await expect(page.locator('section[aria-label="Owner welcome and daily work"]'))
+    .toBeVisible({ timeout: 20000 });
+  await expect(page.getByRole('link', { name: /Add a booking/i }).first()).toBeVisible();
   await expect(page.locator('section[aria-label="Private venue overview"]'))
     .toBeVisible({ timeout: 20_000 });
   await expect(page.locator('section[aria-label="VenueDesk quick actions"]')).toBeVisible();

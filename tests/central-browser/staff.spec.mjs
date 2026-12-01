@@ -132,6 +132,11 @@ test('authenticated Central operator journey through the real entrypoint', async
     for (const [name, path] of centralPages) {
       const response = await page.goto(path);
       expect(response?.status(), name + ' at ' + width).toBeLessThan(400);
+      if (name === 'home') {
+        await expect(page.locator('section[aria-label="Central quick actions"]')).toBeVisible();
+        await expect(page.locator('.central-home .central-metrics')).toBeVisible();
+        await expect(page.locator('.central-home-columns')).toBeVisible();
+      }
       const overflow = await page.evaluate(() =>
         document.documentElement.scrollWidth > window.innerWidth + 1);
       expect(overflow, name + ' overflow at ' + width).toBe(false);

@@ -146,6 +146,9 @@ try {
     $app->serve($home, $cookieBag, http_build_query(['staff_csrf' => $csrf]));
     journeyAssert(str_contains(end($bodies), 'Private HAFZATECH staff home'),
         'authenticated staff home not rendered');
+    journeyAssert(str_contains(end($bodies), 'aria-label="Central quick actions"')
+        && str_contains(end($bodies), 'class="central-home-columns"'),
+        'approved Central home directory and quick actions layout missing');
     $homeHtml=end($bodies);
     journeyAssert(str_contains($homeHtml, 'action="/staff/customers/directory"')
         && str_contains($homeHtml, 'name="search"'),
