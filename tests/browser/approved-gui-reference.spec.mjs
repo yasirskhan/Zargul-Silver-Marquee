@@ -39,7 +39,13 @@ test('approved mock visual reference: public, VenueDesk, Central and installer a
         '/docs/approved-gui-mock/dist/index.html#' + area + '/' + name,
         { waitUntil: 'load' },
       );
-      expect(response?.status(), 'approved mock file: ' + area + '/' + name).toBe(200);
+      // Chromium returns null for a same-document URL/hash navigation
+      // when the previous viewport already loaded this exact mock route.
+      // Verify the loaded file path rather than fabricating an HTTP response.
+      if (response) {
+        expect(response.status(), 'approved mock file: ' + area + '/' + name).toBe(200);
+      }
+      expect(new URL(page.url()).pathname).toBe('/docs/approved-gui-mock/dist/index.html');
       await expect(page.locator('#app > *').first()).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       const details = await page.evaluate(() => {
