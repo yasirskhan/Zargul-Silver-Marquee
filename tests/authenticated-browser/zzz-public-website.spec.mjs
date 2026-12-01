@@ -61,7 +61,7 @@ test('published venue website renders all approved layouts at desktop tablet and
   ]) {
     await page.setViewportSize({width:viewport.width,height:viewport.height});
     const columns = await editor.evaluate(element =>
-      getComputedStyle(element).gridTemplateColumns.trim().split(/\\s+/).length);
+      getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length);
     expect(columns, 'mock editor panes at '+viewport.width).toBe(viewport.columns);
     await expect(editor.getByRole('button',{name:'Save draft',exact:true})).toBeVisible();
     await expect(editor.getByRole('heading',{name:'Draft preview'})).toBeVisible();
