@@ -1,7 +1,9 @@
 import {test, expect} from '@playwright/test';
+import {mkdir} from 'node:fs/promises';
 
 test('customer books a hall through quote hold verified deposit and status at three viewports', async ({page}) => {
   test.setTimeout(600_000);
+  await mkdir('test-results/gui-parity/live/public', {recursive:true});
   await page.request.get('/__test/license-window/valid');
   const fixture = await page.request.get('/__test/booking-fixture');
   expect(fixture.ok()).toBe(true);
@@ -58,6 +60,11 @@ test('customer books a hall through quote hold verified deposit and status at th
     await expect(page.getByText('verified 5% deposit')).toBeVisible();
     await page.goto('http://wizard.localhost:8000/book/status?token='+token);
     await expect(page.getByText('Status: confirmed')).toBeVisible();
+    await page.screenshot({
+      path: 'test-results/gui-parity/live/public/status-'+viewport.width+'.png',
+      animations: 'disabled',
+      fullPage: false,
+    });
     const overflow = await page.evaluate(() =>
       document.documentElement.scrollWidth > window.innerWidth + 1);
     expect(overflow, 'booking must not overflow at '+viewport.width+'px').toBe(false);

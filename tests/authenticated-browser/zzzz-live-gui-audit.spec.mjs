@@ -20,7 +20,9 @@ const WIDTHS = [1280, 768, 360];
 const PUBLIC = [
   ['home', '/'], ['halls', '/halls'], ['packages', '/packages'],
   ['services', '/services'], ['gallery', '/gallery'], ['about', '/about'],
-  ['contact', '/contact'], ['booking', '/book'], ['status', '/book/status'],
+  ['contact', '/contact'], ['booking', '/book'],
+  // Private status requires a token. The real three-width capture comes from
+  // zzz-public-booking.spec.mjs after an actually confirmed booking.
   ['privacy', '/privacy'], ['terms', '/terms'],
 ];
 // Names are approved mock route keys. Real routes are resolved server-side and
