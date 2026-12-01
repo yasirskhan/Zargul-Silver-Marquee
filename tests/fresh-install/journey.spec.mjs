@@ -253,6 +253,9 @@ test('one fresh VenueDesk and Central installation completes the connected accep
       }
       expect(accepted, 'Invitation must be accepted before checking verification email').toBe(true);
       await passwordLogin(staff, staffEmail, staffPassword);
+      // Finish Livewire's login redirect before following the delivered link.
+      // Otherwise its late navigation can abort the verification navigation.
+      await staff.waitForURL(url => !new URL(url).pathname.startsWith('/admin/login'));
       const verifyUrl = await logUrl(/http:\/\/127\.0\.0\.1:8000\/email\/verify\/[^\s"'<>]+/g);
       await staff.goto(verifyUrl);
       if (staff.url().includes('/admin/login')) await passwordLogin(staff, staffEmail, staffPassword);
