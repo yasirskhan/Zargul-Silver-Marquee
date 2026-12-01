@@ -47,6 +47,7 @@ for(const m of ref.items) {
   const livePresent=target?await exists(target):false;
   const valid=refPresent&&livePresent&&sameScreen&&(!facts||(facts.status===200&&!facts.error&&!facts.horizontalOverflow));
   const reasons=[];
+  if(m.routeMatches===false)reasons.push('Approved mock redirected to '+(m.resolvedRoute||'another page'));
   if(!refPresent)reasons.push('Approved mock screenshot missing');
   if(!livePresent)reasons.push('Real screen screenshot missing');
   if(!sameScreen)reasons.push(qualifier);
