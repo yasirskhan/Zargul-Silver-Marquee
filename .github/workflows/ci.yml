@@ -541,6 +541,14 @@ jobs:
             test-results/
           retention-days: 3
           if-no-files-found: ignore
+      - name: Publish live public and VenueDesk mock-parity evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-public-venuedesk-gui-parity
+          path: test-results/gui-parity/live/
+          retention-days: 7
+          if-no-files-found: warn
       - name: Save authenticated VenueDesk screenshots
         if: always()
         uses: actions/upload-artifact@v4
