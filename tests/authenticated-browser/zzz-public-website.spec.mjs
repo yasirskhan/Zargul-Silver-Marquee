@@ -51,8 +51,20 @@ test('published venue website renders all approved layouts at desktop tablet and
   }
   // The real Owner workspace must use the three-pane approved mock geometry,
   // and collapse without horizontal overflow on tablet and phone.
-  await page.goto('/admin/website');
+  const websiteResponse = await page.goto('/admin/website');
+  expect(websiteResponse?.status(), 'Owner website workspace is accessible').toBe(200);
+  await expect(page.getByRole('heading', {name:'Website & CMS'})).toBeVisible();
   const editor = page.locator('.vd-editor-workbench');
+  // The site-layout fixture publishes branding only. A newly seeded company
+  // can have no SitePage, so the editor legitimately has no selected draft.
+  // Create the first private page through the real authorized Owner UI.
+  if (await editor.count() === 0) {
+    await expect(page.getByText('No accessible page is selected.')).toBeVisible();
+    await page.getByLabel('Page title', {exact:true}).fill('Halls');
+    await page.getByLabel('Creation reason (no contact information)')
+      .fill('Open a first draft for the approved mock GUI acceptance');
+    await page.getByRole('button', {name:'Create unpublished page'}).click();
+  }
   await expect(editor).toBeVisible({timeout:30000});
   for (const viewport of [
     {width:1280,height:900,columns:3},
