@@ -190,9 +190,9 @@
 </header>
 <main id="main-content" tabindex="-1">
     <section class="section public-subpage-hero">
-        <span class="eyebrow dark">{{ $snapshot['page']['title'] }}</span>
-        <h1>{{ $snapshot['page']['title'] }}</h1>
-        <p class="section-copy">{{ $searchDescription }}</p>
+        <span class="eyebrow dark">{{ $pageIntro[0] }}</span>
+        <h1>{{ $pageIntro[1] }}</h1>
+        <p class="section-copy">{{ $pageIntro[2] }}</p>
     </section>
     <section class="hero">
         <div class="hero-content">

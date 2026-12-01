@@ -90,6 +90,14 @@ class PublishedVenueRouteTest extends TestCase
                 ->assertSee($heading)->assertSee('Approved public content for '.$heading.'.')
                 ->assertSee('data-page-slug="'.$slug.'"', false)
                 ->assertSee('class="section public-subpage-hero"', false);
+            $visibleHeading = [
+                '/halls' => 'Explore our halls', '/packages' => 'Celebrations for every occasion',
+                '/services' => 'Everything your event needs',
+                '/gallery' => 'Moments made beautiful', '/about' => 'About our venue',
+                '/contact' => 'Let us plan your celebration', '/privacy' => 'Privacy',
+                '/terms' => 'Terms',
+            ][$slug];
+            $response->assertSee('<h1>'.$visibleHeading.'</h1>', false);
             $this->assertStringContainsString(
                 'body:not([data-page-slug="/"]) .hero',
                 $response->getContent()
