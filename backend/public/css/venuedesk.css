@@ -178,3 +178,59 @@ body{background:var(--vd-cream)}
 .fi-page .fi-main section.rounded-xl,.fi-page .fi-main section.rounded-lg{box-shadow:0 3px 15px #173b2910;border-color:#e3e4db!important;background:#fff}
 .fi-page .fi-main button.rounded-lg,.fi-page .fi-main a.rounded-lg{font-weight:650}
 
+
+
+/* Approved GUI mock, 2026-11-15: shared live control and layout treatment.
+   Layout and backend permissions remain owned by Filament/Livewire. */
+:root {
+  --vd-forest:#123d2d; --vd-forest-2:#20533e; --vd-gold:#b99542;
+  --vd-cream:#f6f4ee; --vd-line:#e3e4db; --vd-ink:#172b24;
+  --vd-muted:#68776e; --vd-shadow:0 3px 15px #173b2910;
+}
+body,.fi-body {font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;line-height:1.5;color:var(--vd-ink)}
+.fi-main,.fi-page {min-width:0}
+.fi-sidebar {background:linear-gradient(155deg,#163e30,#102f24)!important}
+.fi-sidebar .fi-logo {font-family:Georgia,'Times New Roman',serif;font-size:1.8rem;letter-spacing:0}
+.fi-sidebar-item a,.fi-sidebar-item-button {border-radius:7px!important}
+.fi-sidebar-item.fi-active>a,.fi-sidebar-item.fi-active .fi-sidebar-item-button {
+  background:linear-gradient(110deg,#c3a14d,#ae8639)!important;color:#fff!important;
+}
+.fi-topbar {min-height:67px;background:#fff!important;border-bottom:1px solid var(--vd-line)!important}
+.fi-header-heading,.fi-page-title,.vd-pagehead h1,.vd-panel-head h2 {
+  font-family:Georgia,'Times New Roman',serif!important;
+}
+.fi-card,.fi-section,.fi-wi-stats-overview-stat,.fi-ta-ctn,.vd-panel,.vd-metric,
+.fi-page section.rounded-xl.border,.fi-page article.rounded-xl.border {
+  border:1px solid var(--vd-line)!important;border-radius:11px!important;
+  box-shadow:var(--vd-shadow)!important;background:#fff;
+}
+.vd-hero {border-radius:11px;background:linear-gradient(115deg,#123d2d,#20533e)}
+.vd-hero .eyebrow,.vd-eyebrow {color:var(--vd-gold)}
+.vd-metric .vd-bubble {border-radius:11px}
+.vd-actions a,.vd-action-card,.fi-page .fi-main button:not(.fi-btn):not([role="tab"]) {
+  border-radius:7px!important;transition:background-color .15s,border-color .15s;
+}
+.vd-actions a,.vd-action-card {border-color:var(--vd-line);color:var(--vd-forest)}
+.fi-page .fi-main input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.fi-page .fi-main select,.fi-page .fi-main textarea {
+  min-height:40px;border:1px solid #cfd8cd!important;border-radius:7px!important;
+  background:#fff!important;color:var(--vd-ink)!important;
+  font:inherit;max-width:100%;min-width:0;
+}
+.fi-page .fi-main table {background:#fff}
+.fi-page .fi-main table thead th {background:#eef2e9!important;color:#385244!important}
+.fi-page .fi-main :is(a,button,input,textarea,select):focus-visible,
+.fi-sidebar :is(a,button):focus-visible,
+.fi-topbar :is(a,button,input):focus-visible {
+  outline:3px solid #caa54d!important;outline-offset:2px!important;
+}
+.fi-page .fi-main :is(button,input,select,textarea):disabled {cursor:not-allowed;opacity:.55}
+@media(max-width:900px) {
+  .vd-bottom-nav {border-top:1px solid var(--vd-line)}
+  .fi-main {padding-bottom:70px!important}
+}
+@media(max-width:640px) {
+  .vd-panel,.vd-metric {padding:15px}
+  .vd-pagehead {align-items:flex-start}
+  .vd-action-card {min-height:58px}
+}

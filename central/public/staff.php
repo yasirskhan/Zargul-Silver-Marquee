@@ -65,6 +65,28 @@ label{display:block;margin:10px 0;font-weight:600;font-size:.86rem}table{width:1
 .central-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}.metric-card{background:linear-gradient(160deg,#fff,#f7f4ec);border:1px solid var(--line);border-radius:5px;padding:16px}.metric-card strong{display:block;font-family:Georgia,serif;font-size:2rem;color:#17372e;line-height:1}.metric-card span{font-size:.74rem;color:#657369}.badge,.status{display:inline-block;background:#f5f1e8;border:1px solid #e2d4ba;color:#6b512f;border-radius:999px;padding:2px 9px;font-size:.7rem;font-weight:700}
 footer.central-foot{color:#657369;font-size:.75rem;padding:26px;text-align:center}
 @media(max-width:760px){.central-shell{grid-template-columns:1fr}.central-side{flex-direction:row;align-items:center;overflow-x:auto;padding:10px}.central-side .brand,.central-side .sub{display:none}.central-side a{white-space:nowrap;font-size:12px;padding:8px}.central-top{padding:14px 16px}.central-wrap{padding:18px 14px}nav[aria-label="Authorized staff navigation"]{grid-template-columns:1fr}section[aria-label]{padding:15px}}
+
+/* Match the approved Central dashboard, forms, tables and navigation. */
+:root{--f:#123d2d;--g:#b99542;--c:#f6f4ee;--line:#e3e4db}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#172b24}
+.central-shell{grid-template-columns:248px minmax(0,1fr)}
+.central-side{padding:22px 13px}
+.central-wrap{max-width:1700px;padding:27px 28px 45px}
+.central-side a.active{background:linear-gradient(110deg,#c3a14d,#ae8639)}
+h1{font-size:clamp(28px,3vw,42px)}
+h2{font-size:19px}
+section[aria-label],.metric-card{border-radius:11px;box-shadow:0 3px 15px #173b2910}
+.metric-card{background:#fff;padding:19px 15px}
+button{min-height:37px;border-radius:7px;padding:8px 13px;font-size:13px}
+input,select,textarea{min-height:40px;border-radius:7px;padding:10px 11px}
+th{background:#eef2e9;letter-spacing:.04em}
+:where(a,button,input,select,textarea):focus-visible{outline:3px solid #caa54d;outline-offset:2px}
+@media(max-width:760px){
+  .central-shell{grid-template-columns:1fr}
+  .central-wrap{padding:18px 14px}
+  .central-side{padding:10px}
+}
+
 CSS;
     return '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         .'<meta name="viewport" content="width=device-width, initial-scale=1">'

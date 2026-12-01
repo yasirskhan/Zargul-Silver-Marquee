@@ -1,16 +1,49 @@
-body{margin:0;font-family:system-ui,sans-serif;background:#f6f1e7;color:#18352b}
-.shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh;max-width:100%}
-aside{background:#123b2d;color:#f8f3e7;padding:24px}
-aside a{display:block;color:#f8f3e7;text-decoration:none;padding:10px 12px;border-radius:8px;margin:4px 0}
-aside a[aria-current]{background:#c8a55b;color:#123b2d;font-weight:700}
-main{padding:32px;max-width:1200px;min-width:0}
-h1{margin-top:0;font-family:Georgia,serif}
-section{background:#fff;border:1px solid #d9cfbc;border-radius:14px;padding:18px;margin:16px 0;max-width:100%;overflow-x:auto}
+/* HAFZATECH Central, approved Zargul interactive mock visual language.
+   Preserve real session, billing, licensing and permission behavior. */
+:root {
+  --forest:#123d2d;--forest2:#20533e;--gold:#b99542;--cream:#f6f4ee;
+  --ink:#172b24;--muted:#68776e;--line:#e3e4db;--shadow:0 3px 15px #173b2910;
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--cream);color:var(--ink)}
+a{color:var(--forest)}
+:where(a,button,input,select,textarea):focus-visible{outline:3px solid #caa54d;outline-offset:2px}
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh;max-width:100%}
+aside{background:linear-gradient(155deg,#163e30,#102f24);color:#e8efe7;padding:22px 13px;min-width:0}
+aside a{display:block;color:#edf3ed;text-decoration:none;padding:10px 11px;border-radius:7px;font-size:13px;font-weight:600;margin:1px 0}
+aside a:hover{background:#ffffff15}
+aside a[aria-current]{background:linear-gradient(110deg,#c3a14d,#ae8639);color:#fff;font-weight:700}
+main{padding:27px 28px 45px;max-width:1700px;min-width:0;width:100%;margin:0 auto}
+h1{font:700 clamp(28px,3vw,42px)/1.14 Georgia,'Times New Roman',serif;color:var(--forest);margin:0 0 14px}
+h2{font:700 19px/1.3 Georgia,'Times New Roman',serif;color:var(--forest);margin:0 0 10px}
+h3{font-size:15px;color:var(--forest)}
+section{background:#fff;border:1px solid var(--line);border-radius:11px;padding:18px;margin:16px 0;max-width:100%;min-width:0;overflow-x:auto;box-shadow:var(--shadow)}
 table{width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse;font-size:.82rem}
-th,td{text-align:left;padding:10px;border-bottom:1px solid #eee;overflow-wrap:anywhere;vertical-align:top}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #ebeee7;overflow-wrap:anywhere;vertical-align:top}
+th{background:#eef2e9;color:#385244;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase}
+tbody tr:hover td{background:#fbfcf9}
 form{display:inline}
-button{background:#123b2d;color:#fff;border:0;border-radius:8px;padding:9px 13px;cursor:pointer}
-input,select{padding:9px;border:1px solid #bfb4a1;border-radius:8px}
-.central-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-.metric-card{background:#f6f1e7;border-radius:12px;padding:14px;display:grid;gap:4px}
-@media(max-width:760px){.shell{grid-template-columns:1fr}aside{position:static;display:flex;gap:6px;overflow-x:auto;align-items:center;padding:12px}aside a{white-space:nowrap;margin:0;padding:8px}main{padding:18px}section{padding:14px}table{font-size:.76rem}th,td{padding:6px}}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:37px;
+  border:1px solid transparent;border-radius:7px;padding:8px 13px;
+  background:var(--forest);color:#fff;font:650 13px/1.25 system-ui,sans-serif;
+  cursor:pointer;text-decoration:none;white-space:normal;text-align:center}
+button:hover,.btn:hover{background:var(--forest2)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{font:inherit;min-height:40px;max-width:100%;padding:10px 11px;
+  border:1px solid #cfd8cd;border-radius:7px;background:#fff;color:var(--ink)}
+textarea{min-height:95px;resize:vertical}
+label{font-size:12px;font-weight:650;color:#385048}
+.central-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.metric-card{display:grid;gap:4px;padding:19px 15px;border:1px solid var(--line);
+  border-radius:11px;background:#fff;box-shadow:var(--shadow)}
+.metric-card strong{font:700 clamp(20px,2vw,29px)/1.2 Georgia,serif;color:var(--forest)}
+.metric-card span{font-size:12px;color:var(--muted)}
+@media(max-width:760px){
+  .shell{grid-template-columns:1fr}
+  aside{position:static;display:flex;gap:6px;overflow-x:auto;align-items:center;padding:10px}
+  aside a{white-space:nowrap;font-size:12px;padding:8px;flex:none}
+  main{padding:18px 14px}
+  section{padding:14px}
+  table{font-size:.76rem}
+  th,td{padding:6px}
+}
