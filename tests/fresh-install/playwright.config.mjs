@@ -1,4 +1,7 @@
 import { defineConfig } from '@playwright/test';
+import { fileURLToPath } from 'node:url';
+
+const output = name => fileURLToPath(new URL('../../test-results/' + name, import.meta.url));
 
 export default defineConfig({
   testDir: '.',
@@ -7,8 +10,8 @@ export default defineConfig({
   retries: 0,
   expect: { timeout: 20_000 },
   workers: 1,
-  reporter: [['list'], ['html', { outputFolder: 'test-results/fresh-report', open: 'never' }]],
-  outputDir: 'test-results/fresh-browser',
+  reporter: [['list'], ['html', { outputFolder: output('fresh-report'), open: 'never' }]],
+  outputDir: output('fresh-browser'),
   use: {
     baseURL: 'http://127.0.0.1:8000',
     browserName: 'chromium',
