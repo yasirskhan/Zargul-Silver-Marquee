@@ -79,9 +79,8 @@ async function logUrl(pattern) {
   await expect.poll(() => {
     const raw = fs.readFileSync('backend/storage/logs/laravel.log', 'utf8');
     // Symfony's log mailer emits MIME quoted-printable bodies. Decode line
-    // folding and byte escapes before following the link actually delivered.
-    const log = raw.replace(/=\r?\n/g, '').replace(/=([0-9A-F]{2})/gi,
-      (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+    // folding and escaped equals before following the delivered link. The\n    // log transport can also retain plain URLs, whose signed query must survive.
+    const log = raw.replace(/=\r?\n/g, '').replace(/=3D/gi, '=');
     matches = [...log.matchAll(pattern)];
     return matches.length;
   }, { timeout: 20_000, message: 'Delivered verification/invitation link: ' + pattern.source }).toBeGreaterThan(0);
@@ -230,11 +229,29 @@ test('one fresh VenueDesk and Central installation completes the connected accep
       const acceptUrl = await logUrl(/http:\/\/127\.0\.0\.1:8000\/staff-invitation\/[a-f0-9]{64}/g);
       staffContext = await browser.newContext({ baseURL: 'http://127.0.0.1:8000' });
       let staff = await staffContext.newPage();
-      await staff.goto(acceptUrl);
-      await staff.getByLabel(/Your name/).fill('Fresh Staff');
-      await staff.getByLabel(/^Password/).fill(staffPassword);
-      await staff.getByLabel(/Confirm password/).fill(staffPassword);
-      await staff.getByRole('button', { name: 'Accept invitation' }).click();
+      let accepted = false;
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        await staff.goto(acceptUrl);
+        await staff.getByLabel(/Your name/).fill('Fresh Staff');
+        await staff.getByLabel(/^Password/).fill(staffPassword);
+        await staff.getByLabel(/Confirm password/).fill(staffPassword);
+        const [response] = await Promise.all([
+          staff.waitForResponse(r => r.request().method() === 'POST'
+            && new URL(r.url()).pathname.startsWith('/staff-invitation/')),
+          staff.getByRole('button', { name: 'Accept invitation' }).click(),
+        ]);
+        if (response.status() === 429 && attempt === 0) {
+          const retry = Number(response.headers()['retry-after'] ?? 60);
+          expect(retry, 'Rate-limit retry must be bounded').toBeLessThanOrEqual(120);
+          await staff.waitForTimeout((Math.max(1, retry) + 2) * 1000);
+          continue;
+        }
+        expect([302, 303], 'Invitation acceptance POST status').toContain(response.status());
+        await expect(staff).toHaveURL(/admin\/login/);
+        accepted = true;
+        break;
+      }
+      expect(accepted, 'Invitation must be accepted before checking verification email').toBe(true);
       await passwordLogin(staff, staffEmail, staffPassword);
       const verifyUrl = await logUrl(/http:\/\/127\.0\.0\.1:8000\/email\/verify\/[^\s"'<>]+/g);
       await staff.goto(verifyUrl);
