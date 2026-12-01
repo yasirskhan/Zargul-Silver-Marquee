@@ -28,6 +28,9 @@ final class CentralStaffPortalReadPage
             .'</nav><form method="post" action="/staff/session/logout">'
             .'<input type="hidden" name="staff_csrf" value="'.$proof.'">'
             .'<button type="submit">Sign out</button></form></aside>'
-            .'<main><h1>'.$e($title).'</h1>'.$content.'</main></div></body></html>';
+            .'<div class="work"><header class="topbar" aria-label="HAFZATECH Central toolbar">'
+            .'<a class="topbar-brand" href="/staff/home">✦ HAFZATECH</a>'
+            .'<span class="topbar-context">CENTRAL CONTROL CENTER · AUTHORIZED STAFF</span>'
+            .'</header><main><h1>'.$e($title).'</h1>'.$content.'</main></div></div></body></html>';
     }
 }

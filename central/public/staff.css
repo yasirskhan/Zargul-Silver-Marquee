@@ -47,3 +47,18 @@ label{font-size:12px;font-weight:650;color:#385048}
   table{font-size:.76rem}
   th,td{padding:6px}
 }
+
+
+/* Approved mock: persistent branded staff toolbar for authenticated read pages. */
+.work{min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;
+  min-height:67px;padding:10px 24px;background:#fffdf7;
+  border-bottom:1px solid var(--line);position:relative;z-index:1}
+.topbar-brand{font:700 23px/1.15 Georgia,'Times New Roman',serif;
+  color:var(--forest);text-decoration:none;letter-spacing:.025em}
+.topbar-context{font-size:10px;font-weight:750;letter-spacing:.12em;color:#8a6a3e}
+@media(max-width:760px){
+  .topbar{padding:12px 16px;min-height:58px;flex-wrap:wrap}
+  .topbar-brand{font-size:19px}
+  .topbar-context{font-size:9px}
+}
