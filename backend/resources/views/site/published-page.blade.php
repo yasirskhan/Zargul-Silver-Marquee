@@ -151,6 +151,13 @@
             .hero{min-height:500px}
             .hero-content{margin:0 24px;padding:65px 0}
         }
+
+        .public-subpage-hero{padding-top:64px;padding-bottom:22px;background:#fcfaf5}
+        .public-subpage-hero h1{font:600 clamp(36px,4.8vw,58px)/1.08 Georgia,'Times New Roman',serif;
+            color:#123d2d;margin:12px 0 16px;letter-spacing:-.02em}
+        .public-subpage-hero p{margin:0;max-width:700px;font-size:16px;color:#68776e}
+        .public-subpage-hero+.cms-content{margin:0 auto;max-width:1320px}
+        @media(max-width:800px){.public-subpage-hero{padding-top:44px;padding-bottom:18px}}
     </style>
 </head>
 <body class="theme-{{ $layout }}">
@@ -171,6 +178,8 @@
     </nav>
 </header>
 <main id="main-content" tabindex="-1">
+    @php($pageSlug = $snapshot['page']['slug'] ?? '/')
+    @if ($pageSlug === '/')
     <section class="hero">
         <div class="hero-content">
             <span class="eyebrow">Your moment, beautifully celebrated</span>
@@ -184,13 +193,32 @@
         <h2>A beautiful setting for every celebration.</h2>
         <p class="section-copy">{{ $searchDescription }}</p>
     </section>
+    @else
+        @php($pageHeading = match ($pageSlug) {
+            '/halls' => ['Our spaces', 'Explore our halls', 'Find the perfect setting for your event.'],
+            '/packages' => ['Flexible event packages', 'Celebrations for every occasion', 'Choose a package for your special day.'],
+            '/services' => ['A personal touch', 'Everything your event needs', 'Thoughtful services and flexible choices.'],
+            '/gallery' => ['Our gallery', 'Moments made beautiful', 'Discover approved photographs of our venue.'],
+            '/about' => ['Our story', 'About our venue', 'Get to know the people and spaces behind every celebration.'],
+            '/contact' => ['Get in touch', 'Let us plan your celebration', 'Ask about dates, halls and event arrangements.'],
+            '/privacy' => ['Your privacy', 'Privacy', 'The venue owner publishes approved information here.'],
+            '/terms' => ['Booking information', 'Terms', 'The venue owner publishes approved terms here.'],
+            default => ['Explore', $snapshot['page']['title'] ?? 'Venue information', ''],
+        })
+        <section class="section public-subpage-hero">
+            <span class="eyebrow dark">{{ $pageHeading[0] }}</span>
+            <h1>{{ $pageHeading[1] }}</h1>
+            <p class="section-copy">{{ $pageHeading[2] }}</p>
+        </section>
+    @endif
     <div class="cms-content">
         @foreach ($snapshot['page']['sections'] as $block)
             @include('site.partials.published-block', ['block'=>$block,'media'=>$snapshot['media'],'mediaBase'=>$mediaBase,'halls'=>$snapshot['halls']??[]])
         @endforeach
     </div>
+    @if (in_array($pageSlug, ['/', '/halls'], true))
     <section class="section warm" id="halls">
-        <div class="section-head"><div><span class="eyebrow dark">Discover our spaces</span><h2>Find your perfect setting</h2></div><a class="text-link" href="/book">Ask about dates ↗</a></div>
+        @if ($pageSlug === '/')<div class="section-head"><div><span class="eyebrow dark">Discover our spaces</span><h2>Find your perfect setting</h2></div><a class="text-link" href="/book">Ask about dates ↗</a></div>@endif
         <div class="hall-grid">
             @forelse (($snapshot['halls'] ?? []) as $hall)
                 <article class="hall-card">
@@ -211,8 +239,10 @@
             @endforelse
         </div>
     </section>
+    @endif
+    @if (in_array($pageSlug, ['/', '/packages'], true))
     <section class="section" id="packages">
-        <div class="section-head"><div><span class="eyebrow dark">Make it yours</span><h2>Celebrations for every occasion</h2></div></div>
+        @if ($pageSlug === '/')<div class="section-head"><div><span class="eyebrow dark">Make it yours</span><h2>Celebrations for every occasion</h2></div></div>@endif
         <div class="package-grid">
             @if ($packageItems !== [])
                 @foreach ($packageItems as $index => $item)
@@ -225,8 +255,10 @@
             @endif
         </div>
     </section>
+    @endif
+    @if (in_array($pageSlug, ['/', '/services'], true))
     <section class="section warm" id="services">
-        <div class="section-head"><div><span class="eyebrow dark">A personal touch</span><h2>Everything your event needs</h2></div></div>
+        @if ($pageSlug === '/')<div class="section-head"><div><span class="eyebrow dark">A personal touch</span><h2>Everything your event needs</h2></div></div>@endif
         <div class="services-grid">
             @if ($serviceItems !== [])
                 @foreach ($serviceItems as $item)
@@ -239,8 +271,10 @@
             @endif
         </div>
     </section>
+    @endif
+    @if (in_array($pageSlug, ['/', '/gallery'], true))
     <section class="section" id="gallery">
-        <div class="section-head"><div><span class="eyebrow dark">Inspiration</span><h2>Moments made beautiful</h2></div></div>
+        @if ($pageSlug === '/')<div class="section-head"><div><span class="eyebrow dark">Inspiration</span><h2>Moments made beautiful</h2></div></div>@endif
         <div class="gallery-grid">
             @forelse ($galleryIds as $id)
                 @if ($mediaBase!==null && isset($snapshot['media'][$id]))
@@ -262,7 +296,8 @@
             @endif
         @endforeach
     </section>
-    @if ($canonicalUrl !== null)
+    @endif
+    @if ($canonicalUrl !== null && in_array($pageSlug, ['/', '/contact'], true))
         <section class="section enquiry" id="availability">
             <div class="enquiry-copy"><span class="eyebrow">Start your story</span><h2>Let's plan something unforgettable.</h2><p>Tell us the date and celebration you're planning. A private enquiry is not a confirmed booking.</p><p class="enquiry-hint">Three programs per day: Morning, Noon and Evening.</p></div>
             <form method="POST" action="/enquiry" class="enquiry-form" aria-label="Venue enquiry form">
@@ -282,7 +317,9 @@
             </form>
         </section>
     @endif
+    @if (in_array($pageSlug, ['/', '/contact'], true))
     <section class="section contact" id="contact"><span class="eyebrow dark">Get in touch</span><h2>Your celebration starts with a conversation.</h2><p>Contact details and venue map are published by the venue owner.</p><a href="/book" class="pill gold">Book an event ↗</a></section>
+    @endif
 </main>
 <footer class="footer">
     <div><strong>{{ strtoupper($branding['siteName']) }}</strong>@if(($branding['footerText'] ?? '') !== '')<p>{{ $branding['footerText'] }}</p>@else<p>{{ $branding['siteName'] }}</p>@endif</div>
