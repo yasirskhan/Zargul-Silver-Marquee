@@ -11,7 +11,11 @@ test('published venue website renders all approved layouts at desktop tablet and
   test.setTimeout(900_000);
   const {ctx, page} = await inventoryLogin(browser, OWNER.email, OWNER.password, OWNER.secret,
     {width: 1280, height: 900});
-  await page.request.get('/__test/license-window/valid');
+  // Isolate fixture requests: site-layout logs out its synthetic actor, and must
+  // never mutate the authenticated Owner browser cookie jar.
+  const fixtureContext = await browser.newContext({baseURL: 'http://127.0.0.1:8000'});
+  const license = await fixtureContext.request.get('/__test/license-window/valid');
+  expect(license.ok()).toBe(true);
   const layouts = [
     ['editorial', 'theme-editorial'],
     ['minimal', 'theme-minimal'],
@@ -19,7 +23,7 @@ test('published venue website renders all approved layouts at desktop tablet and
   ];
   const publicPage = await ctx.newPage();
   for (const [preset, bodyClass] of layouts) {
-    const published = await page.request.get('/__test/site-layout/'+preset);
+    const published = await fixtureContext.request.get('/__test/site-layout/'+preset);
     expect(published.ok(), 'Owner publication must succeed for '+preset).toBe(true);
     for (const viewport of [
       {width: 1280, height: 900},
@@ -83,5 +87,6 @@ test('published venue website renders all approved layouts at desktop tablet and
     await page.screenshot({path:'docs/evidence/admin-website-mock-'+viewport.width+'.png',fullPage:true});
   }
   await publicPage.close();
+  await fixtureContext.close();
   await ctx.close();
 });
