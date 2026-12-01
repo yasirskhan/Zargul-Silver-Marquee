@@ -44,6 +44,46 @@
                 </section>
             @endif
 
+            @if (in_array($summary['role'] ?? '', ['owner', 'admin'], true))
+                <section class="vd-owner-welcome" aria-label="Owner welcome and daily work">
+                    <div class="vd-welcome-copy">
+                        <span class="vd-eyebrow">Your workspace</span>
+                        <h2>Welcome back, {{ ucfirst($summary['role']) }}.</h2>
+                        <p>What would you like to do today?</p>
+                    </div>
+                    <div class="vd-welcome-tasks">
+                        @if (\App\Filament\Pages\BookingProposals::canAccess())
+                            <a href="{{ \App\Filament\Pages\BookingProposals::getUrl(['company' => $companyId]) }}">
+                                <span class="vd-task-icon" aria-hidden="true">+</span>
+                                <span><strong>Add a booking</strong><small>Check the date and prepare a proposal</small></span>
+                                <span aria-hidden="true">›</span>
+                            </a>
+                        @endif
+                        @if (\App\Filament\Pages\FinanceDesk::canAccess())
+                            <a href="{{ \App\Filament\Pages\FinanceDesk::getUrl(['company' => $companyId]) }}">
+                                <span class="vd-task-icon" aria-hidden="true">₨</span>
+                                <span><strong>Receive payment</strong><small>Find an invoice or receipt</small></span>
+                                <span aria-hidden="true">›</span>
+                            </a>
+                        @endif
+                        @if (\App\Filament\Pages\HallCalendar::canAccess())
+                            <a href="{{ \App\Filament\Pages\HallCalendar::getUrl(['company' => $companyId]) }}">
+                                <span class="vd-task-icon" aria-hidden="true">▦</span>
+                                <span><strong>Check availability</strong><small>See open dates and halls</small></span>
+                                <span aria-hidden="true">›</span>
+                            </a>
+                        @endif
+                        @if (\App\Filament\Pages\ApprovalCenter::canAccess())
+                            <a href="{{ \App\Filament\Pages\ApprovalCenter::getUrl(['company' => $companyId]) }}">
+                                <span class="vd-task-icon" aria-hidden="true">✓</span>
+                                <span><strong>Review requests</strong><small>Approve or reject requests</small></span>
+                                <span aria-hidden="true">›</span>
+                            </a>
+                        @endif
+                    </div>
+                </section>
+            @endif
+
             @if ($summary['canSeeCompanyProposals'])
                 <section class="vd-metrics" aria-label="VenueDesk business metrics">
                     <div class="vd-metric"><span class="vd-bubble">✓</span><div><b>{{ number_format($summary['confirmedUpcoming'] ?? 0) }}</b><span>Confirmed upcoming bookings</span></div></div>
