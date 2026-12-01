@@ -1,37 +1,65 @@
-# Zargul Silver Marquee — concise development handoff (2026-10-24)
+# Zargul Silver Marquee — fresh-install acceptance handoff
 
-Repository `yasirskhan/Zargul-Silver-Marquee`, **only branch `chatgpt/phase0-foundation`**. Single authorized normal-Chat writer. Never Work mode, `main`, a new branch, force-push, `property-platform`, or production activation. Always recheck live HEAD and exact branch CI before writes; publish with expected SHA and `force=false`.
+Repository: `yasirskhan/Zargul-Silver-Marquee`.
+Only authorized branch: `chatgpt/phase0-foundation`.
+Snapshot: 2026-12-01 UTC. Prior handoff is preserved verbatim in
+`docs/handoffs/AI_HANDOFF_before_fresh_install_2026-12-01.md`.
 
-## Current verified baseline
+## Current assignment and implementation
 
-- **Phase 9 software/browser baseline: `68f075c`; all six branch jobs SUCCESS.**
-- Isolated competing-deposit certification is now part of Laravel CI: dedicated
-  `venue_finance_test`, migrations before records, two real PHP worker processes,
-  no `DatabaseMigrations` rollback of immutable finance journals.
-- Phase 9 evidence register: `docs/PHASE9_ACCEPTANCE.md`.
-- Earlier phase SHAs remain historical; GitHub source/tests/releases are authoritative.
-- Phase 9 installation, Staff/MFA, licensing warning/grace/expiry, signed Central
-  delivery/renewal, public maintenance 503 and financial process certification
-  are implemented and tested.
-- Phase 10 public-website design/productization and Phase 11 provider payment
-  settlement are NOT part of Phase 9 and remain open.
-## External/operational gates (not fabricated)
+The owner's bounded assignment is the automated connected fresh-install
+acceptance test. Do not repeat older status reports or advance unrelated phases.
+Do not deploy production or perform real settlement.
 
-- Real staging pilot, backup restore, Owner/Manager UAT, operator/security signoff.
-- Central DNS/HTTPS, KMS/HSM, database credentials, staff seed accounts, bank/provider settlement.
-- Real Telegram/payment credentials, off-site backup/restore, real photography/DNS.
-- Phase 12 operational acceptance remains open; Phase 13 not promoted.
+Entry point: `bash tests/integration/fresh_install_acceptance.sh`.
+Dedicated CI job: `fresh-install-acceptance`.
+New test sources: `tests/fresh-install/`; see its README for boundaries.
 
-## Next executable work
+The runner creates two unused disposable PostgreSQL databases, proves zero
+public tables before migrations, rejects reuse, and never calls the browser
+seeder, migrate:fresh, reset routes, or old integration suites.
+One browser journey creates Owner/password/MFA, obtains a signed Central
+license, completes installation, publishes and serves nine pages, books one of
+the two wizard-created halls, invokes the real Finance action, invites and
+authenticates fresh Staff with email/MFA, posts independently accepted inventory
+opening and completes the signed Support round trip.
 
-1. Phase 10: reconcile approved public-website design/mockup requirements and
-   implement remaining UI/productization work on the same branch.
-2. Phase 11: provider-side payment settlement/credentials and reconciliation;
-   do not fabricate provider acceptance.
-3. External release gates: staging pilot, restore drill, UAT, KMS/HSM, HTTPS/DNS,
-   operator/security sign-off. Keep all production switches OFF until approved.
-## Rules and gates
+CMS publication and Inventory operations call the actual authorized services.
+Central challenge/registration uses the actual registry and client signature
+codec in process; signed license/status delivery and Support use local HTTP.
+Production HTTPS enrollment and provider settlement are not claimed.
 
-- All production release flags remain OFF until operator/security/restore acceptance.
-- Preserve immutable audit, tenant isolation, MFA, role checks, financial controls and customer privacy.
-- Six required jobs: `prototype-checks`, `central-postgres`, `licensing-postgres`, `laravel-postgres`, `editor-browser-e2e`, `authenticated-panel-e2e`. VERIFIED only when all six on the exact SHA are completed SUCCESS.
+## Observed passing evidence
+
+Source `1bce9a80179bf0d2987d0b8444f242bcef3bd03a`:
+[run 46545948490](https://github.com/yasirskhan/Zargul-Silver-Marquee/actions/runs/46545948490),
+fresh job `142296576519` SUCCESS, one test passed in 1.4 minutes.
+[Artifact](https://github.com/yasirskhan/Zargul-Silver-Marquee/actions/runs/46545948490/artifacts/15437959236)
+contains operation logs, screenshots and `journey.json` with source SHA,
+database OIDs, company/installation/hall/record IDs and final completion proof.
+Invoice total 20,000,000 minor units; paid 1,000,000; due 19,000,000;
+balanced journal and deduplicated retry. Inventory: 20 usable chairs,
+different requester/approver, self-approval denied. Support: HAF-00000001,
+one signed reply returned to the original installation.
+
+This finalization also preserves plain signed-email query bytes while handling
+quoted-printable delivery. Require all nine jobs, including the new fresh job,
+on the exact final source SHA before declaring the final candidate verified.
+Read live branch HEAD and its Actions result; do not infer global completion
+from this earlier fresh-job result.
+
+## Actual failure repaired
+
+BUG-FRESH-20261130-001: unverified Staff were trapped between email verification
+and profile/MFA setup. Narrow onboarding middleware fix at `1bce9a8`;
+HTTP regression verifies both prompt access and continued MFA protection.
+Details are in `docs/ISSUE_AND_BUG_REGISTER.md`.
+
+## Preserve scope and safeguards
+
+One writer; recheck live HEAD/current file blobs before writes.
+Publish with expected_sha and force=false. Never touch main, another branch,
+property-platform, production switches, real credentials or real settlement.
+Keep tenant/hall isolation, MFA, independent approvals, immutable audit and
+financial controls. Existing phase/operator/security/restore/provider gates
+are preserved in the specifications, roadmap, registers and archived handoff.

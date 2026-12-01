@@ -78,13 +78,16 @@ async function logUrl(pattern) {
   let matches = [];
   await expect.poll(() => {
     const raw = fs.readFileSync('backend/storage/logs/laravel.log', 'utf8');
-    // Symfony's log mailer emits MIME quoted-printable bodies. Decode line
-    // folding and escaped equals before following the delivered link. The\n    // log transport can also retain plain URLs, whose signed query must survive.
-    const log = raw.replace(/=\r?\n/g, '').replace(/=3D/gi, '=');
-    matches = [...log.matchAll(pattern)];
+    const unfolded = raw.replace(/=\r?\n/g, '');
+    matches = [...unfolded.matchAll(pattern)];
     return matches.length;
   }, { timeout: 20_000, message: 'Delivered verification/invitation link: ' + pattern.source }).toBeGreaterThan(0);
-  return matches.at(-1)[0].replaceAll('&amp;', '&');
+  let url = matches.at(-1)[0].replaceAll('&amp;', '&');
+  // The log transport may retain plain URLs despite MIME headers. Only decode
+  // escaped equals when the expiry parameter proves the URL was encoded.
+  // A plain signature beginning with "3d" must retain those signed bytes.
+  if (/[?&]expires=3D[0-9]/i.test(url)) url = url.replace(/=3D/gi, '=');
+  return url;
 }
 async function snap(page, name) {
   await page.screenshot({ path: evidence + '/' + name + '.png', fullPage: true });

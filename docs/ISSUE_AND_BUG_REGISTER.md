@@ -455,3 +455,31 @@ No NEW defect was discovered by this documentation-only policy change. Existing 
 - Reproduction: Manager C opens Stock & counts before Manager A creates Soup Bowls; purchase-claim refresh updates claims but not the stocktake dropdown; browser run `39997583349` at `3274825a` FAILED.
 - Correction: dedicated stocktake `Refresh count items` reuses hall/company/role-rechecked catalog query, does not clear unsubmitted counts, review comments or mutate posted positions/journals. Source `5e2d3ee7` exposed a test-only client-write attempt to the `#[Locked]` `varianceStocktakeId`; retain lock, remove forbidden test mutation in `8e14d0c0`.
 - **Status VERIFIED**: [40018835848](https://github.com/yasirskhan/Zargul-Silver-Marquee/actions/runs/40018835848) all six SUCCESS on `8e14d0c0b4e7ec973f9c4fb82d233cc554d04fc1`. Original red run remains historically red; repair has independently green exact SHA. Production flags remain OFF.
+
+
+## BUG-FRESH-20261130-001 — Unverified Staff email/MFA redirect loop
+
+- Trigger: a newly invited staff member accepts the invitation, has not yet
+  verified email or enrolled an authenticator, and signs in under the default
+  required-MFA policy.
+- Reproduction: the new connected fresh-install browser test at `6726d12`,
+  [run 46545423612](https://github.com/yasirskhan/Zargul-Silver-Marquee/actions/runs/46545423612),
+  failed after the real invitation POST with `ERR_TOO_MANY_REDIRECTS`.
+  MFA enforcement sent the email-verification prompt to profile; the email
+  guard sent profile back to the verification prompt.
+- Repair: `1bce9a8` permits only unverified users' email-verification onboarding
+  routes to proceed before MFA enforcement. Operational routes retain email
+  and MFA requirements. No verification or authenticator state is fabricated.
+- Regression: `StaffEmailVerificationOnboardingTest` checks that the unverified
+  prompt renders and verified staff without an authenticator still reach MFA
+  setup instead of Hall Calendar.
+- Fresh journey evidence: `1bce9a8`,
+  [run 46545948490](https://github.com/yasirskhan/Zargul-Silver-Marquee/actions/runs/46545948490),
+  job `142296576519` SUCCESS. Both databases started with zero public tables;
+  installation, nine published pages, booking/Finance, fresh Staff password/MFA,
+  independent Inventory opening and signed Support round trip passed on the
+  same databases/company/installation.
+- Required full-workflow verification remains tied to the final source SHA and
+  its Actions run. A passing wizard or historical integration run is insufficient.
+  Production deployment, real settlement and operator release remain outside
+  this acceptance.
