@@ -14,6 +14,12 @@ final class EnforceTwoFactorSetup
     {
         $user=Auth::user();
         if(!$user instanceof User)return $next($request);
+        // Email ownership must complete before authenticator enrollment.
+        // Otherwise the verification prompt redirects to profile for MFA,
+        // whose verification guard redirects back to the prompt.
+        if(!$user->hasVerifiedEmail() && $request->is('admin/email-verification/*')) {
+            return $next($request);
+        }
         if(str_contains($request->path(),'multi-factor')||$request->is('*/logout')||$request->is('*/profile'))return $next($request);
         $service=app(SecuritySettingsService::class);
         $company=$service->activeCompanyFor($user,$request);
