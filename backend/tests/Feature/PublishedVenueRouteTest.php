@@ -372,7 +372,9 @@ class PublishedVenueRouteTest extends TestCase
         $this->get('http://venue.example.test/')->assertOk()
             ->assertSee('Enquire about your event')
             ->assertSee('aria-label="Venue enquiry form"', false)
-            ->assertSee('Public Grand Hall');
+            ->assertSee('Public Grand Hall')
+            ->assertSee('Check availability for Public Grand Hall')
+            ->assertDontSee('VENUEDESK PUBLISHED SITE');
         $response = $this->post('http://venue.example.test/enquiry', [
             'request_key' => (string) Str::uuid(),
             'customer_name' => 'Synthetic Public Enquirer',
