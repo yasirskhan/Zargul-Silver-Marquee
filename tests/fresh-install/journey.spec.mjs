@@ -1,0 +1,274 @@
+import { test, expect } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import { createHmac } from 'node:crypto';
+
+const ownerEmail = 'fresh-owner@example.test';
+const ownerPassword = 'fresh-owner-password-only';
+const staffEmail = 'fresh-staff@example.test';
+const staffPassword = 'fresh-staff-password-only';
+const evidence = 'test-results/fresh-install';
+const state = () => JSON.parse(fs.readFileSync(evidence + '/journey.json', 'utf8')).stages;
+
+function php(...args) {
+  // argv is passed directly. No shell evaluation or interpolation of tokens.
+  const output = execFileSync('php', args, { encoding: 'utf8', timeout: 60_000 });
+  process.stdout.write(output);
+  return output;
+}
+function stage(operation, ...args) {
+  const output = php('tests/fresh-install/journey.php', operation, ...args);
+  return JSON.parse(output.trim().split('\n').at(-1));
+}
+function artisan(command) {
+  return php('backend/artisan', command);
+}
+function code(secret) {
+  let bits = 0, value = 0;
+  const bytes = [], alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  for (const ch of secret.replace(/=+$/, '')) {
+    value = (value << 5) | alphabet.indexOf(ch);
+    bits += 5;
+    if (bits >= 8) { bits -= 8; bytes.push((value >>> bits) & 255); }
+  }
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  const digest = createHmac('sha1', Buffer.from(bytes)).update(counter).digest();
+  return String((digest.readUInt32BE(digest[19] & 15) & 0x7fffffff) % 1_000_000).padStart(6, '0');
+}
+async function passwordLogin(page, email, password) {
+  await page.goto('/admin/login');
+  await page.waitForFunction(() => window.Livewire?.all?.().some(c => c.el?.querySelector('input[type=email]')));
+  await page.locator('input[type=email]').fill(email);
+  await page.getByLabel(/Password/).fill(password);
+  await page.getByRole('button', { name: /sign in|log in/i }).first().click();
+}
+async function fillCode(page, secret) {
+  const remaining = 30_000 - (Date.now() % 30_000);
+  if (remaining < 6000) await page.waitForTimeout(remaining + 250);
+  const input = page.locator('input[autocomplete="one-time-code"]:visible, input[id*="code"]:visible').first();
+  await expect(input).toBeVisible();
+  await input.fill(code(secret));
+}
+async function enrollMfa(page, password) {
+  await page.getByText('Set up', { exact: true }).click();
+  const input = page.locator('input[autocomplete="one-time-code"]:visible, input[id*="code"]:visible').first();
+  await expect(input).toBeVisible();
+  const text = await page.locator('body').innerText();
+  const secret = text.match(/\b[A-Z2-7]{16,64}\b/)?.[0];
+  expect(secret, 'Authenticator enrollment must show a real secret').toBeTruthy();
+  await fillCode(page, secret);
+  const current = page.getByLabel(/Current password/);
+  if (await current.isVisible().catch(() => false)) await current.fill(password);
+  await page.getByRole('button', { name: /next/i }).last().click();
+  await page.getByRole('button', { name: /enable authenticator app/i }).click();
+  await expect(page.getByRole('button', { name: /enable authenticator app/i })).toBeHidden();
+  return secret;
+}
+async function loginMfa(page, email, password, secret) {
+  await passwordLogin(page, email, password);
+  await fillCode(page, secret);
+  // Filament submits the complete code automatically.
+  await page.waitForURL(url => {
+    const p = new URL(url).pathname;
+    return p.startsWith('/admin') && !/login|multi-factor-authentication/.test(p);
+  });
+}
+function logUrl(pattern) {
+  const log = fs.readFileSync('backend/storage/logs/laravel.log', 'utf8');
+  const matches = [...log.matchAll(pattern)];
+  expect(matches.length, 'Expected mail must be written to the isolated log mailer').toBeGreaterThan(0);
+  return matches.at(-1)[0].replaceAll('&amp;', '&');
+}
+async function snap(page, name) {
+  await page.screenshot({ path: evidence + '/' + name + '.png', fullPage: true });
+}
+
+test('one fresh VenueDesk and Central installation completes the connected acceptance journey', async ({ page, browser }) => {
+  let staffContext;
+  try {
+    await test.step('First Owner creation and real authenticator enrollment', async () => {
+      expect(state().empty.VENUE.tablesBefore).toBe(0);
+      expect(state().empty.CENTRAL.tablesBefore).toBe(0);
+      await page.goto('/install');
+      await page.getByLabel('Operator installation token').fill(process.env.VENUE_INSTALL_TOKEN);
+      await page.getByLabel('Company legal name').fill('Fresh Acceptance Venue');
+      await page.getByLabel('Owner name', { exact: true }).fill('Fresh Owner');
+      await page.getByLabel('Owner email').fill(ownerEmail);
+      await page.getByRole('button', { name: 'Create one-time Owner link' }).click();
+      await expect(page).toHaveURL(/install\/owner\/[a-f0-9]{64}/);
+      await page.getByLabel('Owner password (at least 12 characters)').fill(ownerPassword);
+      await page.getByLabel('Confirm password').fill(ownerPassword);
+      await page.getByRole('button', { name: 'Create Owner', exact: true }).click();
+      await passwordLogin(page, ownerEmail, ownerPassword);
+      await expect(page.getByText('Set up', { exact: true })).toBeVisible();
+      await enrollMfa(page, ownerPassword);
+      stage('owner');
+    });
+
+    await test.step('Same-installation Central registration and signed HTTP license delivery', async () => {
+      stage('enroll');
+      // Explicit synthetic billing/signer boundary, no real settlement.
+      const license = JSON.parse(php('central/venue_license_fixture.php'));
+      expect(license.state).toBe('signed');
+      expect(license.installation).toBe(state().enrollment.installationId);
+      stage('license');
+    });
+
+    await test.step('Complete and reload all installation stages through the Owner UI', async () => {
+      await page.goto('/admin/venue-setup');
+      await page.getByLabel('Legal venue name').fill('Fresh Acceptance Venue');
+      await page.getByLabel('Contact email').fill(ownerEmail);
+      await page.getByLabel('ISO operating currency').fill('PKR');
+      await page.getByLabel('IANA timezone').selectOption('Asia/Karachi');
+      await page.getByRole('button', { name: 'Save and continue' }).click();
+      await expect(page.getByText('2. Halls', { exact: true })).toBeVisible();
+      await page.getByLabel('Hall name').first().fill('Fresh Hall One');
+      await page.getByLabel('Hall address').first().fill('Synthetic first hall address');
+      await page.getByLabel('Hall phone').first().fill('+1 555 0101');
+      await page.getByLabel('Capacity', { exact: true }).first().fill('180');
+      await page.getByRole('button', { name: 'Add another hall' }).click();
+      await page.getByLabel('Hall name').nth(1).fill('Fresh Hall Two');
+      await page.getByLabel('Hall address').nth(1).fill('Synthetic second hall address');
+      await page.getByLabel('Hall phone').nth(1).fill('+1 555 0102');
+      await page.getByLabel('Capacity', { exact: true }).nth(1).fill('160');
+      await page.getByRole('button', { name: 'Save and continue' }).click();
+      await expect(page.getByText('3. Programs', { exact: true })).toBeVisible();
+      await page.getByRole('button', { name: 'Save and continue' }).click();
+      await expect(page.getByText('4. Pricing', { exact: true })).toBeVisible();
+      const prices = page.locator('input[wire\\:model$=".guestPriceMinor"]');
+      expect(await prices.count()).toBe(2);
+      for (const input of await prices.all()) await input.fill('20000000');
+      await page.getByRole('button', { name: 'Save and continue' }).click();
+      await expect(page.getByText('5. Add-ons', { exact: true })).toBeVisible();
+      await page.getByRole('button', { name: 'Save and continue' }).click();
+      await expect(page.getByText('6. Branding', { exact: true })).toBeVisible();
+      await page.getByLabel('Website display name').fill('Fresh Acceptance Website');
+      await page.getByRole('button', { name: 'Save and continue' }).click();
+      await expect(page.getByText('7. Payments', { exact: true })).toBeVisible();
+      await page.getByLabel('Approved deposit percentage (5% where applicable)').fill('5');
+      await page.getByRole('button', { name: 'Save and continue' }).click();
+      await expect(page.getByText('8. Staff', { exact: true })).toBeVisible();
+      await page.getByLabel('Staff setup').selectOption('owner_only');
+      await page.getByRole('button', { name: 'Save and continue' }).click();
+      await expect(page.getByText('9. Licensing', { exact: true })).toBeVisible();
+      await expect(page.getByText(state().license.licenseId, { exact: true })).toBeVisible();
+      await page.getByRole('button', { name: 'Save and continue' }).click();
+      await expect(page.getByRole('heading', { name: 'Review', exact: true })).toBeVisible();
+      await page.reload();
+      await page.getByRole('button', { name: 'Complete installation' }).click();
+      await expect(page.getByText('Venue setup completed').first()).toBeVisible();
+      await page.reload();
+      await expect(page.getByText('Venue setup completed').first()).toBeVisible();
+      await snap(page, 'installation-completed');
+      stage('publish');
+    });
+
+    await test.step('Publish and serve all nine pages on this installation', async () => {
+      for (const slug of Object.keys(state().publication.pages)) {
+        const response = await page.goto('http://wizard.localhost:8000' + slug);
+        expect(response.status(), 'Published page ' + slug).toBe(200);
+        await expect(page.getByRole('heading', { name: /^Fresh / }).first()).toBeVisible();
+      }
+      await snap(page, 'published-website');
+    });
+
+    await test.step('Customer booking, verification, hold and synthetic deposit confirmation', async () => {
+      await page.goto('http://wizard.localhost:8000/book');
+      const date = new Date(Date.now() + 100 * 86400_000).toISOString().slice(0, 10);
+      await page.locator('input[name=event_date]').fill(date);
+      await page.locator('select[name=program]').selectOption('evening');
+      await page.locator('input[name=guests]').fill('120');
+      await page.getByRole('button', { name: /See available halls/i }).click();
+      const hall = page.locator('.card').filter({ has: page.getByRole('button', { name: 'Review this hall' }) }).first();
+      await hall.getByRole('button', { name: 'Review this hall' }).click();
+      await page.locator('input[name=first_name]').fill('Fresh');
+      await page.locator('input[name=last_name]').fill('Customer');
+      await page.locator('input[name=email]').fill('fresh-customer@example.test');
+      await page.locator('input[name=phone]').fill('03001234567');
+      await page.getByRole('button', { name: /Send verification code/i }).click();
+      await page.locator('input[name=code]').fill('123456');
+      await page.getByRole('button', { name: /Verify and hold my date/i }).click();
+      await expect(page.getByRole('heading', { name: 'Temporary hold created' })).toBeVisible();
+      const text = await page.locator('body').innerText();
+      const token = text.match(/cancellation token private:\s*([a-f0-9]{64})/i)?.[1];
+      expect(token).toBeTruthy();
+      stage('payment', token);
+      await page.getByRole('button', { name: /Confirm booking after verified deposit/i }).click();
+      await expect(page.getByRole('heading', { name: 'Booking confirmed' })).toBeVisible();
+      await snap(page, 'booking-confirmed');
+    });
+
+    await test.step('Owner converts that booking through the real Finance action', async () => {
+      await page.goto('/admin/public-bookings');
+      await expect(page.getByText('Fresh Customer', { exact: false })).toBeVisible();
+      await page.getByRole('button', { name: 'Create reservation, invoice and deposit receipt' }).click();
+      await expect(page.getByText(/Invoice INV-/)).toBeVisible();
+      stage('finance');
+      await page.reload();
+      await expect(page.getByText('Invoice ' + state().finance.invoiceNumber)).toBeVisible();
+      await snap(page, 'booking-finance');
+    });
+
+    await test.step('Owner invites independent staff, email verification, MFA enrollment and a new authenticated session', async () => {
+      await page.goto('/admin/staff-management');
+      await page.getByLabel('Email', { exact: true }).fill(staffEmail);
+      await page.getByLabel('Role', { exact: true }).selectOption('admin');
+      await page.getByLabel('Reason', { exact: true }).fill('Fresh installation independent stock reviewer');
+      await page.getByLabel('Fresh Hall One', { exact: true }).first().check();
+      await page.getByLabel('Fresh Hall Two', { exact: true }).first().check();
+      await page.getByRole('button', { name: 'Create invitation' }).click();
+      await expect(page.getByText('Invitation sent', { exact: false })).toBeVisible();
+      const acceptUrl = logUrl(/http:\/\/127\.0\.0\.1:8000\/staff-invitation\/[a-f0-9]{64}/g);
+      staffContext = await browser.newContext({ baseURL: 'http://127.0.0.1:8000' });
+      let staff = await staffContext.newPage();
+      await staff.goto(acceptUrl);
+      await staff.getByLabel(/Your name/).fill('Fresh Staff');
+      await staff.getByLabel(/^Password/).fill(staffPassword);
+      await staff.getByLabel(/Confirm password/).fill(staffPassword);
+      await staff.getByRole('button', { name: 'Accept invitation' }).click();
+      await passwordLogin(staff, staffEmail, staffPassword);
+      const verifyUrl = logUrl(/http:\/\/127\.0\.0\.1:8000\/email\/verify\/[^\s"'<>]+/g);
+      await staff.goto(verifyUrl);
+      if (staff.url().includes('/admin/login')) await passwordLogin(staff, staffEmail, staffPassword);
+      await expect(staff.getByText('Set up', { exact: true })).toBeVisible();
+      const secret = await enrollMfa(staff, staffPassword);
+      await staff.goto('/admin/hall-calendar');
+      await expect(staff.getByRole('heading', { name: 'Hall Calendar' })).toBeVisible();
+      await staffContext.close();
+      // Fresh cookies force password + the enrolled authenticator challenge.
+      staffContext = await browser.newContext({ baseURL: 'http://127.0.0.1:8000' });
+      staff = await staffContext.newPage();
+      // Authenticator replay protection requires the next time step.
+      await staff.waitForTimeout(30_000 - (Date.now() % 30_000) + 300);
+      await loginMfa(staff, staffEmail, staffPassword, secret);
+      await staff.goto('/admin/hall-calendar');
+      await expect(staff.getByRole('heading', { name: 'Hall Calendar' })).toBeVisible();
+      stage('staff');
+      await snap(staff, 'staff-authenticated');
+    });
+
+    await test.step('Inventory count, denied self-approval and independent opening on the booked hall', async () => {
+      stage('inventory');
+      await page.goto('/admin/hall-inventory');
+      await expect(page.getByRole('heading', { name: /Hall Inventory/ }).first()).toBeVisible();
+      await snap(page, 'inventory');
+    });
+
+    await test.step('Support reaches this Central installation and a signed reply returns exactly once', async () => {
+      const ticket = stage('support-queue').ticketId;
+      expect(artisan('venuedesk:send-hafzatech-support')).toContain('sent');
+      expect(artisan('venuedesk:send-hafzatech-support')).toContain('idle');
+      const reply = execFileSync('php', ['central/support_reply_fixture.php'], {
+        encoding: 'utf8', timeout: 30_000, env: { ...process.env, CLIENT_TICKET_ID: ticket },
+      });
+      process.stdout.write(reply);
+      expect(artisan('venuedesk:pull-hafzatech-support-replies')).toContain('received');
+      artisan('venuedesk:pull-hafzatech-support-replies');
+      stage('support-check');
+    });
+    stage('final');
+  } finally {
+    await staffContext?.close();
+  }
+});
