@@ -364,6 +364,8 @@
                 @endif
             </section>
 
+            {{-- Match approved three-pane mock while retaining secure Livewire actions. --}}
+            <div class="vd-editor-workbench" aria-label="Visual editor workbench">
             <section class="space-y-4" aria-label="Draft page sections">
                 <h2 class="text-lg font-semibold">Page sections</h2>
                 <div class="flex flex-wrap gap-2">
@@ -593,15 +595,15 @@
                 @error('sections') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
                 <div class="flex flex-wrap gap-3">
                     <button type="button" wire:click="saveDraft" wire:loading.attr="disabled"
-                        class="rounded-lg border px-4 py-2 font-semibold">Save draft</button>
+                        class="rounded-lg border px-4 py-2 font-semibold vd-btn-primary">Save draft</button>
                     @if ($this->canPublishCurrentPage())
                         <button type="button" wire:click="publishDraft" wire:confirm="Publish the saved revision to your venue website?"
-                            wire:loading.attr="disabled" class="rounded-lg border px-4 py-2 font-semibold">Publish saved draft</button>
+                            wire:loading.attr="disabled" class="rounded-lg border px-4 py-2 font-semibold vd-btn-gold">Publish saved draft</button>
                         @if ($page->published_revision_id)
                             <button type="button" wire:click="unpublishCurrentPage"
                                 wire:confirm="Take this published page offline? Its saved drafts, approved versions and audit history will be preserved."
                                 wire:loading.attr="disabled"
-                                class="rounded-lg border px-4 py-2 font-semibold">Take published page offline</button>
+                                class="rounded-lg border px-4 py-2 font-semibold vd-btn-danger">Take published page offline</button>
                         @endif
                     @endif
                 </div>
@@ -627,6 +629,7 @@
                 @endif
                 <p class="text-sm">Publishing changes only the approved snapshot. Responsive visual preview is an upcoming control.</p>
             </section>
+            </div>
         @else
             <p role="status">No accessible page is selected.</p>
         @endif
