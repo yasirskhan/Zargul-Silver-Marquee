@@ -73,6 +73,9 @@ class PublishedVenueRouteTest extends TestCase
             '/gallery' => 'Gallery', '/about' => 'About the venue',
             '/contact' => 'Contact the venue', '/privacy' => 'Privacy', '/terms' => 'Terms',
         ];
+        $this->get('http://venue.example.test/')->assertOk()
+            ->assertSee('class="hero"', false)
+            ->assertDontSee('class="section public-subpage-hero"', false);
         foreach ($approved as $slug => $heading) {
             $pageId = (string) Str::uuid();
             $workspace->createPage($owner, $company->id, $site, $pageId, $slug,
@@ -83,8 +86,17 @@ class PublishedVenueRouteTest extends TestCase
                 'data' => ['title' => $heading, 'body' => 'Approved public content for '.$heading.'.'],
             ]]], $draft, 'Save approved public page');
             $publisher->publish($owner, $company->id, $pageId, $draft + 1, 'Publish approved public page');
-            $this->get('http://venue.example.test'.$slug)->assertOk()
-                ->assertSee($heading)->assertSee('Approved public content for '.$heading.'.');
+            $response = $this->get('http://venue.example.test'.$slug)->assertOk()
+                ->assertSee($heading)->assertSee('Approved public content for '.$heading.'.')
+                ->assertSee('class="section public-subpage-hero"', false)
+                ->assertDontSee('class="hero"', false);
+            foreach (['halls', 'packages', 'services', 'gallery'] as $module) {
+                if ($slug === '/'.$module) {
+                    $response->assertSee('id="'.$module.'"', false);
+                } else {
+                    $response->assertDontSee('id="'.$module.'"', false);
+                }
+            }
         }
     }
 
