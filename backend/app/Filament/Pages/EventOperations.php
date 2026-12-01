@@ -21,6 +21,7 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 final class EventOperations extends Page
 {
+    protected static string | \UnitEnum | null $navigationGroup = 'More booking tools';
     protected string $view = 'filament.pages.event-operations';
     protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedClipboardDocumentCheck;
     protected static ?string $navigationLabel = 'Event check-in & closeout';

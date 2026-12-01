@@ -27,10 +27,11 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 final class HallInventory extends Page
 {
+    protected static string | \UnitEnum | null $navigationGroup = 'Daily work';
     use WithFileUploads;
     protected string $view = 'filament.pages.hall-inventory';
     protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedClipboardDocumentCheck;
-    protected static ?string $navigationLabel = 'Hall inventory';
+    protected static ?string $navigationLabel = 'Inventory';
     protected static ?string $slug = 'hall-inventory';
 
     #[Url(as: 'company')]

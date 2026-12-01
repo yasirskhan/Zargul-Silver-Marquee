@@ -18,7 +18,7 @@ final class TelegramSettings extends Page
     protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedBell;
     protected static ?string $navigationLabel = 'Telegram alerts';
     protected static ?string $slug = 'telegram-settings';
-    protected static string | \UnitEnum | null $navigationGroup = 'Configuration';
+    protected static string | \UnitEnum | null $navigationGroup = 'Settings & support';
 
     #[Url(as: 'company')]
     public ?string $companyId = null;

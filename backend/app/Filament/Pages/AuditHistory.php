@@ -16,6 +16,7 @@ use Livewire\Attributes\Url;
 
 final class AuditHistory extends Page
 {
+    protected static string | \UnitEnum | null $navigationGroup = 'Settings & support';
     protected string $view = 'filament.pages.audit-history';
 
     protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;

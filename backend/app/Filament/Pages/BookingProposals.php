@@ -24,6 +24,7 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 final class BookingProposals extends Page
 {
+    protected static string | \UnitEnum | null $navigationGroup = 'Daily work';
     protected string $view = 'filament.pages.booking-proposals';
 
     protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;

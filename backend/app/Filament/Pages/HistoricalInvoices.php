@@ -23,6 +23,7 @@ use Livewire\Attributes\Url;
  */
 final class HistoricalInvoices extends Page
 {
+    protected static string | \UnitEnum | null $navigationGroup = 'More booking tools';
     protected string $view = 'filament.pages.historical-invoices';
     protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedDocumentText;
     protected static ?string $navigationLabel = 'Past invoices';

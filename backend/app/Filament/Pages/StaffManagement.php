@@ -18,6 +18,7 @@ use Livewire\Attributes\Url;
 
 final class StaffManagement extends Page
 {
+    protected static string | \UnitEnum | null $navigationGroup = 'Manage your business';
     protected string $view = 'filament.pages.staff-management';
 
     protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedUsers;

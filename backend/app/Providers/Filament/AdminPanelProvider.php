@@ -39,6 +39,7 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
+use Filament\Navigation\NavigationGroup;
 use Filament\View\PanelsRenderHook;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -67,6 +68,12 @@ class AdminPanelProvider extends PanelProvider
             ], isRequired: false)
             ->login(VenueLogin::class)
             ->pages([VenueOverview::class, InternalQuickSearch::class, OperationsPlanning::class, ApprovalCenter::class, FinanceDesk::class, AuditHistory::class, BookingProposals::class, VenueReservations::class, CustomerDirectory::class, EventOperations::class, HallCalendar::class, HallInventory::class, HallPrograms::class, HallPricingTiers::class, PublicBookings::class, HallPhotos::class, WebsiteWorkspace::class, Licensing::class, HistoricalInvoices::class, InstallationSetup::class, VenueSetupWizard::class, StaffManagement::class, SupportInbox::class, Enquiries::class, PaymentSettings::class, EmailSettings::class, SecuritySettings::class, ApprovalSettings::class, TelegramSettings::class])
+            ->navigationGroups([
+                NavigationGroup::make()->label('Daily work'),
+                NavigationGroup::make()->label('More booking tools')->collapsed(),
+                NavigationGroup::make()->label('Manage your business')->collapsed(),
+                NavigationGroup::make()->label('Settings & support')->collapsed(),
+            ])
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn (): \Illuminate\Contracts\View\View => view('filament.hooks.venuedesk-theme'),

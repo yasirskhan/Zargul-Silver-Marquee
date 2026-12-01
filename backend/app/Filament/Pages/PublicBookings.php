@@ -16,6 +16,7 @@ use Livewire\Attributes\Url;
 
 final class PublicBookings extends Page
 {
+    protected static string | \UnitEnum | null $navigationGroup = 'More booking tools';
     protected string $view = 'filament.pages.public-bookings';
     protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedCalendarDays;
     protected static ?string $navigationLabel = 'Public bookings';

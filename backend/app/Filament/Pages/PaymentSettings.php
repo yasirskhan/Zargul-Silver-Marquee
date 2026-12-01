@@ -21,7 +21,7 @@ final class PaymentSettings extends Page
     protected static string|BackedEnum|null $navigationIcon=Heroicon::OutlinedCreditCard;
     protected static ?string $navigationLabel='Payment settings';
     protected static ?string $slug='payment-settings';
-    protected static string|\UnitEnum|null $navigationGroup='Configuration';
+    protected static string | \UnitEnum | null $navigationGroup = 'Manage your business';
 
     #[Url(as:'company')] public ?string $companyId=null;
     #[Locked] public int $revision=0;

@@ -21,6 +21,7 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 /** Persistent owner-only first-run venue setup; no destructive re-initialization. */
 final class VenueSetupWizard extends Page
 {
+    protected static string | \UnitEnum | null $navigationGroup = 'Settings & support';
     protected string $view = 'filament.pages.venue-setup-wizard';
 
     protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedSparkles;

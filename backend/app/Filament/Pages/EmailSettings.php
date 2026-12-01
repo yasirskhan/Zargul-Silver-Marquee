@@ -20,7 +20,7 @@ final class EmailSettings extends Page
     protected static string|BackedEnum|null $navigationIcon=Heroicon::OutlinedEnvelope;
     protected static ?string $navigationLabel='Email settings';
     protected static ?string $slug='email-settings';
-    protected static string|\UnitEnum|null $navigationGroup='Configuration';
+    protected static string | \UnitEnum | null $navigationGroup = 'Settings & support';
 
     #[Url(as:'company')] public ?string $companyId=null;
     #[Locked] public int $revision=0;

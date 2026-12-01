@@ -20,7 +20,7 @@ final class SecuritySettings extends Page
     protected static string|BackedEnum|null $navigationIcon=Heroicon::OutlinedShieldCheck;
     protected static ?string $navigationLabel='Security settings';
     protected static ?string $slug='security-settings';
-    protected static string|\UnitEnum|null $navigationGroup='Configuration';
+    protected static string | \UnitEnum | null $navigationGroup = 'Settings & support';
 
     #[Url(as:'company')] public ?string $companyId=null;
     #[Locked] public int $revision=0;

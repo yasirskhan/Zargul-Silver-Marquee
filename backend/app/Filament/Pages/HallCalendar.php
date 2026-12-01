@@ -19,11 +19,12 @@ use Livewire\Attributes\Url;
 
 final class HallCalendar extends Page
 {
+    protected static string | \UnitEnum | null $navigationGroup = 'Daily work';
     protected string $view = 'filament.pages.hall-calendar';
 
     protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedCalendarDays;
 
-    protected static ?string $navigationLabel = 'Hall calendar';
+    protected static ?string $navigationLabel = 'Calendar';
 
     protected static ?string $slug = 'hall-calendar';
 

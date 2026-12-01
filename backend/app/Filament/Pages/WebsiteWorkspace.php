@@ -25,6 +25,7 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 final class WebsiteWorkspace extends Page
 {
+    protected static string | \UnitEnum | null $navigationGroup = 'Manage your business';
     use WithFileUploads;
     protected string $view = 'filament.pages.website-workspace';
 

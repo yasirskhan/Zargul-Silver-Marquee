@@ -15,6 +15,7 @@ use Livewire\Attributes\Url;
 /** Private owner/admin support inbox, local-only. No vendor polling on render. */
 final class SupportInbox extends Page
 {
+    protected static string | \UnitEnum | null $navigationGroup = 'Settings & support';
     protected string $view = 'filament.pages.support-inbox';
     protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedEnvelope;
     protected static ?string $navigationLabel = 'HAFZATECH Support';

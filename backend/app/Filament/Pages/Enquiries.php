@@ -17,11 +17,12 @@ use Livewire\Attributes\Locked;
 /** Owner/admin-only triage of private public-website enquiries. */
 final class Enquiries extends Page
 {
+    protected static string | \UnitEnum | null $navigationGroup = 'Daily work';
     protected string $view = 'filament.pages.enquiries';
 
     protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedInbox;
 
-    protected static ?string $navigationLabel = 'Enquiries';
+    protected static ?string $navigationLabel = 'Customer enquiries';
 
     protected static ?string $slug = 'enquiries';
 

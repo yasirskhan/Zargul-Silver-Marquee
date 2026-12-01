@@ -15,6 +15,7 @@ use Livewire\Attributes\Url;
 
 final class HallPhotos extends Page
 {
+    protected static string | \UnitEnum | null $navigationGroup = 'Manage your business';
     protected string $view = 'filament.pages.hall-photos';
     protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedPhoto;
     protected static ?string $navigationLabel = 'Hall photography';

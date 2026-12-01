@@ -20,11 +20,12 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 final class ApprovalCenter extends Page
 {
+    protected static string | \UnitEnum | null $navigationGroup = 'Daily work';
     protected string $view = 'filament.pages.approval-center';
 
     protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedCheckBadge;
 
-    protected static ?string $navigationLabel = 'Approval center';
+    protected static ?string $navigationLabel = 'Approvals';
 
     protected static ?string $slug = 'approval-center';
 

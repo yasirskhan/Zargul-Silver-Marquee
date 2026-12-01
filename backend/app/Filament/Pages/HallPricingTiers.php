@@ -20,6 +20,7 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 final class HallPricingTiers extends Page
 {
+    protected static string | \UnitEnum | null $navigationGroup = 'Manage your business';
     protected string $view = 'filament.pages.hall-pricing-tiers';
     protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedBanknotes;
     protected static ?string $navigationLabel = 'Guest pricing';

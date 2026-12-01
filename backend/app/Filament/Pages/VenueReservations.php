@@ -30,9 +30,10 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 final class VenueReservations extends Page
 {
+    protected static string | \UnitEnum | null $navigationGroup = 'Daily work';
     protected string $view = 'filament.pages.venue-reservations';
     protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedCalendarDays;
-    protected static ?string $navigationLabel = 'Reservations';
+    protected static ?string $navigationLabel = 'Bookings';
     protected static ?string $slug = 'reservations';
 
     #[Url(as: 'company')]

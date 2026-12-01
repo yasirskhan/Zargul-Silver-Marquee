@@ -19,11 +19,12 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 final class FinanceDesk extends Page
 {
+    protected static string | \UnitEnum | null $navigationGroup = 'Daily work';
     protected string $view = 'filament.pages.finance-desk';
 
     protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedBanknotes;
 
-    protected static ?string $navigationLabel = 'Finance review';
+    protected static ?string $navigationLabel = 'Payments & invoices';
 
     protected static ?string $slug = 'finance-review';
 

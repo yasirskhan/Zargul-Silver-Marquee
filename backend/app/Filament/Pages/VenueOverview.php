@@ -21,11 +21,12 @@ use Livewire\Attributes\Url;
  */
 final class VenueOverview extends Page
 {
+    protected static string | \UnitEnum | null $navigationGroup = 'Daily work';
     protected string $view = 'filament.pages.venue-overview';
 
     protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedCalendarDays;
 
-    protected static ?string $navigationLabel = 'Overview';
+    protected static ?string $navigationLabel = 'Home';
 
     protected static ?string $slug = 'overview';
 

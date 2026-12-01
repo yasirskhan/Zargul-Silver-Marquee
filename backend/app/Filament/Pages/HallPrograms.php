@@ -24,6 +24,7 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 final class HallPrograms extends Page
 {
+    protected static string | \UnitEnum | null $navigationGroup = 'Manage your business';
     protected string $view = 'filament.pages.hall-programs';
 
     protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedClock;

@@ -17,6 +17,7 @@ use Livewire\Attributes\Url;
 
 final class InternalQuickSearch extends Page
 {
+    protected static string | \UnitEnum | null $navigationGroup = 'More booking tools';
     protected string $view = 'filament.pages.internal-quick-search';
     protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedMagnifyingGlass;
     protected static ?string $navigationLabel = 'Internal search';

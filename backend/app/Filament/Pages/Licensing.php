@@ -19,6 +19,7 @@ use Livewire\Attributes\Url;
  */
 final class Licensing extends Page
 {
+    protected static string | \UnitEnum | null $navigationGroup = 'Settings & support';
     protected string $view = 'filament.pages.licensing';
 
     protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedKey;

@@ -23,7 +23,7 @@ final class ApprovalSettings extends Page
     protected static string|BackedEnum|null $navigationIcon=Heroicon::OutlinedAdjustmentsHorizontal;
     protected static ?string $navigationLabel='Approval settings';
     protected static ?string $slug='approval-settings';
-    protected static string|\UnitEnum|null $navigationGroup='Configuration';
+    protected static string | \UnitEnum | null $navigationGroup = 'Settings & support';
 
     #[Url(as:'company')] public ?string $companyId=null;
     public array $limits=['owner'=>0,'admin'=>0,'manager'=>0];

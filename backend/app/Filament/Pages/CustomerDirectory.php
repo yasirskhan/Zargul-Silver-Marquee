@@ -18,6 +18,7 @@ use Livewire\Attributes\Url;
 /** Owner/admin customer directory. Contact data is decrypted only for authorised staff. */
 final class CustomerDirectory extends Page
 {
+    protected static string | \UnitEnum | null $navigationGroup = 'More booking tools';
     protected string $view = 'filament.pages.customer-directory';
     protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedUsers;
     protected static ?string $navigationLabel = 'Customers';

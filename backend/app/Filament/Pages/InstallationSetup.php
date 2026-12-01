@@ -16,6 +16,7 @@ use Throwable;
 
 final class InstallationSetup extends Page
 {
+    protected static string | \UnitEnum | null $navigationGroup = 'Settings & support';
     protected string $view = 'filament.pages.installation-setup';
     protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedLink;
     protected static ?string $navigationLabel = 'Connect HAFZATECH';
