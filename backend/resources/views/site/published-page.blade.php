@@ -194,7 +194,8 @@
         <p class="section-copy">{{ $searchDescription }}</p>
     </section>
     @else
-        @php($pageHeading = match ($pageSlug) {
+        @php
+            $pageHeading = match ($pageSlug) {
             '/halls' => ['Our spaces', 'Explore our halls', 'Find the perfect setting for your event.'],
             '/packages' => ['Flexible event packages', 'Celebrations for every occasion', 'Choose a package for your special day.'],
             '/services' => ['A personal touch', 'Everything your event needs', 'Thoughtful services and flexible choices.'],
@@ -204,7 +205,8 @@
             '/privacy' => ['Your privacy', 'Privacy', 'The venue owner publishes approved information here.'],
             '/terms' => ['Booking information', 'Terms', 'The venue owner publishes approved terms here.'],
             default => ['Explore', $snapshot['page']['title'] ?? 'Venue information', ''],
-        })
+            };
+        @endphp
         <section class="section public-subpage-hero">
             <span class="eyebrow dark">{{ $pageHeading[0] }}</span>
             <h1>{{ $pageHeading[1] }}</h1>
@@ -218,7 +220,9 @@
     </div>
     @if (in_array($pageSlug, ['/', '/halls'], true))
     <section class="section warm" id="halls">
-        @if ($pageSlug === '/')<div class="section-head"><div><span class="eyebrow dark">Discover our spaces</span><h2>Find your perfect setting</h2></div><a class="text-link" href="/book">Ask about dates ↗</a></div>@endif
+        @if ($pageSlug === '/')
+        <div class="section-head"><div><span class="eyebrow dark">Discover our spaces</span><h2>Find your perfect setting</h2></div><a class="text-link" href="/book">Ask about dates ↗</a></div>
+        @endif
         <div class="hall-grid">
             @forelse (($snapshot['halls'] ?? []) as $hall)
                 <article class="hall-card">
@@ -242,7 +246,9 @@
     @endif
     @if (in_array($pageSlug, ['/', '/packages'], true))
     <section class="section" id="packages">
-        @if ($pageSlug === '/')<div class="section-head"><div><span class="eyebrow dark">Make it yours</span><h2>Celebrations for every occasion</h2></div></div>@endif
+        @if ($pageSlug === '/')
+        <div class="section-head"><div><span class="eyebrow dark">Make it yours</span><h2>Celebrations for every occasion</h2></div></div>
+        @endif
         <div class="package-grid">
             @if ($packageItems !== [])
                 @foreach ($packageItems as $index => $item)
@@ -258,7 +264,9 @@
     @endif
     @if (in_array($pageSlug, ['/', '/services'], true))
     <section class="section warm" id="services">
-        @if ($pageSlug === '/')<div class="section-head"><div><span class="eyebrow dark">A personal touch</span><h2>Everything your event needs</h2></div></div>@endif
+        @if ($pageSlug === '/')
+        <div class="section-head"><div><span class="eyebrow dark">A personal touch</span><h2>Everything your event needs</h2></div></div>
+        @endif
         <div class="services-grid">
             @if ($serviceItems !== [])
                 @foreach ($serviceItems as $item)
@@ -274,7 +282,9 @@
     @endif
     @if (in_array($pageSlug, ['/', '/gallery'], true))
     <section class="section" id="gallery">
-        @if ($pageSlug === '/')<div class="section-head"><div><span class="eyebrow dark">Inspiration</span><h2>Moments made beautiful</h2></div></div>@endif
+        @if ($pageSlug === '/')
+        <div class="section-head"><div><span class="eyebrow dark">Inspiration</span><h2>Moments made beautiful</h2></div></div>
+        @endif
         <div class="gallery-grid">
             @forelse ($galleryIds as $id)
                 @if ($mediaBase!==null && isset($snapshot['media'][$id]))
