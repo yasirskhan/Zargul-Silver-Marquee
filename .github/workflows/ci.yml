@@ -696,6 +696,13 @@ jobs:
       - name: Install PHP dependencies
         working-directory: backend
         run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Isolate failing optional Microsoft APT feed on hosted runner
+        run: |
+          sudo mkdir -p /tmp/venuedesk-disabled-apt-feeds
+          sudo find /etc/apt/sources.list.d -maxdepth 1 -type f \( -name '*.list' -o -name '*.sources' \) \
+            -exec grep -l 'packages.microsoft.com' {} + | while IFS= read -r source; do
+              sudo mv "$source" /tmp/venuedesk-disabled-apt-feeds/
+            done
       - name: Install Playwright tooling and Chromium
         run: |
           npm install --no-save --no-audit --no-fund @playwright/test@1.56.1

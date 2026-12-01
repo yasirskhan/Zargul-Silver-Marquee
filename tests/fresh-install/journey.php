@@ -64,8 +64,13 @@ try {
     if ($operation === 'keys') {
         $pair = sodium_crypto_sign_keypair();
         $b64 = static fn(string $s): string => rtrim(strtr(base64_encode($s), '+/', '-_'), '=');
-        file_put_contents($root.'/backend/storage/app/browser-e2e-license-private.key', $b64(sodium_crypto_sign_secretkey($pair)));
-        file_put_contents($root.'/backend/storage/app/browser-e2e-license-public.key', $b64(sodium_crypto_sign_publickey($pair)));
+        $directory = $root.'/backend/storage/app';
+        ensure(is_dir($directory) || mkdir($directory, 0700, true), 'Cannot create isolated signer directory.');
+        foreach (['private' => sodium_crypto_sign_secretkey($pair), 'public' => sodium_crypto_sign_publickey($pair)] as $kind => $key) {
+            $filename = $directory.'/browser-e2e-license-'.$kind.'.key';
+            ensure(file_put_contents($filename, $b64($key)) !== false, 'Cannot write isolated '.$kind.' signer key.');
+            chmod($filename, 0600);
+        }
         exit(0);
     }
     require $root.'/backend/vendor/autoload.php';
