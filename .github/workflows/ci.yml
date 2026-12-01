@@ -712,6 +712,8 @@ jobs:
           bash -n tests/integration/fresh_install_acceptance.sh
           php -l tests/fresh-install/journey.php
           node --check tests/fresh-install/journey.spec.mjs
+          node --check tests/fresh-install/inventory.mjs
+          php -l tests/fresh-install/central-renewal.php
           node --check tests/fresh-install/playwright.config.mjs
       - name: Run fresh installation end-to-end acceptance
         run: bash tests/integration/fresh_install_acceptance.sh

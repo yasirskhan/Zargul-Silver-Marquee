@@ -30,4 +30,25 @@ final class IsolatedBrowserUploadDiskTest extends TestCase
             else putenv('BROWSER_E2E_SEED='.$previous);
         }
     }
+
+    public function test_fresh_install_uploads_are_private_without_the_browser_seeder(): void
+    {
+        $previous=getenv('FRESH_ACCEPTANCE');
+        $seed=getenv('BROWSER_E2E_SEED');
+        $oldConfig=config('filesystems.disks.tmp-for-tests');
+        putenv('BROWSER_E2E_SEED');
+        putenv('FRESH_ACCEPTANCE=1');
+        try {
+            (new AppServiceProvider(app()))->register();
+            $disk=config('filesystems.disks.tmp-for-tests');
+            $this->assertSame('local',$disk['driver']);
+            $this->assertSame('private',$disk['visibility']);
+            $this->assertStringStartsWith(storage_path('framework/'),$disk['root']);
+        } finally {
+            config()->set('filesystems.disks.tmp-for-tests',$oldConfig);
+            $previous===false?putenv('FRESH_ACCEPTANCE'):putenv('FRESH_ACCEPTANCE='.$previous);
+            $seed===false?putenv('BROWSER_E2E_SEED'):putenv('BROWSER_E2E_SEED='.$seed);
+        }
+    }
+
 }

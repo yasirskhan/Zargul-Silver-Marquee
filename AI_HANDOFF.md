@@ -5,6 +5,17 @@ Only authorized branch: `chatgpt/phase0-foundation`.
 Snapshot: 2026-12-01 UTC. Prior handoff is preserved verbatim in
 `docs/handoffs/AI_HANDOFF_before_fresh_install_2026-12-01.md`.
 
+## Current acceptance extension
+
+The expanded owner directive also requires private-evidence purchase receiving,
+three independent actors, audited same-total stock correction, real HTTP Staff
+permission denials, paid signed renewal continuity and the Owner Support inbox.
+The candidate extends the existing single journey with authenticated UI actions
+and durable assertions for those operations. It is NOT VERIFIED until its exact
+source SHA and all nine hosted jobs pass. The baseline at `806ca9b` has all nine
+jobs green in run `46549468376`; its narrower journey alone does not prove these
+new assertions. No phase promotion or production activation is authorized.
+
 ## Current assignment and implementation
 
 The owner's bounded assignment is the automated connected fresh-install

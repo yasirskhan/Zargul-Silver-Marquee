@@ -183,32 +183,100 @@ try {
         $membership = DB::table('company_memberships')->where('company_id', $company)->where('user_id', $staff->id)->where('is_active', true)->sole();
         ensure($membership->role === 'admin', 'Staff invitation role was not persisted.');
         mark('staff', ['companyId' => $company, 'staffId' => $staff->id, 'membershipId' => $membership->id, 'mfaEnrolled' => true, 'emailVerified' => true]);
+    } elseif ($operation === 'permissions') {
+        $results=json_decode($argv[2]??'',true,32,JSON_THROW_ON_ERROR);
+        ensure($results === ['staffManagement'=>403,'customers'=>403,'support'=>403,'guest'=>302], 'Actual HTTP permission denials did not match.');
+        $receiver=User::where('email','fresh-receiver@example.test')->sole();
+        ensure($receiver->hasVerifiedEmail() && $receiver->app_authentication_secret!==null, 'Receiver must complete real email and MFA onboarding.');
+        $member=DB::table('company_memberships')->where('company_id',company())->where('user_id',$receiver->id)->sole();
+        ensure($member->role==='manager', 'Receiver must retain a limited manager role.');
+        $assigned=DB::table('hall_assignments')->where('membership_id',$member->id)->pluck('hall_id')->all();
+        ensure($assigned === [proof()['bookingHold']['hallId']], 'Receiver must have only the booked hall.');
+        mark('permissions', $results+['receiverId'=>$receiver->id,'assignedHallIds'=>$assigned,'realHttpDenials'=>true]);
+    } elseif ($operation === 'inventory-received') {
+        $company=company(); $hall=proof()['bookingHold']['hallId']; $purchase=$argv[2]??'';
+        $request=DB::table('hall_inventory_purchase_requests')->where('company_id',$company)->where('hall_id',$hall)->where('id',$purchase)->sole();
+        $receipt=DB::table('hall_inventory_purchase_receiving_evidence')->where('purchase_request_id',$purchase)->sole();
+        $review=DB::table('hall_inventory_purchase_receiving_reviews')->where('purchase_request_id',$purchase)->sole();
+        $acceptance=DB::table('hall_inventory_purchase_stock_acceptances')->where('purchase_request_id',$purchase)->sole();
+        ensure(count(array_unique([(int)$request->requested_by,(int)$receipt->received_by,(int)$review->reviewed_by]))===3, 'Purchase must have three independent actors.');
+        ensure((int)$request->requested_by===proof()['owner']['ownerId']
+            && (int)$receipt->received_by===proof()['permissions']['receiverId']
+            && (int)$review->reviewed_by===proof()['staff']['staffId']
+            && (int)$acceptance->accepted_by===(int)$review->reviewed_by, 'Purchase actors are not the authenticated fresh users.');
+        ensure(DB::table('hall_inventory_purchase_evidence_files')->where('purchase_request_id',$purchase)->count()===2, 'Both private original evidence files are required.');
+        $position=DB::table('hall_inventory_positions')->where('item_id',$request->item_id)->sole();
+        ensure((int)$position->owned_usable===20 && (int)$position->owned_damaged===0 && (int)$position->revision===1, 'Received stock must post exactly twenty usable units.');
+        foreach ([
+            [$request->id,'hall_inventory.purchase_requested'],
+            [$receipt->id,'hall_inventory.purchase_receiving_asserted'],
+            [$review->id,'hall_inventory.purchase_receiving_reviewed'],
+            [$request->id,'hall_inventory.purchase_stock_accepted'],
+        ] as [$id,$action]) {
+            ensure(DB::table('audit_events')->where('company_id',$company)->where('entity_id',$id)->where('action',$action)->exists(), 'Missing receiving audit: '.$action);
+        }
+        mark('inventoryReceiving',['companyId'=>$company,'hallId'=>$hall,'purchaseId'=>$purchase,'itemId'=>$request->item_id,
+            'receiptId'=>$receipt->id,'reviewId'=>$review->id,'movementId'=>$acceptance->movement_id,
+            'requestedBy'=>(int)$request->requested_by,'receivedBy'=>(int)$receipt->received_by,
+            'acceptedBy'=>(int)$acceptance->accepted_by,'ownedUsable'=>20,'auditVerified'=>true]);
+    } elseif ($operation === 'inventory-denied') {
+        $item=proof()['inventoryReceiving']['itemId'];
+        $line=DB::table('hall_inventory_stocktake_lines')->where('item_id',$item)->sole();
+        ensure(DB::table('hall_inventory_variance_review_acknowledgments')->where('stocktake_id',$line->stocktake_id)->count()===0, 'Self-review persisted an authorization.');
+        ensure((int)DB::table('hall_inventory_positions')->where('item_id',$item)->value('owned_usable')===20, 'Denied self-review changed owned stock.');
+        mark('inventoryDenial',['stocktakeId'=>$line->stocktake_id,'httpStatus'=>403,'noAuthorizationPersisted'=>true,'noStockMutation'=>true]);
     } elseif ($operation === 'inventory') {
-        $user = owner(); $company = company(); $hall = proof()['bookingHold']['hallId'];
-        $item = (string) Str::uuid(); $count = (string) Str::uuid(); $request = (string) Str::uuid();
-        app(App\Services\HallInventoryCatalogService::class)->create($user, $company, $hall, $item, 'Fresh Acceptance Chairs', 'Furniture', 'piece', 10, 'Fresh installation opening catalog');
-        app(App\Services\HallInventoryStocktakeService::class)->submit($user, $company, $hall, $count, 'opening',
-            [['itemId' => $item, 'ownership' => 'owned', 'usableCount' => 20, 'damagedCount' => 0]], 'Fresh installation witnessed count');
-        $opening = app(App\Services\HallInventoryOpeningStockService::class);
-        $opening->request($user, $company, $hall, $item, $count, $request, 20, 'Fresh installation physical opening');
-        $denied = false;
-        try { $opening->accept($user, $company, $hall, $request); }
-        catch (Illuminate\Auth\Access\AuthorizationException) { $denied = true; }
-        ensure($denied, 'Inventory requester must not accept their own opening.');
-        $staff = User::findOrFail(proof()['staff']['staffId']); Auth::login($staff);
-        $movement = $opening->accept($staff, $company, $hall, $request);
-        ensure($opening->accept($staff, $company, $hall, $request) === $movement, 'Opening retry did not reuse its movement.');
-        $position = DB::table('hall_inventory_positions')->where('item_id', $item)->sole();
-        ensure((int) $position->owned_usable === 20 && (int) $position->revision === 1, 'Opening stock did not conserve the counted quantity.');
-        ensure(DB::table('hall_inventory_movement_events')->where('item_id', $item)->count() === 1, 'Opening retry created another movement.');
-        mark('inventory', ['companyId' => $company, 'hallId' => $hall, 'itemId' => $item, 'stocktakeId' => $count,
-            'requestId' => $request, 'movementId' => $movement, 'requestedBy' => $user->id, 'acceptedBy' => $staff->id,
-            'ownedUsable' => 20, 'selfApprovalDenied' => true, 'retryDeduplicated' => true]);
+        $company=company(); $received=proof()['inventoryReceiving']; $item=$received['itemId'];
+        $position=DB::table('hall_inventory_positions')->where('item_id',$item)->sole();
+        $line=DB::table('hall_inventory_stocktake_lines')->where('item_id',$item)->sole();
+        $decision=DB::table('hall_inventory_variance_reclassifications')->where('stocktake_line_id',$line->id)->sole();
+        ensure((int)$position->owned_usable===19 && (int)$position->owned_damaged===1 && (int)$position->revision===2, 'Condition correction must conserve twenty owned chairs.');
+        ensure((int)$decision->adjudicated_by!==proof()['owner']['ownerId']
+            && (int)$decision->adjudicated_by===proof()['staff']['staffId'], 'Independent authenticated admin must authorize correction.');
+        $events=DB::table('hall_inventory_movement_events')->where('item_id',$item)->orderBy('revision_after')->get();
+        ensure($events->count()===2 && $events[0]->event_kind==='acquire_owned'
+            && $events[1]->event_kind==='reclassify_owned_damage', 'Receipt/adjustment journal is incomplete or duplicated.');
+        $before=json_decode($events[0]->before_values,true,512,JSON_THROW_ON_ERROR);
+        $receivedAfter=json_decode($events[0]->after_values,true,512,JSON_THROW_ON_ERROR);
+        $adjustBefore=json_decode($events[1]->before_values,true,512,JSON_THROW_ON_ERROR);
+        $after=json_decode($events[1]->after_values,true,512,JSON_THROW_ON_ERROR);
+        ensure($before['ownedUsable']===0 && $receivedAfter===$adjustBefore
+            && $after['ownedUsable']+$after['ownedDamaged']===20, 'Inventory movement chain does not conserve received stock.');
+        ensure(DB::table('audit_events')->where('company_id',$company)->where('entity_id',$decision->id)
+            ->where('action','hall_inventory.stocktake_condition_reclassified')->exists(), 'Adjustment audit is missing.');
+        ensure(DB::table('finance_journals')->count()===1, 'Physical inventory must not invent a financial settlement.');
+        mark('inventory',['companyId'=>$company,'hallId'=>$received['hallId'],'itemId'=>$item,
+            'purchaseId'=>$received['purchaseId'],'stocktakeId'=>$line->stocktake_id,'movementId'=>$decision->movement_id,
+            'received'=>20,'ownedUsable'=>19,'ownedDamaged'=>1,'totalOwned'=>20,
+            'countedBy'=>proof()['owner']['ownerId'],'authorizedBy'=>(int)$decision->adjudicated_by,
+            'auditVerified'=>true,'selfApprovalDenied'=>true,'httpActions'=>true]);
+    } elseif ($operation === 'renewal') {
+        $binding=DB::table('central_installation_activation')->sole();
+        $transport=app(App\Services\CentralInstallationStatusTransport::class);
+        $delivery=$transport->check(now()->toDateTimeImmutable());
+        ensure(($delivery['licensed']??false)===true && ($delivery['license_revision_accepted']??0)===2, 'Signed renewal was not delivered over HTTP.');
+        $cache=app(App\Services\CentralSignedLicenseCache::class);
+        $now=now()->toDateTimeImmutable();
+        $current=$cache->locallyVerified($binding->customer_id,$binding->approved_domain,$now);
+        ensure($current['active']===true && $current['grant']['revision']===1
+            && ($current['scheduled_renewal']['revision']??0)===2, 'Early renewal must preserve the active paid predecessor.');
+        $start=new DateTimeImmutable($current['scheduled_renewal']['effective_at']);
+        $next=$cache->locallyVerified($binding->customer_id,$binding->approved_domain,$start->add(new DateInterval('PT1H')));
+        ensure($next['active']===true && $next['grant']['revision']===2
+            && $next['grant']['license_id']===proof()['license']['licenseId'], 'Renewal boundary did not activate the same signed license.');
+        $retry=$transport->check($now);
+        ensure(($retry['licensed']??false)===true && ($retry['license_changed']??true)===false, 'Unchanged signed renewal check must be idempotent.');
+        ensure((int)DB::table('central_signed_license_cache')->value('revision')===2, 'Renewal revision was reset.');
+        mark('renewal',['installationId'=>$binding->installation_id,'licenseId'=>$next['grant']['license_id'],
+            'currentRevision'=>1,'scheduledRevision'=>2,'effectiveAt'=>$start->format(DATE_ATOM),
+            'expiresAt'=>$next['grant']['expires_at'],'activeBeforeBoundary'=>true,'activeAfterBoundary'=>true,
+            'httpDelivery'=>true,'retryDeduplicated'=>true]);
     } elseif ($operation === 'support-queue') {
-        $user = owner(); $company = company();
-        $ticket = app(App\Services\CentralSupportOutboxService::class)->queue($user, $company, (string) Str::uuid(),
-            'Fresh installation support acceptance', 'Fresh installation support message using the same registered installation.');
-        mark('supportQueued', ['companyId' => $company, 'ticketId' => $ticket['ticket_id']]);
+        $company=company();
+        $ticket=DB::table('central_support_outbox')->where('company_id',$company)->sole();
+        ensure(Crypt::decryptString($ticket->encrypted_subject)==='Fresh installation support acceptance'
+            && (int)$ticket->created_by===proof()['owner']['ownerId'], 'Owner UI must create the expected support ticket.');
+        mark('supportQueued',['companyId'=>$company,'ticketId'=>$ticket->id,'createdThroughOwnerUi'=>true]);
     } elseif ($operation === 'support-check') {
         $ticketId = proof()['supportQueued']['ticketId'];
         $ticket = DB::table('central_support_outbox')->where('id', $ticketId)->sole();
@@ -221,9 +289,15 @@ try {
         ensure((int) $query->fetchColumn() === 1, 'Support retry duplicated or misbound the Central ticket.');
         mark('support', ['companyId' => $ticket->company_id, 'installationId' => $ticket->installation_id,
             'ticketId' => $ticketId, 'replyId' => $reply->id, 'ticketNumber' => $reply->vendor_ticket_number, 'signedReplyReceived' => true]);
+    } elseif ($operation === 'support-inbox') {
+        $reply=DB::table('central_support_reply_inbox')->where('id',proof()['support']['replyId'])->sole();
+        $read=DB::table('central_support_reply_read_events')->where('message_id',$reply->id)->sole();
+        ensure($reply->read_at!==null && (int)$read->actor_user_id===proof()['owner']['ownerId'], 'Owner inbox read receipt was not persisted.');
+        mark('supportInbox',['replyId'=>$reply->id,'ticketNumber'=>$reply->vendor_ticket_number,
+            'readBy'=>(int)$read->actor_user_id,'readAt'=>$reply->read_at,'ownerUiVerified'=>true]);
     } elseif ($operation === 'final') {
         $p = proof();
-        foreach (['empty', 'migrated', 'owner', 'enrollment', 'license', 'installation', 'publication', 'bookingHold', 'finance', 'staff', 'inventory', 'support'] as $required) {
+        foreach (['empty', 'migrated', 'owner', 'enrollment', 'license', 'installation', 'publication', 'bookingHold', 'finance', 'staff', 'permissions', 'inventoryReceiving', 'inventoryDenial', 'inventory', 'renewal', 'support', 'supportInbox'] as $required) {
             ensure(isset($p[$required]), 'Missing completed acceptance stage: '.$required);
         }
         foreach (['VENUE', 'CENTRAL'] as $prefix) {
@@ -231,7 +305,7 @@ try {
             $oid = $db->query('SELECT oid FROM pg_database WHERE datname=current_database()')->fetchColumn();
             ensure((string) $oid === (string) $p['empty'][$prefix]['oid'], $prefix.' database was replaced during the journey.');
         }
-        ensure(DB::table('companies')->count() === 1 && DB::table('users')->count() === 2, 'Journey introduced unrelated seeded companies or users.');
+        ensure(DB::table('companies')->count() === 1 && DB::table('users')->count() === 3, 'Journey introduced unrelated seeded companies or users.');
         ensure(company() === $p['owner']['companyId'] && company() === $p['installation']['companyId'], 'Owner/company identity changed during acceptance.');
         ensure(DB::table('installation_wizard_states')->where('id', $p['installation']['wizardId'])->value('status') === 'completed', 'Installation completion was lost.');
         ensure(DB::table('venue_invoices')->where('id', $p['finance']['invoiceId'])->exists(), 'Original finance record was reset.');

@@ -24,14 +24,27 @@ One ordered Playwright test:
    balanced journal; retries conversion without duplicating records.
 8. Invites an independent admin through Staff UI, accepts the invitation,
    verifies email, enrolls MFA, and authenticates a new browser session.
-9. Creates inventory and witnessed opening count on the booked hall; rejects
-   self-approval and posts one independently accepted, retry-safe movement.
-10. Sends Support over HTTP to the same registered Central customer and
-    installation, pulls its signed reply, and verifies duplicate prevention.
+9. Invites a hall-limited Manager as the independent receiver and authenticates
+   their password/MFA. Real HTTP requests reject Staff management, customer PII,
+   Support, and unauthenticated access; only the assigned hall is authorized.
+10. Receives twenty chairs through the authenticated Inventory UI: Owner purchase
+    request and original supplier file, Manager physical receipt and private
+    photograph, third-actor Admin review and stock posting. A physical count of
+    nineteen usable and one damaged chair rejects the counter's self-review;
+    independent Admin review and condition correction conserve twenty owned
+    units. Database proof checks the entire movement chain and audit records.
+11. Issues a second paid synthetic Central invoice and signed renewal on the
+    same license/installation. HTTP delivery retains the active predecessor,
+    schedules revision two, activates it at its paid boundary and deduplicates
+    subsequent verification. No cache or installed database is reset.
+12. Composes Support in the Owner UI, sends it over HTTP to the same registered Central customer and
+    installation, pulls its signed reply, and verifies duplicate prevention. The Owner opens the inbox, reads the
+    returned reply and persists an audited read receipt across reload.
 
-CMS publication and inventory posting use the actual authorized services from a
-test-only CLI driver. Installation, customer booking, Finance conversion, staff
-invitation and password/MFA authentication use the browser. No test route is
+CMS publication uses the actual authorized services from a test-only CLI
+driver. Installation, customer booking, Finance conversion, Staff invitation,
+password/MFA authentication, Inventory receiving/correction and the Owner
+Support inbox use authenticated browser sessions. No test route is
 needed for this journey. Support uses the actual delivery and pull commands.
 
 The artifact `fresh-install-acceptance-<sha>` contains `journey.json`, operation

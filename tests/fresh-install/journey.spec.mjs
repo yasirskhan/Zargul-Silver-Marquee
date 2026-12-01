@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { inventoryJourney } from './inventory.mjs';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createHmac } from 'node:crypto';
@@ -93,8 +94,70 @@ async function snap(page, name) {
   await page.screenshot({ path: evidence + '/' + name + '.png', fullPage: true });
 }
 
-test('one fresh VenueDesk and Central installation completes the connected acceptance journey', async ({ page, browser }) => {
+
+async function onboardStaff(page, browser, email, password, role, hallIds) {
   let staffContext;
+      await page.goto('/admin/staff-management');
+      await page.getByLabel('Email', { exact: true }).fill(email);
+      await page.getByLabel('Role').selectOption(role);
+      await page.getByLabel('Reason', { exact: true }).fill('Fresh installation independent stock reviewer');
+      for (const id of hallIds) {
+        await page.locator('input[wire\\:model="hallIds"][value="' + id + '"]').check();
+      }
+      await page.getByRole('button', { name: 'Create invitation' }).click();
+      await expect(page.getByText('Invitation sent', { exact: false })).toBeVisible();
+      const acceptUrl = await logUrl(/http:\/\/127\.0\.0\.1:8000\/staff-invitation\/[a-f0-9]{64}/g);
+      staffContext = await browser.newContext({ baseURL: 'http://127.0.0.1:8000' });
+      let staff = await staffContext.newPage();
+      let accepted = false;
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        await staff.goto(acceptUrl);
+        await staff.getByLabel(/Your name/).fill('Fresh Staff');
+        await staff.getByLabel(/^Password/).fill(password);
+        await staff.getByLabel(/Confirm password/).fill(password);
+        const [response] = await Promise.all([
+          staff.waitForResponse(r => r.request().method() === 'POST'
+            && new URL(r.url()).pathname.startsWith('/staff-invitation/')),
+          staff.getByRole('button', { name: 'Accept invitation' }).click(),
+        ]);
+        if (response.status() === 429 && attempt === 0) {
+          const retry = Number(response.headers()['retry-after'] ?? 60);
+          expect(retry, 'Rate-limit retry must be bounded').toBeLessThanOrEqual(120);
+          await staff.waitForTimeout((Math.max(1, retry) + 2) * 1000);
+          continue;
+        }
+        expect([302, 303], 'Invitation acceptance POST status').toContain(response.status());
+        await expect(staff).toHaveURL(/admin\/login/);
+        accepted = true;
+        break;
+      }
+      expect(accepted, 'Invitation must be accepted before checking verification email').toBe(true);
+      await passwordLogin(staff, email, password);
+      // Finish Livewire's login redirect before following the delivered link.
+      // Otherwise its late navigation can abort the verification navigation.
+      await staff.waitForURL(url => !new URL(url).pathname.startsWith('/admin/login'));
+      const verifyUrl = await logUrl(/http:\/\/127\.0\.0\.1:8000\/email\/verify\/[^\s"'<>]+/g);
+      await staff.goto(verifyUrl);
+      if (staff.url().includes('/admin/login')) await passwordLogin(staff, email, password);
+      await expect(staff.getByText('Set up', { exact: true })).toBeVisible();
+      const secret = await enrollMfa(staff, password);
+      await staff.goto('/admin/hall-calendar');
+      await expect(staff.getByRole('heading', { name: 'Hall Calendar' })).toBeVisible();
+      await staffContext.close();
+      // Fresh cookies force password + the enrolled authenticator challenge.
+      staffContext = await browser.newContext({ baseURL: 'http://127.0.0.1:8000' });
+      staff = await staffContext.newPage();
+      // Authenticator replay protection requires the next time step.
+      await staff.waitForTimeout(30_000 - (Date.now() % 30_000) + 300);
+      await loginMfa(staff, email, password, secret);
+      await staff.goto('/admin/hall-calendar');
+      await expect(staff.getByRole('heading', { name: 'Hall Calendar' })).toBeVisible();
+      await snap(staff, role + '-authenticated');
+      return { context: staffContext, page: staff, secret };
+}
+
+test('one fresh VenueDesk and Central installation completes the connected acceptance journey', async ({ page, browser }) => {
+  let admin, receiver;
   try {
     await test.step('First Owner creation and real authenticator enrollment', async () => {
       expect(state().empty.VENUE.tablesBefore).toBe(0);
@@ -221,72 +284,48 @@ test('one fresh VenueDesk and Central installation completes the connected accep
     });
 
     await test.step('Owner invites independent staff, email verification, MFA enrollment and a new authenticated session', async () => {
-      await page.goto('/admin/staff-management');
-      await page.getByLabel('Email', { exact: true }).fill(staffEmail);
-      await page.getByLabel('Role').selectOption('admin');
-      await page.getByLabel('Reason', { exact: true }).fill('Fresh installation independent stock reviewer');
-      await page.getByLabel('Fresh Hall One', { exact: true }).first().check();
-      await page.getByLabel('Fresh Hall Two', { exact: true }).first().check();
-      await page.getByRole('button', { name: 'Create invitation' }).click();
-      await expect(page.getByText('Invitation sent', { exact: false })).toBeVisible();
-      const acceptUrl = await logUrl(/http:\/\/127\.0\.0\.1:8000\/staff-invitation\/[a-f0-9]{64}/g);
-      staffContext = await browser.newContext({ baseURL: 'http://127.0.0.1:8000' });
-      let staff = await staffContext.newPage();
-      let accepted = false;
-      for (let attempt = 0; attempt < 2; attempt += 1) {
-        await staff.goto(acceptUrl);
-        await staff.getByLabel(/Your name/).fill('Fresh Staff');
-        await staff.getByLabel(/^Password/).fill(staffPassword);
-        await staff.getByLabel(/Confirm password/).fill(staffPassword);
-        const [response] = await Promise.all([
-          staff.waitForResponse(r => r.request().method() === 'POST'
-            && new URL(r.url()).pathname.startsWith('/staff-invitation/')),
-          staff.getByRole('button', { name: 'Accept invitation' }).click(),
-        ]);
-        if (response.status() === 429 && attempt === 0) {
-          const retry = Number(response.headers()['retry-after'] ?? 60);
-          expect(retry, 'Rate-limit retry must be bounded').toBeLessThanOrEqual(120);
-          await staff.waitForTimeout((Math.max(1, retry) + 2) * 1000);
-          continue;
-        }
-        expect([302, 303], 'Invitation acceptance POST status').toContain(response.status());
-        await expect(staff).toHaveURL(/admin\/login/);
-        accepted = true;
-        break;
-      }
-      expect(accepted, 'Invitation must be accepted before checking verification email').toBe(true);
-      await passwordLogin(staff, staffEmail, staffPassword);
-      // Finish Livewire's login redirect before following the delivered link.
-      // Otherwise its late navigation can abort the verification navigation.
-      await staff.waitForURL(url => !new URL(url).pathname.startsWith('/admin/login'));
-      const verifyUrl = await logUrl(/http:\/\/127\.0\.0\.1:8000\/email\/verify\/[^\s"'<>]+/g);
-      await staff.goto(verifyUrl);
-      if (staff.url().includes('/admin/login')) await passwordLogin(staff, staffEmail, staffPassword);
-      await expect(staff.getByText('Set up', { exact: true })).toBeVisible();
-      const secret = await enrollMfa(staff, staffPassword);
-      await staff.goto('/admin/hall-calendar');
-      await expect(staff.getByRole('heading', { name: 'Hall Calendar' })).toBeVisible();
-      await staffContext.close();
-      // Fresh cookies force password + the enrolled authenticator challenge.
-      staffContext = await browser.newContext({ baseURL: 'http://127.0.0.1:8000' });
-      staff = await staffContext.newPage();
-      // Authenticator replay protection requires the next time step.
-      await staff.waitForTimeout(30_000 - (Date.now() % 30_000) + 300);
-      await loginMfa(staff, staffEmail, staffPassword, secret);
-      await staff.goto('/admin/hall-calendar');
-      await expect(staff.getByRole('heading', { name: 'Hall Calendar' })).toBeVisible();
+      admin = await onboardStaff(page, browser, staffEmail, staffPassword, 'admin', state().installation.hallIds);
       stage('staff');
-      await snap(staff, 'staff-authenticated');
+      receiver = await onboardStaff(page, browser, 'fresh-receiver@example.test', 'fresh-receiver-password-only',
+        'manager', [state().bookingHold.hallId]);
+      const denied = {};
+      for (const [key, path] of [['staffManagement','/admin/staff-management'], ['customers','/admin/customers'], ['support','/admin/hafzatech-support']]) {
+        const response = await receiver.page.request.get(path, { maxRedirects: 0 });
+        expect(response.status(), 'Limited staff route ' + path).toBe(403);
+        denied[key] = response.status();
+      }
+      const guest = await browser.newContext({ baseURL: 'http://127.0.0.1:8000' });
+      try {
+        const response = await guest.request.get('/admin/public-bookings', { maxRedirects: 0 });
+        expect(response.status(), 'Unauthenticated access must require sign in').toBe(302);
+        expect(response.headers().location).toContain('/admin/login');
+        denied.guest = response.status();
+      } finally { await guest.close(); }
+      stage('permissions', JSON.stringify(denied));
+
     });
 
-    await test.step('Inventory count, denied self-approval and independent opening on the booked hall', async () => {
-      stage('inventory');
-      await page.goto('/admin/hall-inventory');
-      await expect(page.getByRole('heading', { name: /Hall Inventory/ }).first()).toBeVisible();
-      await snap(page, 'inventory');
+    await test.step('Receive stock, independently authorize and conserve audited quantities through the UI', async () => {
+      await inventoryJourney({ owner: page, receiver: receiver.page, reviewer: admin.page,
+        hallId: state().bookingHold.hallId, stage, snap });
+    });
+
+    await test.step('Deliver early signed renewal and preserve the active paid term across its boundary', async () => {
+      const renewed = JSON.parse(php('tests/fresh-install/central-renewal.php'));
+      expect(renewed.state).toBe('signed');
+      expect(renewed.revision).toBe(2);
+      expect(renewed.licenseId).toBe(state().license.licenseId);
+      stage('renewal');
+      const publicResponse = await page.request.get('http://wizard.localhost:8000/');
+      expect(publicResponse.status(), 'Early renewal must keep the current public site operational').toBe(200);
     });
 
     await test.step('Support reaches this Central installation and a signed reply returns exactly once', async () => {
+      await page.goto('/admin/hafzatech-support');
+      await page.getByLabel('Subject', { exact: true }).fill('Fresh installation support acceptance');
+      await page.getByLabel('Message', { exact: true }).fill('Fresh installation support message using the same registered installation.');
+      await page.getByRole('button', { name: 'Queue support request' }).click();
+      await expect(page.getByText('Support request queued for protected HAFZATECH delivery.')).toBeVisible();
       const ticket = stage('support-queue').ticketId;
       expect(artisan('venuedesk:send-hafzatech-support')).toContain('sent');
       expect(artisan('venuedesk:send-hafzatech-support')).toContain('idle');
@@ -297,9 +336,20 @@ test('one fresh VenueDesk and Central installation completes the connected accep
       expect(artisan('venuedesk:pull-hafzatech-support-replies')).toContain('received');
       artisan('venuedesk:pull-hafzatech-support-replies');
       stage('support-check');
+      await page.reload();
+      await expect(page.getByRole('heading', { name: 'Ticket ' + state().support.ticketNumber })).toBeVisible();
+      await expect(page.getByText('HAFZATECH has verified the acceptance support ticket', { exact: false })).toBeVisible();
+      await expect(page.getByText('1 unread reply', { exact: true })).toBeVisible();
+      await page.getByRole('button', { name: 'Mark as read', exact: true }).click();
+      await expect(page.getByText('0 unread replies', { exact: true })).toBeVisible();
+      await page.reload();
+      await expect(page.getByText('0 unread replies', { exact: true })).toBeVisible();
+      stage('support-inbox');
+      await snap(page, 'owner-support-inbox');
     });
     stage('final');
   } finally {
-    await staffContext?.close();
+    await admin?.context.close();
+    await receiver?.context.close();
   }
 });
