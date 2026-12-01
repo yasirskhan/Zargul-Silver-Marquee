@@ -15,9 +15,30 @@ a{color:inherit;text-decoration:none}.publichead{display:flex;align-items:center
 .hall-list{display:grid;gap:14px}.hall-list .card{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;align-items:center}.hall-list ul{margin:6px 0;padding-left:18px;color:var(--muted);font-size:12px}
 code{word-break:break-all;background:#f2f0e8;padding:2px 5px;border-radius:4px}
 .pubfoot{background:#153a2d;color:#e1ece1;padding:26px 6vw;margin-top:34px;font-size:12px}.pubfoot strong{color:#e7c87b}
-@media(max-width:800px){.booking-layout{grid-template-columns:1fr}.fields{grid-template-columns:1fr}.hall-list .card{grid-template-columns:1fr}.publicnav{display:none}.bookwrap{padding:24px 16px}}
+.booking-nav-toggle,.booking-menu{display:none}
+:is(.publichead a,.publichead label,.btn,.field input,.field select,.field textarea):focus-visible{
+  outline:3px solid #caa54d;outline-offset:2px
+}
+@media(max-width:800px){
+  .booking-layout{grid-template-columns:1fr}
+  .fields{grid-template-columns:1fr}
+  .hall-list .card{grid-template-columns:1fr}
+  .bookwrap{padding:24px 16px}
+  .publichead{position:relative;flex-wrap:wrap;padding:12px 16px}
+  .public-brand{min-width:0;max-width:calc(100% - 52px);font-size:clamp(12px,3vw,16px)}
+  .booking-nav-toggle{position:absolute;display:block;width:1px;height:1px;opacity:0;top:25px;right:27px}
+  .booking-menu{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:40px;
+    padding:6px;border:1px solid var(--line);border-radius:7px;color:var(--forest);background:#fff;cursor:pointer}
+  .booking-nav-toggle:focus-visible + .booking-menu{outline:3px solid #caa54d;outline-offset:2px}
+  .publicnav{display:none;order:3;flex:0 0 100%;flex-direction:column;align-items:stretch;
+    gap:0;background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px}
+  .publicnav a{padding:11px 12px;border-radius:7px}
+  .publicnav a:hover,.publicnav a.active{background:#eef2e9;color:var(--forest)}
+  .booking-nav-toggle:checked ~ .publicnav{display:flex}
+}
 </style></head><body>
 <header class="publichead"><a class="public-brand" href="/"><span class="brandmark">✦</span><span>ZARGUL SILVER MARQUEE<small>WEDDINGS &amp; CELEBRATIONS</small></span></a>
+<input class="booking-nav-toggle" type="checkbox" id="booking-nav-toggle" aria-label="Show booking navigation"><label class="booking-menu" for="booking-nav-toggle" aria-hidden="true">☰</label>
 <nav class="publicnav" aria-label="Booking navigation"><a href="/">Home</a><a href="/#halls">Our Halls</a><a href="/#packages">Packages</a><a class="active" href="/book">Book now</a><a href="/book/status">Booking status</a></nav></header>
 @yield('content')
 <footer class="pubfoot"><strong>ZARGUL SILVER MARQUEE</strong> · Celebrating life's memorable moments. <span style="float:right">Secure booking · No live payment provider</span></footer>

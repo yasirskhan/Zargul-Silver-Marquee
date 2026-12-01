@@ -15,6 +15,15 @@ test('customer books a hall through quote hold verified deposit and status at th
     await page.request.get('/__test/booking-fixture/reset');
     await page.setViewportSize(viewport);
     await page.goto('http://wizard.localhost:8000/book');
+    if (viewport.width <= 800) {
+      const nav = page.getByRole('navigation', {name: 'Booking navigation'});
+      await expect(nav).toBeHidden();
+      await page.locator('label.booking-menu').click();
+      await expect(nav).toBeVisible();
+      await expect(nav.getByRole('link', {name: 'Our Halls'})).toHaveAttribute('href', '/#halls');
+      await page.locator('label.booking-menu').click();
+      await expect(nav).toBeHidden();
+    }
     await page.locator('input[name="event_date"]').fill('2027-12-12');
     await page.locator('select[name="program"]').selectOption('evening');
     await page.locator('input[name="guests"]').fill('120');
