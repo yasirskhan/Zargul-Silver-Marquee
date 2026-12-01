@@ -118,3 +118,21 @@ label{font-size:12px;font-weight:650;color:#385048}
  .central-home-quickgrid{gap:8px}
  .central-home-directory>form{align-items:stretch;flex-wrap:wrap}
 }
+
+
+/* Approved Central chrome: grouped modules and scoped top-bar customer search. */
+aside h2{color:#f4e8c9;margin:0 0 3px;font-size:21px;letter-spacing:.02em}
+aside p{font-size:10px;color:#cfddce;letter-spacing:.12em;margin:0 0 26px}
+.central-nav-group{font-size:10px;font-weight:750;letter-spacing:.11em;color:#94ae9b;
+  padding:14px 11px 6px}
+.central-top-search{display:flex;align-items:center;justify-content:center;gap:7px;
+  flex:1;max-width:425px;min-width:0}
+.central-top-search label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.central-top-search input{min-width:0;flex:1;background:#f8f9f5;
+  border:1px solid var(--line);font-size:12px;min-height:36px;padding:8px 10px}
+.central-top-search button{min-height:36px;padding:7px 10px;font-size:12px}
+@media(max-width:760px){
+  aside h2,aside p,.central-nav-group{display:none}
+  .central-top-search{order:3;flex-basis:100%;max-width:none}
+  .topbar-context{font-size:9px}
+}
