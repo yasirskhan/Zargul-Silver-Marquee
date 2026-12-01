@@ -214,7 +214,7 @@ test('one fresh VenueDesk and Central installation completes the connected accep
     await test.step('Owner invites independent staff, email verification, MFA enrollment and a new authenticated session', async () => {
       await page.goto('/admin/staff-management');
       await page.getByLabel('Email', { exact: true }).fill(staffEmail);
-      await page.getByLabel('Role', { exact: true }).selectOption('admin');
+      await page.getByLabel('Role').selectOption('admin');
       await page.getByLabel('Reason', { exact: true }).fill('Fresh installation independent stock reviewer');
       await page.getByLabel('Fresh Hall One', { exact: true }).first().check();
       await page.getByLabel('Fresh Hall Two', { exact: true }).first().check();
