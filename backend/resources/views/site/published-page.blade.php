@@ -114,6 +114,43 @@
             .gallery-grid img{height:180px}
         }
         @media(max-width:480px){.gallery-grid img{height:140px}}
+
+        /* Approved public mock: light sticky header and proportionate hero.
+           The existing CMS navigation and secure booking links remain authoritative. */
+        .site-header{
+            position:sticky;top:0;left:auto;right:auto;height:auto;min-height:74px;z-index:40;
+            padding:14px 5vw;background:#fffdf7;border-bottom:1px solid #e4ddca;
+            color:#123d2d;gap:16px;
+        }
+        .site-header .brand{color:#123d2d;letter-spacing:.06em;font-family:Georgia,'Times New Roman',serif}
+        .site-header .brand-mark{height:40px;width:40px;display:grid;place-items:center;
+            border:1px solid var(--gold);font-size:24px;flex:none}
+        .site-header .brand b{color:#7a6947;font-family:system-ui,sans-serif;font-size:.55rem}
+        .site-header .brand small{color:#7a6947;font-family:system-ui,sans-serif;font-size:.48rem}
+        .site-nav{gap:17px;flex-wrap:wrap;font-family:system-ui,sans-serif;font-size:12px;font-weight:650}
+        .site-nav a:not(.pill){color:#46564a;padding:7px 0}
+        .site-nav a:not(.pill):hover{color:#a37a2b}
+        .site-nav a[aria-current="page"]{color:#a37a2b;border-bottom:1px solid #a37a2b}
+        .site-nav .pill.gold{background:linear-gradient(120deg,#c0a14b,#a57d2c);color:#fff}
+        .hero{min-height:510px}
+        .hero-content{margin:0;padding:70px 0;max-width:720px}
+        .hero h1{font:600 clamp(38px,6vw,75px)/1.02 Georgia,'Times New Roman',serif;
+            color:#fff;letter-spacing:-.025em}
+        .hero-content p{font-size:17px;max-width:530px}
+        .section{padding:62px clamp(20px,5vw,85px)}
+        @media(max-width:800px){
+            .site-header{height:auto;min-height:70px;padding:12px 16px}
+            .site-nav{top:100%;left:12px;right:12px;background:#fffdf7;flex-direction:column;
+                gap:0;align-items:stretch;padding:8px;border:1px solid #e4ddca;
+                border-radius:9px;box-shadow:0 10px 30px #102b221a}
+            .site-nav a:not(.pill){padding:10px 12px;border-radius:7px}
+            .site-nav a[aria-current="page"]{border-bottom:0;background:#eef2e9}
+            .site-nav .pill{margin:8px}
+            .menu-toggle{color:#123d2d;cursor:pointer;border:1px solid #e3e4db;
+                border-radius:7px;padding:4px 11px;background:#fff}
+            .hero{min-height:500px}
+            .hero-content{margin:0 24px;padding:65px 0}
+        }
     </style>
 </head>
 <body class="theme-{{ $layout }}">
