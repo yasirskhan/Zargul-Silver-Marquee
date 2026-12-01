@@ -58,6 +58,7 @@ test('approved mock visual reference: public, VenueDesk, Central and installer a
             type: el.getAttribute('type') || null,
           }));
         return {
+          resolvedRoute: location.hash.replace(/^#/, ''),
           heading: document.querySelector('main h1, .content h1, .public h1, h1')
             ?.innerText.trim().slice(0, 130) || null,
           controls: names('button, input:not([type=hidden]), select, textarea'),
@@ -70,7 +71,8 @@ test('approved mock visual reference: public, VenueDesk, Central and installer a
       await mkdir(directory, { recursive: true });
       const filename = path.join(directory, name + '-' + width + '.png');
       await page.screenshot({ path: filename, animations: 'disabled', fullPage: false });
-      results.push({ area, screen: name, width, screenshot: filename, ...details });
+      results.push({ area, screen: name, width, screenshot: filename,
+        routeMatches: details.resolvedRoute === area + '/' + name, ...details });
     }
   }
   await writeFile(path.join(ROOT, 'manifest.json'),
