@@ -173,7 +173,7 @@ final class CentralStaffPortalHome
             'maxlength="36" pattern="[0-9a-fA-F-]{36}" required></label>'.
             '<button type="submit">Open customer workspace</button></form>'.
             '</section>';
-        return '<section aria-label="Private HAFZATECH staff home" class="central-home">'.
+        return '<section aria-label="Private HAFZATECH staff home"><div class="central-home">'.
             '<div class="central-home-heading"><div><span class="central-home-eyebrow">HAFZATECH · CONTROL CENTER</span>'.
             '<h1>HAFZATECH Central Control Center</h1>'.
             '<p>Manage your customers, licensing and business operations.</p></div>'.
@@ -183,6 +183,6 @@ final class CentralStaffPortalHome
             'available from this page.</p>'.
             '<div class="central-home-columns">'.$customerPreview.$quickActions.'</div>'.
             '<nav aria-label="Authorized staff navigation" class="central-home-resources">'.$sections.
-            $action('/staff/session/logout','Sign out').'</nav></section>';
+            $action('/staff/session/logout','Sign out').'</nav></div></section>';
     }
 }
