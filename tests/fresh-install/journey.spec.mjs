@@ -74,10 +74,17 @@ async function loginMfa(page, email, password, secret) {
     return p.startsWith('/admin') && !/login|multi-factor-authentication/.test(p);
   });
 }
-function logUrl(pattern) {
-  const log = fs.readFileSync('backend/storage/logs/laravel.log', 'utf8');
-  const matches = [...log.matchAll(pattern)];
-  expect(matches.length, 'Expected mail must be written to the isolated log mailer').toBeGreaterThan(0);
+async function logUrl(pattern) {
+  let matches = [];
+  await expect.poll(() => {
+    const raw = fs.readFileSync('backend/storage/logs/laravel.log', 'utf8');
+    // Symfony's log mailer emits MIME quoted-printable bodies. Decode line
+    // folding and byte escapes before following the link actually delivered.
+    const log = raw.replace(/=\r?\n/g, '').replace(/=([0-9A-F]{2})/gi,
+      (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+    matches = [...log.matchAll(pattern)];
+    return matches.length;
+  }, { timeout: 20_000, message: 'Delivered verification/invitation link: ' + pattern.source }).toBeGreaterThan(0);
   return matches.at(-1)[0].replaceAll('&amp;', '&');
 }
 async function snap(page, name) {
@@ -220,7 +227,7 @@ test('one fresh VenueDesk and Central installation completes the connected accep
       await page.getByLabel('Fresh Hall Two', { exact: true }).first().check();
       await page.getByRole('button', { name: 'Create invitation' }).click();
       await expect(page.getByText('Invitation sent', { exact: false })).toBeVisible();
-      const acceptUrl = logUrl(/http:\/\/127\.0\.0\.1:8000\/staff-invitation\/[a-f0-9]{64}/g);
+      const acceptUrl = await logUrl(/http:\/\/127\.0\.0\.1:8000\/staff-invitation\/[a-f0-9]{64}/g);
       staffContext = await browser.newContext({ baseURL: 'http://127.0.0.1:8000' });
       let staff = await staffContext.newPage();
       await staff.goto(acceptUrl);
@@ -229,7 +236,7 @@ test('one fresh VenueDesk and Central installation completes the connected accep
       await staff.getByLabel(/Confirm password/).fill(staffPassword);
       await staff.getByRole('button', { name: 'Accept invitation' }).click();
       await passwordLogin(staff, staffEmail, staffPassword);
-      const verifyUrl = logUrl(/http:\/\/127\.0\.0\.1:8000\/email\/verify\/[^\s"'<>]+/g);
+      const verifyUrl = await logUrl(/http:\/\/127\.0\.0\.1:8000\/email\/verify\/[^\s"'<>]+/g);
       await staff.goto(verifyUrl);
       if (staff.url().includes('/admin/login')) await passwordLogin(staff, staffEmail, staffPassword);
       await expect(staff.getByText('Set up', { exact: true })).toBeVisible();

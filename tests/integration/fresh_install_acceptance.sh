@@ -39,7 +39,7 @@ export VENUE_INVENTORY_STOCKTAKES_ENABLED=true VENUE_INVENTORY_OPENING_POSTING_E
 mkdir -p test-results/fresh-install
 exec > >(tee test-results/fresh-install/runner.log) 2>&1
 operation=provision
-trap 'rc=$?; if ((rc)); then echo "FAIL operation=$operation exit=$rc"; fi; kill "${VENUE_PID:-}" "${CENTRAL_PID:-}" 2>/dev/null || true' EXIT
+trap 'rc=$?; if ((rc)); then echo "FAIL operation=$operation exit=$rc"; cp backend/storage/logs/laravel.log test-results/fresh-install/application.log 2>/dev/null || true; tail -n 180 backend/storage/logs/laravel.log 2>/dev/null || true; fi; kill "${VENUE_PID:-}" "${CENTRAL_PID:-}" 2>/dev/null || true' EXIT
 createdb -h 127.0.0.1 -U venue "$DB_DATABASE"
 createdb -h 127.0.0.1 -U venue central_fresh_acceptance_test
 php tests/fresh-install/journey.php empty
