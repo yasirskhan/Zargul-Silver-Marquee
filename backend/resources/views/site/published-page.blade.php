@@ -115,8 +115,23 @@
         }
         @media(max-width:480px){.gallery-grid img{height:140px}}
 
-        /* Approved public mock: light sticky header and proportionate hero.
-           The existing CMS navigation and secure booking links remain authoritative. */
+        /* Route-aware visual layout, using the previously accepted Blade DOM.
+           Sections not relevant to the selected published page remain hidden
+           from layout and accessibility trees, without fragile nested directives. */
+        body[data-page-slug="/"] .public-subpage-hero{display:none!important}
+        body:not([data-page-slug="/"]) .hero,
+        body:not([data-page-slug="/"]) .intro{display:none!important}
+        body:not([data-page-slug="/"]):not([data-page-slug="/halls"]) #halls,
+        body:not([data-page-slug="/"]):not([data-page-slug="/packages"]) #packages,
+        body:not([data-page-slug="/"]):not([data-page-slug="/services"]) #services,
+        body:not([data-page-slug="/"]):not([data-page-slug="/gallery"]) #gallery,
+        body:not([data-page-slug="/"]):not([data-page-slug="/contact"]) #availability,
+        body:not([data-page-slug="/"]):not([data-page-slug="/contact"]) #contact{display:none!important}
+        .public-subpage-hero{padding-top:64px;padding-bottom:22px;background:#fcfaf5}
+        .public-subpage-hero h1{font:600 clamp(36px,4.8vw,58px)/1.08 Georgia,'Times New Roman',serif;
+            color:#123d2d;margin:12px 0 16px;letter-spacing:-.02em}
+        .public-subpage-hero p{margin:0;max-width:700px;font-size:16px;color:#68776e}
+        .public-subpage-hero+.cms-content{margin:0 auto;max-width:1320px}
         .site-header{
             position:sticky;top:0;left:auto;right:auto;height:auto;min-height:74px;z-index:40;
             padding:14px 5vw;background:#fffdf7;border-bottom:1px solid #e4ddca;
@@ -126,7 +141,6 @@
         .site-header .brand-mark{height:40px;width:40px;display:grid;place-items:center;
             border:1px solid var(--gold);font-size:24px;flex:none}
         .site-header .brand b{color:#7a6947;font-family:system-ui,sans-serif;font-size:.55rem}
-        .site-header .brand small{color:#7a6947;font-family:system-ui,sans-serif;font-size:.48rem}
         .site-nav{gap:17px;flex-wrap:wrap;font-family:system-ui,sans-serif;font-size:12px;font-weight:650}
         .site-nav a:not(.pill){color:#46564a;padding:7px 0}
         .site-nav a:not(.pill):hover{color:#a37a2b}
@@ -138,6 +152,9 @@
             color:#fff;letter-spacing:-.025em}
         .hero-content p{font-size:17px;max-width:530px}
         .section{padding:62px clamp(20px,5vw,85px)}
+        .hall-availability{display:inline-flex;align-items:center;justify-content:center;
+            margin-top:12px;min-height:36px;max-width:max-content;
+            padding:9px 12px;border-radius:7px;font-size:12px;font-weight:650;text-decoration:none}
         @media(max-width:800px){
             .site-header{height:auto;min-height:70px;padding:12px 16px}
             .site-nav{top:100%;left:12px;right:12px;background:#fffdf7;flex-direction:column;
@@ -150,22 +167,11 @@
                 border-radius:7px;padding:4px 11px;background:#fff}
             .hero{min-height:500px}
             .hero-content{margin:0 24px;padding:65px 0}
+            .public-subpage-hero{padding-top:44px;padding-bottom:18px}
         }
-
-        .public-subpage-hero{padding-top:64px;padding-bottom:22px;background:#fcfaf5}
-        .public-subpage-hero h1{font:600 clamp(36px,4.8vw,58px)/1.08 Georgia,'Times New Roman',serif;
-            color:#123d2d;margin:12px 0 16px;letter-spacing:-.02em}
-        .public-subpage-hero p{margin:0;max-width:700px;font-size:16px;color:#68776e}
-        .public-subpage-hero+.cms-content{margin:0 auto;max-width:1320px}
-        @media(max-width:800px){.public-subpage-hero{padding-top:44px;padding-bottom:18px}}
-
-        .hall-availability{display:inline-flex;align-items:center;justify-content:center;
-            margin-top:12px;min-height:36px;max-width:max-content;
-            padding:9px 12px;border-radius:7px;font-size:12px;
-            font-weight:650;text-decoration:none}
     </style>
 </head>
-<body class="theme-{{ $layout }}">
+<body class="theme-{{ $layout }}" data-page-slug="{{ $snapshot['page']['slug'] ?? '/' }}">
 <a class="skip-link" href="#main-content" style="position:absolute;left:-9999px">Skip to content</a>
 @if ($canonicalUrl === null)<p class="demo-note" style="text-align:center;padding:8px;margin:0">Preview rendering only.</p>@endif
 <header class="site-header">
@@ -183,8 +189,11 @@
     </nav>
 </header>
 <main id="main-content" tabindex="-1">
-    @php($pageSlug = $snapshot['page']['slug'] ?? '/')
-    @if ($pageSlug === '/')
+    <section class="section public-subpage-hero">
+        <span class="eyebrow dark">{{ $snapshot['page']['title'] }}</span>
+        <h1>{{ $snapshot['page']['title'] }}</h1>
+        <p class="section-copy">{{ $searchDescription }}</p>
+    </section>
     <section class="hero">
         <div class="hero-content">
             <span class="eyebrow">Your moment, beautifully celebrated</span>
@@ -198,36 +207,13 @@
         <h2>A beautiful setting for every celebration.</h2>
         <p class="section-copy">{{ $searchDescription }}</p>
     </section>
-    @else
-        @php
-            $pageHeading = match ($pageSlug) {
-            '/halls' => ['Our spaces', 'Explore our halls', 'Find the perfect setting for your event.'],
-            '/packages' => ['Flexible event packages', 'Celebrations for every occasion', 'Choose a package for your special day.'],
-            '/services' => ['A personal touch', 'Everything your event needs', 'Thoughtful services and flexible choices.'],
-            '/gallery' => ['Our gallery', 'Moments made beautiful', 'Discover approved photographs of our venue.'],
-            '/about' => ['Our story', 'About our venue', 'Get to know the people and spaces behind every celebration.'],
-            '/contact' => ['Get in touch', 'Let us plan your celebration', 'Ask about dates, halls and event arrangements.'],
-            '/privacy' => ['Your privacy', 'Privacy', 'The venue owner publishes approved information here.'],
-            '/terms' => ['Booking information', 'Terms', 'The venue owner publishes approved terms here.'],
-            default => ['Explore', $snapshot['page']['title'] ?? 'Venue information', ''],
-            };
-        @endphp
-        <section class="section public-subpage-hero">
-            <span class="eyebrow dark">{{ $pageHeading[0] }}</span>
-            <h1>{{ $pageHeading[1] }}</h1>
-            <p class="section-copy">{{ $pageHeading[2] }}</p>
-        </section>
-    @endif
     <div class="cms-content">
         @foreach ($snapshot['page']['sections'] as $block)
             @include('site.partials.published-block', ['block'=>$block,'media'=>$snapshot['media'],'mediaBase'=>$mediaBase,'halls'=>$snapshot['halls']??[]])
         @endforeach
     </div>
-    @if (in_array($pageSlug, ['/', '/halls'], true))
     <section class="section warm" id="halls">
-        @if ($pageSlug === '/')
         <div class="section-head"><div><span class="eyebrow dark">Discover our spaces</span><h2>Find your perfect setting</h2></div><a class="text-link" href="/book">Ask about dates ↗</a></div>
-        @endif
         <div class="hall-grid">
             @forelse (($snapshot['halls'] ?? []) as $hall)
                 <article class="hall-card">
@@ -249,12 +235,8 @@
             @endforelse
         </div>
     </section>
-    @endif
-    @if (in_array($pageSlug, ['/', '/packages'], true))
     <section class="section" id="packages">
-        @if ($pageSlug === '/')
         <div class="section-head"><div><span class="eyebrow dark">Make it yours</span><h2>Celebrations for every occasion</h2></div></div>
-        @endif
         <div class="package-grid">
             @if ($packageItems !== [])
                 @foreach ($packageItems as $index => $item)
@@ -267,12 +249,8 @@
             @endif
         </div>
     </section>
-    @endif
-    @if (in_array($pageSlug, ['/', '/services'], true))
     <section class="section warm" id="services">
-        @if ($pageSlug === '/')
         <div class="section-head"><div><span class="eyebrow dark">A personal touch</span><h2>Everything your event needs</h2></div></div>
-        @endif
         <div class="services-grid">
             @if ($serviceItems !== [])
                 @foreach ($serviceItems as $item)
@@ -285,12 +263,8 @@
             @endif
         </div>
     </section>
-    @endif
-    @if (in_array($pageSlug, ['/', '/gallery'], true))
     <section class="section" id="gallery">
-        @if ($pageSlug === '/')
         <div class="section-head"><div><span class="eyebrow dark">Inspiration</span><h2>Moments made beautiful</h2></div></div>
-        @endif
         <div class="gallery-grid">
             @forelse ($galleryIds as $id)
                 @if ($mediaBase!==null && isset($snapshot['media'][$id]))
@@ -312,8 +286,7 @@
             @endif
         @endforeach
     </section>
-    @endif
-    @if ($canonicalUrl !== null && in_array($pageSlug, ['/', '/contact'], true))
+    @if ($canonicalUrl !== null)
         <section class="section enquiry" id="availability">
             <div class="enquiry-copy"><span class="eyebrow">Start your story</span><h2>Let's plan something unforgettable.</h2><p>Tell us the date and celebration you're planning. A private enquiry is not a confirmed booking.</p><p class="enquiry-hint">Three programs per day: Morning, Noon and Evening.</p></div>
             <form method="POST" action="/enquiry" class="enquiry-form" aria-label="Venue enquiry form">
@@ -333,9 +306,7 @@
             </form>
         </section>
     @endif
-    @if (in_array($pageSlug, ['/', '/contact'], true))
     <section class="section contact" id="contact"><span class="eyebrow dark">Get in touch</span><h2>Your celebration starts with a conversation.</h2><p>Contact details and venue map are published by the venue owner.</p><a href="/book" class="pill gold">Book an event ↗</a></section>
-    @endif
 </main>
 <footer class="footer">
     <div><strong>{{ strtoupper($branding['siteName']) }}</strong>@if(($branding['footerText'] ?? '') !== '')<p>{{ $branding['footerText'] }}</p>@else<p>{{ $branding['siteName'] }}</p>@endif</div>
