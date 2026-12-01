@@ -72,7 +72,26 @@ function evidence(page) {
         el.innerText || el.getAttribute('placeholder') || '').trim().slice(0, 100),
       type: el.getAttribute('type') || null,
     }));
+    const measured = selector => {
+      const el = document.querySelector(selector);
+      if (!el) return null;
+      const computed = getComputedStyle(el);
+      return {
+        background: computed.backgroundColor,
+        text: computed.color,
+        radius: computed.borderRadius,
+        height: Math.round(el.getBoundingClientRect().height),
+      };
+    };
     return {
+      appearance: {
+        body: measured('body'),
+        header: measured('.site-header,.publichead,.fi-topbar,.topbar,.central-top'),
+        sidebar: measured('.fi-sidebar,.sidebar'),
+        card: measured('.vd-panel,.hall-card,.card,.fi-section,section[aria-label]'),
+        button: measured('.pill.gold,.btn.gold,main button,.fi-btn'),
+        field: measured('input:not([type=hidden]),select,textarea'),
+      },
       heading: document.querySelector('main h1,main h2,h1')?.innerText?.trim().slice(0,130) || null,
       controls,
       horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1,

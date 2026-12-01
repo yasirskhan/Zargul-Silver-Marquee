@@ -55,8 +55,18 @@ for(const m of ref.items) {
   if(facts?.horizontalOverflow)reasons.push('Real page horizontally overflows');
   if(facts?.error)reasons.push(String(facts.error));
   if(!target&&qualifier)reasons.push(qualifier);
+  const appearances=[];
+  if(facts) for(const key of ['body','header','sidebar','card','button','field']) {
+    const a=m.appearance?.[key], b=facts.appearance?.[key];
+    if(a&&b&&a.background!==b.background) appearances.push(key+': background '+a.background+' vs '+b.background);
+    if(a&&b&&a.radius!==b.radius) appearances.push(key+': corners '+a.radius+' vs '+b.radius);
+  }
+  const labels = (entry) => (entry?.controls||[]).filter(x=>x.tag==='button')
+    .map(x=>x.name||x.label||'').filter(Boolean).map(x=>x.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim());
+  const expectedLabels=labels(m), liveLabels=labels(facts);
+  const unmatchedButtons=facts?expectedLabels.filter(x=>!liveLabels.some(y=>y===x||y.includes(x)||x.includes(y))).slice(0,16):[];
   if(reasons.length)gaps.push({area:m.area,screen:m.screen,width:m.width,reasons});
-  rows.push({mock:m,refPath,livePath:target,refPresent,livePresent,valid,reasons,facts});
+  rows.push({mock:m,refPath,livePath:target,refPresent,livePresent,valid,reasons,facts,appearances,unmatchedButtons});
 }
 const total=rows.length,paired=rows.filter(r=>r.refPresent&&r.livePresent).length;
 const checked=rows.filter(r=>r.valid).length;
@@ -77,6 +87,10 @@ const sections=rows.map((r,i)=>'<article id="screen-'+i+'" class="'+(r.valid?'pa
   +(r.refPresent?img(r.refPath):'<p>Missing</p>')+'</figure>'
   +'<figure><figcaption>Real application</figcaption>'
   +(r.livePresent?img(r.livePath):'<p>Missing or no direct equivalent</p>')+'</figure></div>'
+  +(r.appearances?.length?'<details><summary>Computed style differences</summary><p>'
+  +html(r.appearances.join('; '))+'</p></details>':'')
+  +(r.unmatchedButtons?.length?'<details><summary>Mock button labels not present verbatim in live UI</summary><p>'
+  +html(r.unmatchedButtons.join('; '))+'</p></details>':'')
   +'<p class="foot">Actual route: '+html(r.facts?.route||'See Central browser evidence')
   +' · Control count, mock: '+html(r.mock.controls?.length||0)
   +', real: '+html(r.facts?.controls?.length??'not sampled')+'</p></article>').join('\n');

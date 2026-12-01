@@ -63,7 +63,26 @@ test('approved mock visual reference: public, VenueDesk, Central and installer a
               .trim().slice(0, 110),
             type: el.getAttribute('type') || null,
           }));
+        const measured = selector => {
+          const el = document.querySelector(selector);
+          if (!el) return null;
+          const computed = getComputedStyle(el);
+          return {
+            background: computed.backgroundColor,
+            text: computed.color,
+            radius: computed.borderRadius,
+            height: Math.round(el.getBoundingClientRect().height),
+          };
+        };
         return {
+          appearance: {
+            body: measured('body'),
+            header: measured('.publichead,.topbar,.prototypebar'),
+            sidebar: measured('.sidebar'),
+            card: measured('.card,.metric,section[aria-label]'),
+            button: measured('button.btn.gold,button.btn.primary,button'),
+            field: measured('input:not([type=hidden]),select,textarea'),
+          },
           resolvedRoute: location.hash.replace(/^#/, ''),
           heading: document.querySelector('main h1, .content h1, .public h1, h1')
             ?.innerText.trim().slice(0, 130) || null,
