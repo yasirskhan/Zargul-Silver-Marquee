@@ -62,3 +62,59 @@ label{font-size:12px;font-weight:650;color:#385048}
   .topbar-brand{font-size:19px}
   .topbar-context{font-size:9px}
 }
+
+
+/* Central homepage: approved KPI + directory + quick-actions composition.
+   Presentation only; customer discovery remains permission-filtered on the server. */
+.central-home{background:transparent;border:0;box-shadow:none;padding:0;margin:0;overflow:visible}
+.central-home-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;
+  margin:0 0 14px}
+.central-home-eyebrow{display:block;font-size:10px;font-weight:750;letter-spacing:.15em;color:#9a742f}
+.central-home-heading h1{font-size:clamp(27px,3vw,38px);margin:3px 0 6px}
+.central-home-heading p{color:var(--muted);margin:0}
+.central-home-create{display:inline-flex;align-items:center;justify-content:center;
+  background:var(--gold);border-radius:7px;color:#172b24;text-decoration:none;
+  padding:10px 14px;font-size:12px;font-weight:700;white-space:nowrap}
+.central-home>section[aria-label="Central operations summary"]{border:0;box-shadow:none;
+  background:transparent;padding:0;margin:12px 0}
+.central-home>section[aria-label="Central operations summary"]>h2{display:none}
+.central-home .central-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.central-home .metric-card{min-width:0;min-height:102px;display:flex;flex-direction:column;
+  justify-content:center;gap:5px;box-shadow:var(--shadow);border-radius:10px;padding:17px}
+.central-home .metric-card strong{font-size:clamp(20px,2vw,28px);line-height:1.1}
+.central-home .metric-card span{font-size:11px;font-weight:600}
+.central-home-columns{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:14px;align-items:stretch}
+.central-home-columns>section{margin:12px 0;min-width:0}
+.central-home-sectionhead{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.central-home-sectionhead>a{font-size:12px;font-weight:650}
+.central-home-directory>form{display:flex;align-items:end;gap:8px;margin:10px 0 12px}
+.central-home-directory>form label{flex:1}
+.central-home-directory input{display:block;width:100%;min-width:0;margin-top:5px}
+.central-home-directory>form button{flex:none}
+.central-home-table{overflow-x:auto}
+.central-home-quickgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.central-home-quicklink{display:flex;flex-direction:column;justify-content:center;gap:6px;
+  padding:13px;border-radius:9px;border:1px solid var(--line);background:#fff;
+  text-decoration:none;min-width:0}
+.central-home-quicklink strong{font-size:12px;color:var(--forest)}
+.central-home-quicklink span{font-size:11px;color:var(--muted)}
+.central-home-quicklink:hover{border-color:var(--gold);background:#fcfaf4}
+.central-home-resources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;align-items:start}
+.central-home-resources>section{margin:0;min-width:0}
+.central-home-resources>form{padding:10px 0}
+.central-home-resources>section form{display:flex;align-items:end;flex-wrap:wrap;gap:8px}
+.central-home-resources>section form label{flex:1;min-width:140px}
+.central-home-resources>section form label input{display:block;width:100%;margin-top:5px}
+@media(max-width:1100px){
+ .central-home .central-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .central-home-columns{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+ .central-home-heading{align-items:flex-start;flex-direction:column}
+ .central-home .central-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .central-home .metric-card{padding:12px;min-height:88px}
+ .central-home-resources{grid-template-columns:1fr}
+ .central-home-quickgrid{gap:8px}
+ .central-home-directory>form{align-items:stretch;flex-wrap:wrap}
+}

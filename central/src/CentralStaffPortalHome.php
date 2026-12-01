@@ -47,6 +47,67 @@ final class CentralStaffPortalHome
         $action=static fn(string $uri,string $name):string=>
             '<form method="post" action="'.$uri.'">'.$hidden.
             '<button type="submit">'.$name.'</button></form>';
+        // Display ONLY customer names already authorized by the current MFA
+        // session. Reuse the same bounded, capability-filtered directory used
+        // by the protected search route; never enumerate unscoped customers.
+        $customerPreview='';
+        if ($this->db !== null && (
+            $this->authorization->permitsAnyScope($bearer,'billing.invoice.read')
+            || $this->authorization->permitsAnyScope($bearer,'license.read_status')
+            || $this->authorization->permitsAnyScope($bearer,'support.ticket.read')
+        )) {
+            $directory=new CentralStaffCustomerDirectory(
+                $this->db,$this->sessions,$this->authorization
+            );
+            $available=$directory->search($bearer,'',6);
+            $customerRows='';
+            foreach ($available as $customer) {
+                $id=htmlspecialchars($customer['id'],ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
+                $name=htmlspecialchars($customer['legal_name'],ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
+                $customerRows.='<tr><td><strong>'.$name.'</strong></td>'
+                    .'<td><a href="/staff/customers/'.$id.'">Open workspace</a></td></tr>';
+            }
+            if ($customerRows==='') {
+                $customerRows='<tr><td colspan="2">No customers are assigned to your current roles.</td></tr>';
+            }
+            $customerPreview='<section aria-label="Authorized customer preview" class="central-home-directory">'
+                .'<div class="central-home-sectionhead"><h2>Customer directory</h2>'
+                .'<a href="/staff/customers/directory">All authorized customers</a></div>'
+                .'<form method="post" action="/staff/customers/directory">'
+                .$hidden.'<label>Search customers <input name="search" maxlength="64"'
+                .' placeholder="Name prefix" autocomplete="off"></label>'
+                .'<button type="submit">Search</button></form>'
+                .'<div class="central-home-table"><table><thead><tr><th>Customer</th>'
+                .'<th>Workspace</th></tr></thead><tbody>'.$customerRows.'</tbody></table></div></section>';
+        }
+        $quickLinks='';
+        $quickLink=static fn(string $href,string $label,string $hint):string=>
+            '<a class="central-home-quicklink" href="'.$href.'">'
+            .'<strong>'.$label.'</strong><span>'.$hint.'</span></a>';
+        if ($this->authorization->permitsAnyScope($bearer,'billing.invoice.read')
+            || $this->authorization->permitsAnyScope($bearer,'license.read_status')
+            || $this->authorization->permitsAnyScope($bearer,'support.ticket.read')) {
+            $quickLinks.=$quickLink('/staff/customers/directory','Customers','Find assigned accounts');
+        }
+        if ($this->authorization->permitsAnyScope($bearer,'license.read_status')) {
+            $quickLinks.=$quickLink('/staff/licenses/expiring','Licensing','Review expiry and renewal');
+        }
+        if (getenv('CENTRAL_VENDOR_PLAN_PUBLISH_ENABLED')==='true'
+            && $this->authorization->permits($bearer,'plan.version.create',null)) {
+            $quickLinks.=$quickLink('/staff/plans','Plans & pricing','Review subscriptions');
+        }
+        if ($this->authorization->permits($bearer,'audit.read',null)) {
+            $quickLinks.=$quickLink('/staff/audit','Audit','Inspect permitted history');
+        }
+        if ($this->authorization->permits($bearer,'staff.roles.assign',null)) {
+            $quickLinks.=$quickLink('/staff/team','Staff access','Review role requests');
+        }
+        if ($quickLinks==='') {
+            $quickLinks='<p>Your permitted actions are listed below.</p>';
+        }
+        $quickActions='<section aria-label="Central quick actions" class="central-home-quick">'
+            .'<h2>Quick actions</h2><div class="central-home-quickgrid">'
+            .$quickLinks.'</div></section>';
         $sections='';
         if (getenv('CENTRAL_VENDOR_PLAN_PUBLISH_ENABLED')==='true' &&
             $this->authorization->permits($bearer,'plan.version.create',null)) {
@@ -112,12 +173,16 @@ final class CentralStaffPortalHome
             'maxlength="36" pattern="[0-9a-fA-F-]{36}" required></label>'.
             '<button type="submit">Open customer workspace</button></form>'.
             '</section>';
-        return '<section aria-label="Private HAFZATECH staff home">'.
-            '<h1>HAFZATECH Central Control Center</h1>'.$metrics.
+        return '<section aria-label="Private HAFZATECH staff home" class="central-home">'.
+            '<div class="central-home-heading"><div><span class="central-home-eyebrow">HAFZATECH · CONTROL CENTER</span>'.
+            '<h1>HAFZATECH Central Control Center</h1>'.
+            '<p>Manage your customers, licensing and business operations.</p></div>'.
+            '<a class="central-home-create" href="/staff/customers/directory">Find customers</a></div>'.$metrics.
             '<p>Private, capability-based navigation. Financial settlement and '.
             'license signing require independent review and are not '.
             'available from this page.</p>'.
-            '<nav aria-label="Authorized staff navigation">'.$sections.
+            '<div class="central-home-columns">'.$customerPreview.$quickActions.'</div>'.
+            '<nav aria-label="Authorized staff navigation" class="central-home-resources">'.$sections.
             $action('/staff/session/logout','Sign out').'</nav></section>';
     }
 }
