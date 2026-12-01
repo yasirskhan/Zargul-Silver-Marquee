@@ -49,6 +49,27 @@ test('published venue website renders all approved layouts at desktop tablet and
       expect(overflow, preset+' must not overflow horizontally at '+viewport.width+'px').toBe(false);
     }
   }
+  // The real Owner workspace must use the three-pane approved mock geometry,
+  // and collapse without horizontal overflow on tablet and phone.
+  await page.goto('/admin/website');
+  const editor = page.locator('.vd-editor-workbench');
+  await expect(editor).toBeVisible({timeout:30000});
+  for (const viewport of [
+    {width:1280,height:900,columns:3},
+    {width:768,height:1024,columns:1},
+    {width:360,height:800,columns:1},
+  ]) {
+    await page.setViewportSize({width:viewport.width,height:viewport.height});
+    const columns = await editor.evaluate(element =>
+      getComputedStyle(element).gridTemplateColumns.trim().split(/\\s+/).length);
+    expect(columns, 'mock editor panes at '+viewport.width).toBe(viewport.columns);
+    await expect(editor.getByRole('button',{name:'Save draft',exact:true})).toBeVisible();
+    await expect(editor.getByRole('heading',{name:'Draft preview'})).toBeVisible();
+    const overflow = await page.evaluate(() =>
+      document.documentElement.scrollWidth > window.innerWidth + 1);
+    expect(overflow, 'website editor must not overflow at '+viewport.width).toBe(false);
+    await page.screenshot({path:'docs/evidence/admin-website-mock-'+viewport.width+'.png',fullPage:true});
+  }
   await publicPage.close();
   await ctx.close();
 });
