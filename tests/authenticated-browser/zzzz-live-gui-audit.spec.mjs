@@ -51,6 +51,7 @@ const VENUE = [
   ['installation', '/admin/installation-setup'],
   ['paymentMethods', '/admin/payment-settings'],
   ['approvalSettings', '/admin/approval-settings'],
+  ['telegramSettings', '/admin/telegram-settings'],
   ['securitySettings', '/admin/security-settings'],
   ['emailSettings', '/admin/email-settings'],
   // Mock's Telegram UI currently has no independent real page; the audit

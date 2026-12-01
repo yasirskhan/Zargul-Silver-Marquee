@@ -24,6 +24,7 @@
 
 <section class="vd-panel"><div class="vd-panel-head"><h2>Telegram approval alerts</h2><p>Private owner notifications use a configured bot; no message is sent until pairing completes.</p></div>
 <p class="text-sm">Bot configuration: {{ $this->telegramConfigured()?'available':'not enabled on this server' }} · Pairing: {{ $this->telegramConnected()?'connected':'not connected' }}</p>
+<p class="mt-2 text-sm"><a class="underline" href="{{ \App\Filament\Pages\TelegramSettings::getUrl(['company' => $companyId]) }}">Open full Telegram notification settings</a></p>
 @if($telegramUrl)<p class="mt-2 break-all rounded border p-2 text-sm">Open Telegram pairing: <a class="underline" href="{{ $telegramUrl }}" target="_blank" rel="noopener">{{ $telegramUrl }}</a></p>@endif
 <div class="mt-4 flex gap-3"><button type="button" wire:click="beginTelegram" class="rounded-lg border px-4 py-2">Connect Telegram</button><button type="button" wire:click="revokeTelegram" class="rounded-lg border px-4 py-2">Revoke Telegram</button></div></section>
 </div>
