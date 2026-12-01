@@ -158,13 +158,18 @@
         .public-subpage-hero p{margin:0;max-width:700px;font-size:16px;color:#68776e}
         .public-subpage-hero+.cms-content{margin:0 auto;max-width:1320px}
         @media(max-width:800px){.public-subpage-hero{padding-top:44px;padding-bottom:18px}}
+
+        .hall-availability{display:inline-flex;align-items:center;justify-content:center;
+            margin-top:12px;min-height:36px;max-width:max-content;
+            padding:9px 12px;border-radius:7px;font-size:12px;
+            font-weight:650;text-decoration:none}
     </style>
 </head>
 <body class="theme-{{ $layout }}">
 <a class="skip-link" href="#main-content" style="position:absolute;left:-9999px">Skip to content</a>
 @if ($canonicalUrl === null)<p class="demo-note" style="text-align:center;padding:8px;margin:0">Preview rendering only.</p>@endif
 <header class="site-header">
-    <a class="brand" href="/" aria-label="{{ $branding['siteName'] }} home"><span class="brand-mark">✦</span><span>{{ strtoupper($branding['siteName']) }}<b>{{ strtoupper($branding['tagline'] ?: 'WEDDINGS & CELEBRATIONS') }}</b><small>VENUEDESK PUBLISHED SITE</small></span></a>
+    <a class="brand" href="/" aria-label="{{ $branding['siteName'] }} home"><span class="brand-mark">✦</span><span>{{ strtoupper($branding['siteName']) }}<b>{{ strtoupper($branding['tagline'] ?: 'WEDDINGS & CELEBRATIONS') }}</b></span></a>
     <input class="nav-toggle" type="checkbox" id="site-nav-toggle" aria-label="Toggle navigation">
     <label class="menu-toggle" for="site-nav-toggle" aria-hidden="true">☰</label>
     <nav class="site-nav" id="site-nav" aria-label="Main navigation">
@@ -236,6 +241,7 @@
                         @if(($hall['phone']??'')!=='')<p><a href="tel:{{ preg_replace('/[^+0-9]/','',$hall['phone']) }}">{{ $hall['phone'] }}</a></p>@endif
                         @if(($hall['whatsapp']??'')!=='')<p><a href="https://wa.me/{{ preg_replace('/[^0-9]/','',$hall['whatsapp']) }}" rel="noopener noreferrer">{{ $hall['whatsapp'] }}</a></p>@endif
                         @if($hall['address']!=='')<p><a href="https://www.google.com/maps/search/?api=1&amp;query={{ urlencode($hall['address']) }}" rel="noopener noreferrer">Get directions</a></p>@endif
+                        <a href="/book" class="hall-availability pill gold" aria-label="Check availability for {{ $hall['name'] }}">Check availability</a>
                     </div><a href="/book" aria-label="Book {{ $hall['name'] }}">↗</a></div>
                 </article>
             @empty
