@@ -267,3 +267,23 @@ body,.fi-body {font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI'
   .vd-editor-workbench{grid-template-columns:minmax(0,1fr)}
   .vd-editor-workbench>section[aria-label="Save and publish"]{grid-column:auto}
 }
+
+
+/* Approved mock control hierarchy: primary, gold and destructive actions.
+   These are styling classes only and do not bypass Livewire authorization. */
+.fi-page .fi-main button.vd-btn-primary:not(.fi-btn),
+.fi-page .fi-main a.vd-btn-primary {
+  background:#123d2d!important;color:#fff!important;border:1px solid #123d2d!important;
+  border-radius:7px!important;min-height:40px;padding:9px 14px;font-weight:650;
+}
+.fi-page .fi-main button.vd-btn-primary:not(.fi-btn):hover {background:#20533e!important}
+.fi-page .fi-main button.vd-btn-gold:not(.fi-btn) {
+  background:linear-gradient(120deg,#c0a14b,#a57d2c)!important;
+  color:#fff!important;border:1px solid #a57d2c!important;border-radius:7px!important;
+  min-height:40px;padding:9px 14px;font-weight:650;
+}
+.fi-page .fi-main button.vd-btn-danger:not(.fi-btn) {
+  color:#a42f45!important;background:#fff!important;border:1px solid #e1bcc1!important;
+  border-radius:7px!important;min-height:40px;padding:9px 14px;font-weight:650;
+}
+.fi-page .fi-main button.vd-btn-danger:not(.fi-btn):hover {background:#fff1f3!important}
