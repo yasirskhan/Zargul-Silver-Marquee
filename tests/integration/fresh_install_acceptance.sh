@@ -52,7 +52,7 @@ php tests/fresh-install/journey.php keys
 operation=start-servers
 php -S 127.0.0.1:9002 central/public/index.php > test-results/fresh-install/central.log 2>&1 &
 CENTRAL_PID=$!
-(cd backend && exec php -S 127.0.0.1:8000 -t public public/index.php) > test-results/fresh-install/venue.log 2>&1 &
+(cd backend && exec php artisan serve --host=127.0.0.1 --port=8000 --no-reload) > test-results/fresh-install/venue.log 2>&1 &
 VENUE_PID=$!
 ready=false
 for attempt in {1..40}; do

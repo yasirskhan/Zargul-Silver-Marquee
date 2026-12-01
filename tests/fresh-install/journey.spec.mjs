@@ -38,7 +38,7 @@ function code(secret) {
 }
 async function passwordLogin(page, email, password) {
   await page.goto('/admin/login');
-  await page.waitForFunction(() => window.Livewire?.all?.().some(c => c.el?.querySelector('input[type=email]')));
+  await page.waitForFunction(() => window.Livewire?.all?.().some(c => c.el?.querySelector('input[type=email]')), null, { timeout: 30_000 });
   await page.locator('input[type=email]').fill(email);
   await page.getByLabel(/Password/).fill(password);
   await page.getByRole('button', { name: /sign in|log in/i }).first().click();
