@@ -744,3 +744,44 @@ jobs:
             test-results/fresh-report/
           if-no-files-found: error
           retention-days: 7
+
+
+  gui-visual-review-report:
+    # Generates review evidence even if a source browser suite fails, explicitly
+    # listing any missing screenshots. SUCCESS here means report generation only.
+    if: always()
+    needs: [editor-browser-e2e, authenticated-panel-e2e, central-browser-e2e]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download approved mock reference
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: approved-gui-mock-reference
+          path: gui-review/reference
+      - name: Download real VenueDesk and public captures
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: live-public-venuedesk-gui-parity
+          path: gui-review/live
+      - name: Download real Central captures
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: central-browser-evidence
+          path: gui-review/central
+      - name: Build complete side-by-side GUI gap report
+        run: node tests/gui/build-parity-review.mjs
+      - name: Upload visual comparison report and all paired screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gui-approved-mock-vs-live-review
+          path: gui-review/
+          retention-days: 7
+          if-no-files-found: warn
