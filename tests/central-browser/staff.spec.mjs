@@ -1,3 +1,18 @@
+test('Central MFA login controls remain usable at approved mock widths', async ({ page }) => {
+  for (const width of [1280, 768, 360]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/staff/login');
+    await expect(page.getByRole('heading', { name: 'HAFZATECH staff' })).toBeVisible();
+    await expect(page.locator('.vendor-brand')).toContainText('CENTRAL CONTROL CENTER');
+    await expect(page.getByLabel('Staff email')).toBeVisible();
+    await expect(page.getByLabel('Password')).toBeVisible();
+    await expect(page.getByLabel('Authenticator code')).toBeVisible();
+    await expect(page.getByRole('button', { name: /sign in/i })).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    expect(overflow, 'Central login must fit at ' + width).toBe(false);
+  }
+});
+
 import { test, expect } from '@playwright/test';
 import { createHmac } from 'node:crypto';
 const SECRET='JBSWY3DPEHPK3PXP';
