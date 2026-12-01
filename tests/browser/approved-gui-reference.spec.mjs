@@ -1,0 +1,86 @@
+import { test, expect } from '@playwright/test';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+
+/*
+ * Screenshot the ACTUAL approved 2026-11-15 mock, never a recreation.
+ * This is the immutable design reference. Separate authenticated tests capture
+ * the live application. Different real and illustrative data make raw pixel
+ * equality misleading, so screenshot pairs require human visual acceptance.
+ */
+const PUBLIC = ['home', 'halls', 'packages', 'services', 'gallery', 'about',
+  'contact', 'booking', 'status', 'privacy', 'terms'];
+const VENUE = ['dashboard', 'search', 'calendar', 'newBooking', 'proposals',
+  'reservations', 'publicBookings', 'enquiries', 'planning', 'events', 'finance',
+  'historical', 'inventory', 'approvals', 'staff', 'audit', 'programs', 'pricing',
+  'photos', 'website', 'licensing', 'support', 'setup', 'installation', 'login',
+  'paymentMethods', 'approvalSettings', 'telegramSettings', 'securitySettings',
+  'emailSettings'];
+const CENTRAL = ['dashboard', 'customers', 'installations', 'licenses',
+  'licenseQueue', 'plans', 'billing', 'vendorInvoices', 'paymentEvidence',
+  'support', 'staff', 'team', 'audit', 'designer', 'login'];
+const SCREENS = [
+  ...PUBLIC.map(name => ['public', name]),
+  ...VENUE.map(name => ['venue', name]),
+  ...CENTRAL.map(name => ['central', name]),
+  ['install', 'demo'],
+];
+const WIDTHS = [1280, 768, 360];
+const ROOT = 'test-results/gui-parity/approved-mock';
+
+test('approved mock visual reference: public, VenueDesk, Central and installer at three widths', async ({ page }) => {
+  test.setTimeout(240_000);
+  const results = [];
+  await mkdir(ROOT, { recursive: true });
+  for (const [area, name] of SCREENS) {
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: 900 });
+      const response = await page.goto(
+        '/docs/approved-gui-mock/dist/index.html#' + area + '/' + name,
+        { waitUntil: 'load' },
+      );
+      expect(response?.status(), 'approved mock file: ' + area + '/' + name).toBe(200);
+      await expect(page.locator('#app > *').first()).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const details = await page.evaluate(() => {
+        const visible = el => {
+          const b = el.getBoundingClientRect();
+          const style = getComputedStyle(el);
+          return b.width > 0 && b.height > 0
+            && style.visibility !== 'hidden' && style.display !== 'none';
+        };
+        const names = selector => [...document.querySelectorAll(selector)]
+          .filter(visible).map(el => ({
+            tag: el.tagName.toLowerCase(),
+            name: (el.getAttribute('aria-label')
+              || el.innerText || el.getAttribute('placeholder') || el.name || '')
+              .trim().slice(0, 110),
+            type: el.getAttribute('type') || null,
+          }));
+        return {
+          heading: document.querySelector('main h1, .content h1, .public h1, h1')
+            ?.innerText.trim().slice(0, 130) || null,
+          controls: names('button, input:not([type=hidden]), select, textarea'),
+          links: names('a[href]'),
+          horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1,
+          pageTitle: document.title,
+        };
+      });
+      const directory = path.join(ROOT, area);
+      await mkdir(directory, { recursive: true });
+      const filename = path.join(directory, name + '-' + width + '.png');
+      await page.screenshot({ path: filename, animations: 'disabled', fullPage: false });
+      results.push({ area, screen: name, width, screenshot: filename, ...details });
+    }
+  }
+  await writeFile(path.join(ROOT, 'manifest.json'),
+    JSON.stringify({
+      reference: 'docs/approved-gui-mock/dist',
+      snapshot: '2026-11-15',
+      widths: WIDTHS,
+      screens: SCREENS.length,
+      captures: results.length,
+      items: results,
+    }, null, 2));
+  expect(results).toHaveLength(SCREENS.length * WIDTHS.length);
+});
