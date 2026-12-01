@@ -2,6 +2,9 @@ import { expect } from '@playwright/test';
 
 const region = (page, name) => page.getByRole('region', { name, exact: true });
 const idFrom = text => text.match(/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/i)?.[0];
+// Livewire 4 derives its endpoint prefix from each installation's APP_KEY.
+const livewirePost = (response, endpoint) => response.request().method() === 'POST'
+  && new RegExp(`^/livewire(?:-[a-f0-9]{8})?/${endpoint}$`).test(new URL(response.url()).pathname);
 
 async function focus(page, hallId) {
   await page.goto('/admin/hall-inventory');
@@ -9,7 +12,7 @@ async function focus(page, hallId) {
   await expect(select).toBeVisible();
   if (await select.inputValue() !== hallId) {
     await Promise.all([
-      page.waitForResponse(r => r.request().method() === 'POST' && r.url().includes('/livewire/update')),
+      page.waitForResponse(r => livewirePost(r, 'update')),
       select.selectOption(hallId),
     ]);
   }
@@ -21,11 +24,13 @@ async function attach(page, purchaseId, kind, file) {
   const form = page.getByRole('form', { name: 'Upload private purchase and receiving evidence' });
   await form.getByLabel('Purchase claim').selectOption(purchaseId);
   await form.getByLabel('Evidence type').selectOption(kind);
-  const [uploaded] = await Promise.all([
-    page.waitForResponse(r => r.request().method() === 'POST' && r.url().includes('/livewire/upload-file')),
+  const [uploaded, hydrated] = await Promise.all([
+    page.waitForResponse(r => livewirePost(r, 'upload-file')),
+    page.waitForResponse(r => livewirePost(r, 'update') && r.request().postData()?.includes('_finishUpload')),
     form.getByLabel('Original file').setInputFiles(file),
   ]);
   expect(uploaded.ok(), 'Real HTTP upload must succeed').toBe(true);
+  expect(hydrated.ok(), 'Livewire must accept the uploaded temporary file').toBe(true);
   await form.getByRole('button', { name: 'Save private evidence' }).click();
   await expect(form.getByRole('status')).toContainText('Private evidence saved:');
 }
@@ -112,7 +117,7 @@ export async function inventoryJourney({ owner, receiver, reviewer, hallId, stag
   const ownerVariance = region(owner, 'Immutable physical count variance preview');
   await ownerVariance.getByLabel('Reason for reviewing physical discrepancy').fill('The physical counter must not approve their own discrepancy');
   const [denial] = await Promise.all([
-    owner.waitForResponse(r => r.request().method() === 'POST' && r.url().includes('/livewire/update')),
+    owner.waitForResponse(r => livewirePost(r, 'update')),
     ownerVariance.getByRole('button', { name: 'Record independent variance review' }).click(),
   ]);
   expect(denial.status(), 'Counter self-approval must be rejected by the server').toBe(403);
