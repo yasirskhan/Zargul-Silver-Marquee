@@ -50,7 +50,9 @@ class TelegramSettingsPageTest extends TestCase
         CompanyMembership::create(['company_id' => $mine->id, 'user_id' => $owner->id, 'role' => 'owner']);
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         $this->be($owner);
+        // Inaccessible tenant links are intentionally concealed as 404 by
+        // the Filament page boundary. The operation must never reach the bot.
         Livewire::test(TelegramSettings::class)->set('companyId', $foreign->id)
-            ->call('beginTelegram')->assertForbidden();
+            ->call('beginTelegram')->assertNotFound();
     }
 }
