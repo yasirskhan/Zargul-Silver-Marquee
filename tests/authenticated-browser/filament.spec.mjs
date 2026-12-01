@@ -193,6 +193,9 @@ test('real owner password and TOTP flow protects mobile proposal editing without
   await page.goto('/admin/overview');
   await expect(page.locator('section[aria-label="Owner welcome and daily work"]'))
     .toBeVisible({ timeout: 20000 });
+  const searchShortcut = page.locator('.vd-top-search-link');
+  await expect(searchShortcut).toBeVisible();
+  await expect(searchShortcut).toHaveAttribute('href', /\/admin\/internal-search/);
   await expect(page.getByRole('link', { name: /Add a booking/i }).first()).toBeVisible();
   await expect(page.locator('section[aria-label="Private venue overview"]'))
     .toBeVisible({ timeout: 20_000 });
