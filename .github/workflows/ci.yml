@@ -316,6 +316,14 @@ jobs:
         run: timeout 300 npx playwright install --with-deps chromium || npx playwright install chromium
       - name: Exercise public website editor prototype in desktop and phone browsers
         run: npx playwright test --config=playwright.config.mjs
+      - name: Publish approved mock reference screenshots and control manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: approved-gui-mock-reference
+          path: test-results/gui-parity/approved-mock/
+          retention-days: 7
+          if-no-files-found: warn
       - name: Upload browser diagnostics if tests fail
         if: failure()
         uses: actions/upload-artifact@v4
