@@ -28,7 +28,7 @@
                 </select>
             </label>
         </div>
-        <section class="vd-panel space-y-3" aria-label="Create an unpublished website page">
+        <section id="cms-pages" class="vd-panel space-y-3" aria-label="Create an unpublished website page">
                 <h2 class="text-lg font-semibold">Create a new website page</h2>
                 <p class="text-sm">New pages stay private until an authorized publisher approves the saved draft. Only pre-approved public paths can be created.</p>
                 <div class="grid gap-3 sm:grid-cols-2">
@@ -67,305 +67,17 @@
                     class="rounded-lg border px-3 py-2 text-sm">Reload latest draft</button>
             </section>
 
-            <section class="vd-panel space-y-3" aria-label="Draft page search settings">
-                <h2 class="text-lg font-semibold">Page search title</h2>
-                <label class="block space-y-1">
-                    <span class="text-sm font-medium">Search title override (optional)</span>
-                    <input type="text" wire:model.live.debounce.400ms="pageSeoTitle" maxlength="120"
-                        class="w-full rounded border p-2 text-gray-900"
-                        placeholder="Leave blank to use the approved page title and venue name">
-                </label>
-                <p class="text-xs">Only saved and separately published page revisions change public metadata. Search indexing requires independent operator approval.</p>
-                @error('pageSeoTitle') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
-                <label class="block space-y-1">
-                    <span class="text-sm font-medium">Page search description override (optional)</span>
-                    <textarea wire:model.live.debounce.400ms="pageSeoDescription" maxlength="160" rows="2"
-                        class="w-full rounded border p-2 text-gray-900"
-                        placeholder="Leave blank to use published venue-wide search description"></textarea>
-                </label>
-                @error('pageSeoDescription') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
-                <div class="space-y-2 rounded-lg border bg-white p-3 text-gray-900" aria-label="Private page search preview">
-                    <p class="text-xs font-semibold">Private search preview (not published)</p>
-                    <p class="font-semibold text-blue-700">{{ $pageSeoTitle !== '' ? $pageSeoTitle : $page->title.' | '.($branding['siteName'] ?? $page->title) }}</p>
-                    <p class="text-sm text-gray-700">{{ $pageSeoDescription !== '' ? $pageSeoDescription : (($branding['seoDescription'] ?? '') !== '' ? $branding['seoDescription'] : (($branding['tagline'] ?? '') !== '' ? $branding['tagline'] : ($branding['siteName'] ?? $page->title))) }}</p>
-                    <p class="text-xs">This draft preview is private. Save and separately publish to change website metadata; indexing still requires operator approval.</p>
-                </div>
-            </section>
-
-            <section class="vd-panel space-y-4" aria-label="Website branding">
-                <h2 class="text-lg font-semibold">Branding and theme</h2>
-                <p class="text-sm">Choose approved theme presets and company-owned images. Save a draft first; only an authorized publisher can approve changes for a future public release.</p>
-                <p class="text-xs">Branding draft revision: {{ $expectedBrandingRevision }}. {{ $loadedBrandingPublishedRevisionId ? 'An approved branding snapshot exists.' : 'No published branding yet.' }}</p>
-                <div class="grid gap-3 md:grid-cols-2">
-                    <label class="block space-y-1">
-                        <span class="text-sm font-medium">Public venue name</span>
-                        <input wire:model.live.debounce.400ms="branding.siteName" type="text" maxlength="120" class="w-full rounded border p-2 text-gray-900">
-                    </label>
-                    <label class="block space-y-1">
-                        <span class="text-sm font-medium">Short tagline</span>
-                        <input wire:model.live.debounce.400ms="branding.tagline" type="text" maxlength="240" class="w-full rounded border p-2 text-gray-900">
-                    </label>
-                    <label class="block space-y-1">
-                        <span class="text-sm font-medium">Color theme preset</span>
-                        <select wire:model.live="branding.themePreset" class="w-full rounded border p-2 text-gray-900">
-                            <option value="silver">Silver</option>
-                            <option value="ivory">Ivory</option>
-                            <option value="midnight">Midnight</option>
-                            <option value="sage">Sage</option>
-                        </select>
-                    </label>
-                    <label class="block space-y-1">
-                        <span class="text-sm font-medium">Typography preset</span>
-                        <select wire:model.live="branding.fontPreset" class="w-full rounded border p-2 text-gray-900">
-                            <option value="classic">Classic</option>
-                            <option value="modern">Modern</option>
-                        </select>
-                    </label>
-                    <label class="block space-y-1">
-                        <span class="text-sm font-medium">Structural layout</span>
-                        <select wire:model.live="branding.layoutPreset" class="w-full rounded border p-2 text-gray-900">
-                            <option value="classic">Classic cards</option>
-                            <option value="editorial">Editorial</option>
-                            <option value="minimal">Minimal</option>
-                        </select>
-                        <span class="text-xs">Approved structural template; publish branding separately to apply it.</span>
-                    </label>
-                    <label class="block space-y-1">
-                        <span class="text-sm font-medium">Website logo</span>
-                        <select wire:model.live="branding.logoMediaId" class="w-full rounded border p-2 text-gray-900">
-                            <option value="">No logo selected</option>
-                            @foreach ($this->mediaForCurrentCompany() as $asset)
-                                <option value="{{ $asset->id }}">{{ $asset->alt_text }} ({{ $asset->status }})</option>
-                            @endforeach
-                        </select>
-                    </label>
-                    <label class="block space-y-1">
-                        <span class="text-sm font-medium">Website favicon</span>
-                        <select wire:model.live="branding.faviconMediaId" class="w-full rounded border p-2 text-gray-900">
-                            <option value="">No favicon selected</option>
-                            @foreach ($this->mediaForCurrentCompany() as $asset)
-                                <option value="{{ $asset->id }}">{{ $asset->alt_text }} ({{ $asset->status }})</option>
-                            @endforeach
-                        </select>
-                    </label>
-                </div>
-                <label class="block space-y-1">
-                    <span class="text-sm font-medium">Public footer message (optional)</span>
-                    <textarea wire:model="branding.footerText" rows="2" maxlength="240"
-                        class="w-full rounded border p-2 text-gray-900"
-                        placeholder="A short approved venue message, not private contact details"></textarea>
-                </label>
-                <section class="vd-panel space-y-3" aria-label="Draft website navigation">
-                    <h3 class="font-semibold">Website menu</h3>
-                    <p class="text-sm">Reorder or hide approved website paths. Unpublished pages stay hidden even when selected here. Save and publish branding separately to update the public menu.</p>
-                    <div class="space-y-2">
-                        @foreach (($branding['navigationOrder'] ?? []) as $menuIndex => $path)
-                            <div wire:key="menu-{{ trim($path, '/') ?: 'home' }}" class="flex flex-wrap items-center justify-between gap-2 rounded border p-2">
-                                <span class="text-sm font-medium">{{ $path === '/' ? 'Home' : ucfirst(ltrim($path, '/')) }} ({{ $path }})</span>
-                                <div class="flex gap-2">
-                                    <button type="button" wire:click="moveNavigationPath('{{ $path }}', 'up')"
-                                        @disabled($menuIndex === 0) class="rounded border px-2 py-1 text-sm"
-                                        aria-label="Move {{ $path }} menu link earlier">Earlier</button>
-                                    <button type="button" wire:click="moveNavigationPath('{{ $path }}', 'down')"
-                                        @disabled($menuIndex === count($branding['navigationOrder']) - 1)
-                                        class="rounded border px-2 py-1 text-sm"
-                                        aria-label="Move {{ $path }} menu link later">Later</button>
-                                    @if ($path !== '/')
-                                        <button type="button" wire:click="toggleNavigationPath('{{ $path }}')"
-                                            class="rounded border px-2 py-1 text-sm"
-                                            aria-label="Hide {{ $path }} from menu">Hide</button>
-                                    @endif
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        @foreach (\App\Services\SiteBrandingValidator::NAVIGATION_PATHS as $path)
-                            @if ($path !== '/' && ! in_array($path, $branding['navigationOrder'] ?? [], true))
-                                <button type="button" wire:click="toggleNavigationPath('{{ $path }}')"
-                                    class="rounded border px-2 py-1 text-sm">Show {{ $path }}</button>
-                            @endif
-                        @endforeach
-                    </div>
-                    @error('branding.navigationOrder') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
-                </section>
-                <label class="block space-y-1">
-                    <span class="text-sm font-medium">Search description (optional)</span>
-                    <textarea wire:model="branding.seoDescription" rows="2" maxlength="160"
-                        class="w-full rounded border p-2 text-gray-900"
-                        placeholder="Describe your venue in up to 160 characters"></textarea>
-                    <span class="text-xs">Appears in search metadata only after separate branding publication. Indexing still requires operator approval.</span>
-                </label>
-                @if ($this->canPublishCurrentPage())
-                    <section class="vd-panel space-y-3" aria-label="Private domain ownership">
-                        <h3 class="font-semibold">Domain ownership</h3>
-                        <p class="text-sm">Verify that you control a public DNS domain. Verification does not turn on the public website, publish drafts, or permit search indexing. Public launch still needs separate operator approval.</p>
-                        <label class="block space-y-1">
-                            <span class="text-sm font-medium">Public domain name only (no https://)</span>
-                            <input type="text" wire:model="domainCandidate" maxlength="253"
-                                placeholder="events.yourdomain.com" class="w-full rounded border p-2 text-gray-900">
-                        </label>
-                        @error('domainCandidate') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
-                        <label class="block space-y-1">
-                            <span class="text-sm font-medium">Reason for domain ownership request</span>
-                            <textarea wire:model="domainReason" maxlength="500" rows="2"
-                                class="w-full rounded border p-2 text-gray-900"></textarea>
-                        </label>
-                        @error('domainReason') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
-                        <div class="flex flex-wrap gap-2">
-                            <button type="button" wire:click="requestDomainOwnership"
-                                wire:loading.attr="disabled" class="rounded border px-3 py-2">Create DNS TXT proof</button>
-                            <button type="button" wire:click="verifyDomainOwnership"
-                                wire:loading.attr="disabled" class="rounded border px-3 py-2">Verify DNS TXT proof</button>
-                        </div>
-                        @if ($domainChallengeName && $domainChallengeValue)
-                            <div class="space-y-1 rounded border p-3" aria-label="Private DNS verification instructions">
-                                <p class="text-sm">Create a TXT record in your DNS provider:</p>
-                                <p class="text-sm">Name: <code class="break-all">{{ $domainChallengeName }}</code></p>
-                                <p class="text-sm">Value: <code class="break-all">{{ $domainChallengeValue }}</code></p>
-                                <p class="text-xs">Challenge expires: {{ $domainChallengeExpiresAt }}. The value is displayed only while this private editing session is open. Requesting a new challenge invalidates the previous one.</p>
-                            </div>
-                        @endif
-                        @if (count($this->verifiedDomainClaims()))
-                            <p class="text-sm">To disconnect a verified domain, enter that exact domain and a reason above; confirm revocation. Public requests will be denied until a new DNS proof is completed.</p>
-                            <button type="button" wire:click="revokeDomainOwnership"
-                                wire:confirm="Revoke this verified domain? Public website requests on this hostname will stop until a new DNS proof is verified."
-                                wire:loading.attr="disabled" class="rounded border px-3 py-2">Revoke verified DNS ownership</button>
-                            <p class="text-sm">Verified DNS ownership only: {{ implode(', ', $this->verifiedDomainClaims()) }}. Public release is still disabled until separately approved.</p>
-                        @endif
-                    </section>
-                @endif
-                <div class="space-y-3" role="region" aria-label="Branding draft appearance">
-                    <div role="group" aria-label="Branding preview screen size" class="flex flex-wrap gap-2">
-                        <button type="button" wire:click="setPreviewMode('desktop')" class="rounded border px-3 py-2" aria-pressed="{{ $previewMode === 'desktop' ? 'true' : 'false' }}">Desktop branding</button>
-                        <button type="button" wire:click="setPreviewMode('tablet')" class="rounded border px-3 py-2" aria-pressed="{{ $previewMode === 'tablet' ? 'true' : 'false' }}">Tablet branding</button>
-                        <button type="button" wire:click="setPreviewMode('phone')" class="rounded border px-3 py-2" aria-pressed="{{ $previewMode === 'phone' ? 'true' : 'false' }}">Phone branding</button>
-                    </div>
-                    @include('filament.pages.partials.branding-preview', ['branding' => $branding, 'previewMode' => $previewMode])
-                </div>
-                @error('branding') <span role="alert" class="text-sm text-red-600">{{ $message }}</span> @enderror
-                @foreach (['siteName', 'tagline', 'footerText', 'seoDescription', 'themePreset', 'fontPreset', 'logoMediaId', 'faviconMediaId'] as $field)
-                    @error('branding.'.$field) <span role="alert" class="text-sm text-red-600">{{ $message }}</span> @enderror
-                @endforeach
-                <label class="block space-y-1">
-                    <span class="text-sm font-medium">Reason for branding change or approval</span>
-                    <textarea wire:model="brandingReason" maxlength="500" rows="2"
-                        class="w-full rounded border p-2 text-gray-900"></textarea>
-                    @error('brandingReason') <span role="alert" class="text-sm text-red-600">{{ $message }}</span> @enderror
-                </label>
-                <div class="flex flex-wrap gap-2">
-                    <button type="button" wire:click="saveBrandingDraft" wire:loading.attr="disabled"
-                        class="rounded border px-3 py-2 font-semibold">Save branding draft</button>
-                    <button type="button" wire:click="reloadBranding"
-                        wire:confirm="Discard unsaved branding changes and load the latest draft?"
-                        class="rounded border px-3 py-2">Reload branding</button>
-                    @if ($this->canPublishCurrentPage())
-                        <button type="button" wire:click="publishBranding"
-                            wire:confirm="Approve saved branding for public release?"
-                            class="rounded border px-3 py-2 font-semibold">Publish branding</button>
-                    @endif
-                </div>
-                @if ($this->canPublishCurrentPage())
-                    <div class="space-y-2" aria-label="Published branding versions">
-                        <h3 class="font-semibold">Previously approved branding</h3>
-                        <p class="text-xs">Restoring an older approved version changes only the published pointer. Your latest draft remains unchanged. Enter a reason above first.</p>
-                        <div class="flex flex-wrap gap-2">
-                            @forelse ($this->brandingPublishedHistory() as $approved)
-                                <button type="button" wire:click="restoreBranding('{{ $approved->id }}')"
-                                    wire:confirm="Restore this previously approved branding snapshot? Current draft edits will be preserved."
-                                    class="rounded border px-2 py-1 text-sm">Restore branding revision {{ $approved->revision_number }}</button>
-                            @empty
-                                <p class="text-sm">No approved branding history yet.</p>
-                            @endforelse
-                        </div>
-                    </div>
-                @endif
-            </section>
-
-            <section class="vd-panel space-y-4" aria-label="Website media library">
-                <h2 class="text-lg font-semibold">Media library</h2>
-                <p class="text-sm">Stage genuine venue images privately, then request owner or publisher approval before any publication. Uploading never puts a photo on the public website.</p>
-            <label class="block max-w-md space-y-1"><span class="text-sm">Search media</span><input wire:model.live.debounce.300ms="mediaSearch" maxlength="120" placeholder="Alt text, type or reference" class="w-full rounded-lg border p-2"></label>
-                <div class="grid gap-3 md:grid-cols-2">
-                    <label class="block space-y-1">
-                        <span class="text-sm font-medium">Venue photograph (JPEG, PNG or WebP; up to 4 MB)</span>
-                        <input type="file" wire:model="pendingImage" accept="image/jpeg,image/png,image/webp"
-                            class="block w-full rounded border p-2 text-sm">
-                        @error('pendingImage') <span role="alert" class="text-sm text-red-600">{{ $message }}</span> @enderror
-                    </label>
-                    <label class="block space-y-1">
-                        <span class="text-sm font-medium">Image description for accessibility</span>
-                        <input type="text" wire:model="mediaAltText" maxlength="300"
-                            placeholder="Describe the actual venue image" class="w-full rounded border p-2 text-gray-900">
-                        @error('mediaAltText') <span role="alert" class="text-sm text-red-600">{{ $message }}</span> @enderror
-                    </label>
-                </div>
-                <label class="block space-y-1">
-                    <span class="text-sm font-medium">Media upload or approval reason</span>
-                    <textarea wire:model="mediaReason" rows="2" maxlength="500"
-                        class="w-full rounded border p-2 text-gray-900" placeholder="Why is this approved venue image needed?"></textarea>
-                    @error('mediaReason') <span role="alert" class="text-sm text-red-600">{{ $message }}</span> @enderror
-                </label>
-                <button type="button" wire:click="stageMedia" wire:loading.attr="disabled"
-                    class="rounded-lg border px-3 py-2 font-semibold">Stage image privately</button>
-                <div class="space-y-2">
-                    <h3 class="font-semibold">Company image assets</h3>
-                    @forelse ($this->filteredMedia() as $asset)
-                        @php($assetUrl = $this->mediaPreviewUrl($asset->id))
-                        <div wire:key="asset-{{ $asset->id }}" class="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
-                            <div class="flex min-w-0 items-center gap-3">
-                                @if ($assetUrl)
-                                    <img src="{{ $assetUrl }}" alt="{{ $asset->alt_text }}"
-                                        width="96" height="64" loading="lazy"
-                                        class="h-16 w-24 rounded border object-cover">
-                                @else
-                                    <span class="grid h-16 w-24 place-items-center rounded border text-xs">No preview</span>
-                                @endif
-                                <div class="min-w-0">
-                                    <p class="text-sm font-medium">{{ $asset->alt_text }}</p>
-                                    <p class="text-xs">{{ $asset->mime_type }} · {{ ucfirst($asset->status) }}</p>
-                                </div>
-                            </div>
-                            <div class="flex flex-wrap gap-2">
-                                <button type="button" wire:click="addImageFromLibrary('{{ $asset->id }}')"
-                                    class="rounded border px-2 py-1 text-sm">Add to draft</button>
-                                <button type="button" wire:click="selectReplacement('{{ $asset->id }}')"
-                                    class="rounded border px-2 py-1 text-sm">Replace</button>
-                                <button type="button" wire:click="retireMedia('{{ $asset->id }}')"
-                                    wire:confirm="Retire this image? It will be refused if a published page still uses it."
-                                    class="rounded border px-2 py-1 text-sm">Retire</button>
-                                @if ($this->canPublishCurrentPage() && $asset->status === 'pending')
-                                    <button type="button" wire:click="approveMedia('{{ $asset->id }}')"
-                                        wire:confirm="Approve this actual venue image for a published page?"
-                                        class="rounded border px-2 py-1 text-sm">Approve image</button>
-                                @endif
-                            </div>
-                        </div>
-                    @empty
-                        <p class="text-sm">No staged venue images yet.</p>
-                    @endforelse
-                </div>
-                @if ($replacementMediaId !== '')
-                    <section class="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3" aria-label="Stage media replacement">
-                        <h3 class="font-semibold">Stage a replacement image</h3>
-                        <p class="text-sm">A replacement is a new private asset. Published revisions keep their existing image; insert the new asset deliberately.</p>
-                        <input type="file" wire:model="replacementImage" accept="image/jpeg,image/png,image/webp"
-                            class="block w-full rounded border p-2 text-sm">
-                        @error('replacementImage') <span role="alert" class="text-sm text-red-600">{{ $message }}</span> @enderror
-                        <input type="text" wire:model="replacementAltText" maxlength="300"
-                            aria-label="Replacement image description"
-                            class="w-full rounded border p-2 text-gray-900">
-                        @error('replacementAltText') <span role="alert" class="text-sm text-red-600">{{ $message }}</span> @enderror
-                        <button type="button" wire:click="stageReplacementMedia"
-                            class="rounded-lg border px-3 py-2 font-semibold">Stage replacement</button>
-                        <button type="button" wire:click="$set('replacementMediaId', '')"
-                            class="rounded border px-3 py-2">Cancel</button>
-                    </section>
-                @endif
-            </section>
-
+            <nav class="vd-cms-toolbar" aria-label="Website workspace sections">
+                <a href="#cms-visual-editor" class="vd-cms-active">Visual editor</a>
+                <a href="#cms-pages">Pages</a>
+                <a href="#cms-branding">Branding</a>
+                <a href="#cms-navigation">Navigation</a>
+                <a href="#cms-media">Media library</a>
+                <a href="#cms-seo">SEO</a>
+                <a href="#cms-publishing">Publishing</a>
+            </nav>
             {{-- Match approved three-pane mock while retaining secure Livewire actions. --}}
-            <div class="vd-editor-workbench" aria-label="Visual editor workbench">
+            <div id="cms-visual-editor" class="vd-editor-workbench" aria-label="Visual editor workbench">
             <section class="space-y-4" aria-label="Draft page sections">
                 <h2 class="text-lg font-semibold">Page sections</h2>
                 <div class="flex flex-wrap gap-2">
@@ -585,7 +297,7 @@
                 @include('filament.pages.partials.draft-preview', ['sections' => $sections, 'previewMode' => $previewMode])
             </section>
 
-            <section class="vd-panel space-y-3" aria-label="Save and publish">
+            <section id="cms-publishing" class="vd-panel space-y-3" aria-label="Save and publish">
                 <label class="block space-y-2">
                     <span class="text-sm font-medium">Reason for this change (required)</span>
                     <textarea wire:model="reason" rows="2" maxlength="500" class="w-full rounded-lg border p-2 text-gray-900"
@@ -630,6 +342,305 @@
                 <p class="text-sm">Publishing changes only the approved snapshot. Responsive visual preview is an upcoming control.</p>
             </section>
             </div>
+
+            <section id="cms-seo" class="vd-panel space-y-3" aria-label="Draft page search settings">
+                <h2 class="text-lg font-semibold">Page search title</h2>
+                <label class="block space-y-1">
+                    <span class="text-sm font-medium">Search title override (optional)</span>
+                    <input type="text" wire:model.live.debounce.400ms="pageSeoTitle" maxlength="120"
+                        class="w-full rounded border p-2 text-gray-900"
+                        placeholder="Leave blank to use the approved page title and venue name">
+                </label>
+                <p class="text-xs">Only saved and separately published page revisions change public metadata. Search indexing requires independent operator approval.</p>
+                @error('pageSeoTitle') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
+                <label class="block space-y-1">
+                    <span class="text-sm font-medium">Page search description override (optional)</span>
+                    <textarea wire:model.live.debounce.400ms="pageSeoDescription" maxlength="160" rows="2"
+                        class="w-full rounded border p-2 text-gray-900"
+                        placeholder="Leave blank to use published venue-wide search description"></textarea>
+                </label>
+                @error('pageSeoDescription') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
+                <div class="space-y-2 rounded-lg border bg-white p-3 text-gray-900" aria-label="Private page search preview">
+                    <p class="text-xs font-semibold">Private search preview (not published)</p>
+                    <p class="font-semibold text-blue-700">{{ $pageSeoTitle !== '' ? $pageSeoTitle : $page->title.' | '.($branding['siteName'] ?? $page->title) }}</p>
+                    <p class="text-sm text-gray-700">{{ $pageSeoDescription !== '' ? $pageSeoDescription : (($branding['seoDescription'] ?? '') !== '' ? $branding['seoDescription'] : (($branding['tagline'] ?? '') !== '' ? $branding['tagline'] : ($branding['siteName'] ?? $page->title))) }}</p>
+                    <p class="text-xs">This draft preview is private. Save and separately publish to change website metadata; indexing still requires operator approval.</p>
+                </div>
+            </section>
+
+            <section id="cms-branding" class="vd-panel space-y-4" aria-label="Website branding">
+                <h2 class="text-lg font-semibold">Branding and theme</h2>
+                <p class="text-sm">Choose approved theme presets and company-owned images. Save a draft first; only an authorized publisher can approve changes for a future public release.</p>
+                <p class="text-xs">Branding draft revision: {{ $expectedBrandingRevision }}. {{ $loadedBrandingPublishedRevisionId ? 'An approved branding snapshot exists.' : 'No published branding yet.' }}</p>
+                <div class="grid gap-3 md:grid-cols-2">
+                    <label class="block space-y-1">
+                        <span class="text-sm font-medium">Public venue name</span>
+                        <input wire:model.live.debounce.400ms="branding.siteName" type="text" maxlength="120" class="w-full rounded border p-2 text-gray-900">
+                    </label>
+                    <label class="block space-y-1">
+                        <span class="text-sm font-medium">Short tagline</span>
+                        <input wire:model.live.debounce.400ms="branding.tagline" type="text" maxlength="240" class="w-full rounded border p-2 text-gray-900">
+                    </label>
+                    <label class="block space-y-1">
+                        <span class="text-sm font-medium">Color theme preset</span>
+                        <select wire:model.live="branding.themePreset" class="w-full rounded border p-2 text-gray-900">
+                            <option value="silver">Silver</option>
+                            <option value="ivory">Ivory</option>
+                            <option value="midnight">Midnight</option>
+                            <option value="sage">Sage</option>
+                        </select>
+                    </label>
+                    <label class="block space-y-1">
+                        <span class="text-sm font-medium">Typography preset</span>
+                        <select wire:model.live="branding.fontPreset" class="w-full rounded border p-2 text-gray-900">
+                            <option value="classic">Classic</option>
+                            <option value="modern">Modern</option>
+                        </select>
+                    </label>
+                    <label class="block space-y-1">
+                        <span class="text-sm font-medium">Structural layout</span>
+                        <select wire:model.live="branding.layoutPreset" class="w-full rounded border p-2 text-gray-900">
+                            <option value="classic">Classic cards</option>
+                            <option value="editorial">Editorial</option>
+                            <option value="minimal">Minimal</option>
+                        </select>
+                        <span class="text-xs">Approved structural template; publish branding separately to apply it.</span>
+                    </label>
+                    <label class="block space-y-1">
+                        <span class="text-sm font-medium">Website logo</span>
+                        <select wire:model.live="branding.logoMediaId" class="w-full rounded border p-2 text-gray-900">
+                            <option value="">No logo selected</option>
+                            @foreach ($this->mediaForCurrentCompany() as $asset)
+                                <option value="{{ $asset->id }}">{{ $asset->alt_text }} ({{ $asset->status }})</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <label class="block space-y-1">
+                        <span class="text-sm font-medium">Website favicon</span>
+                        <select wire:model.live="branding.faviconMediaId" class="w-full rounded border p-2 text-gray-900">
+                            <option value="">No favicon selected</option>
+                            @foreach ($this->mediaForCurrentCompany() as $asset)
+                                <option value="{{ $asset->id }}">{{ $asset->alt_text }} ({{ $asset->status }})</option>
+                            @endforeach
+                        </select>
+                    </label>
+                </div>
+                <label class="block space-y-1">
+                    <span class="text-sm font-medium">Public footer message (optional)</span>
+                    <textarea wire:model="branding.footerText" rows="2" maxlength="240"
+                        class="w-full rounded border p-2 text-gray-900"
+                        placeholder="A short approved venue message, not private contact details"></textarea>
+                </label>
+                <section id="cms-navigation" class="vd-panel space-y-3" aria-label="Draft website navigation">
+                    <h3 class="font-semibold">Website menu</h3>
+                    <p class="text-sm">Reorder or hide approved website paths. Unpublished pages stay hidden even when selected here. Save and publish branding separately to update the public menu.</p>
+                    <div class="space-y-2">
+                        @foreach (($branding['navigationOrder'] ?? []) as $menuIndex => $path)
+                            <div wire:key="menu-{{ trim($path, '/') ?: 'home' }}" class="flex flex-wrap items-center justify-between gap-2 rounded border p-2">
+                                <span class="text-sm font-medium">{{ $path === '/' ? 'Home' : ucfirst(ltrim($path, '/')) }} ({{ $path }})</span>
+                                <div class="flex gap-2">
+                                    <button type="button" wire:click="moveNavigationPath('{{ $path }}', 'up')"
+                                        @disabled($menuIndex === 0) class="rounded border px-2 py-1 text-sm"
+                                        aria-label="Move {{ $path }} menu link earlier">Earlier</button>
+                                    <button type="button" wire:click="moveNavigationPath('{{ $path }}', 'down')"
+                                        @disabled($menuIndex === count($branding['navigationOrder']) - 1)
+                                        class="rounded border px-2 py-1 text-sm"
+                                        aria-label="Move {{ $path }} menu link later">Later</button>
+                                    @if ($path !== '/')
+                                        <button type="button" wire:click="toggleNavigationPath('{{ $path }}')"
+                                            class="rounded border px-2 py-1 text-sm"
+                                            aria-label="Hide {{ $path }} from menu">Hide</button>
+                                    @endif
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        @foreach (\App\Services\SiteBrandingValidator::NAVIGATION_PATHS as $path)
+                            @if ($path !== '/' && ! in_array($path, $branding['navigationOrder'] ?? [], true))
+                                <button type="button" wire:click="toggleNavigationPath('{{ $path }}')"
+                                    class="rounded border px-2 py-1 text-sm">Show {{ $path }}</button>
+                            @endif
+                        @endforeach
+                    </div>
+                    @error('branding.navigationOrder') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
+                </section>
+                <label class="block space-y-1">
+                    <span class="text-sm font-medium">Search description (optional)</span>
+                    <textarea wire:model="branding.seoDescription" rows="2" maxlength="160"
+                        class="w-full rounded border p-2 text-gray-900"
+                        placeholder="Describe your venue in up to 160 characters"></textarea>
+                    <span class="text-xs">Appears in search metadata only after separate branding publication. Indexing still requires operator approval.</span>
+                </label>
+                @if ($this->canPublishCurrentPage())
+                    <section class="vd-panel space-y-3" aria-label="Private domain ownership">
+                        <h3 class="font-semibold">Domain ownership</h3>
+                        <p class="text-sm">Verify that you control a public DNS domain. Verification does not turn on the public website, publish drafts, or permit search indexing. Public launch still needs separate operator approval.</p>
+                        <label class="block space-y-1">
+                            <span class="text-sm font-medium">Public domain name only (no https://)</span>
+                            <input type="text" wire:model="domainCandidate" maxlength="253"
+                                placeholder="events.yourdomain.com" class="w-full rounded border p-2 text-gray-900">
+                        </label>
+                        @error('domainCandidate') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
+                        <label class="block space-y-1">
+                            <span class="text-sm font-medium">Reason for domain ownership request</span>
+                            <textarea wire:model="domainReason" maxlength="500" rows="2"
+                                class="w-full rounded border p-2 text-gray-900"></textarea>
+                        </label>
+                        @error('domainReason') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" wire:click="requestDomainOwnership"
+                                wire:loading.attr="disabled" class="rounded border px-3 py-2">Create DNS TXT proof</button>
+                            <button type="button" wire:click="verifyDomainOwnership"
+                                wire:loading.attr="disabled" class="rounded border px-3 py-2">Verify DNS TXT proof</button>
+                        </div>
+                        @if ($domainChallengeName && $domainChallengeValue)
+                            <div class="space-y-1 rounded border p-3" aria-label="Private DNS verification instructions">
+                                <p class="text-sm">Create a TXT record in your DNS provider:</p>
+                                <p class="text-sm">Name: <code class="break-all">{{ $domainChallengeName }}</code></p>
+                                <p class="text-sm">Value: <code class="break-all">{{ $domainChallengeValue }}</code></p>
+                                <p class="text-xs">Challenge expires: {{ $domainChallengeExpiresAt }}. The value is displayed only while this private editing session is open. Requesting a new challenge invalidates the previous one.</p>
+                            </div>
+                        @endif
+                        @if (count($this->verifiedDomainClaims()))
+                            <p class="text-sm">To disconnect a verified domain, enter that exact domain and a reason above; confirm revocation. Public requests will be denied until a new DNS proof is completed.</p>
+                            <button type="button" wire:click="revokeDomainOwnership"
+                                wire:confirm="Revoke this verified domain? Public website requests on this hostname will stop until a new DNS proof is verified."
+                                wire:loading.attr="disabled" class="rounded border px-3 py-2">Revoke verified DNS ownership</button>
+                            <p class="text-sm">Verified DNS ownership only: {{ implode(', ', $this->verifiedDomainClaims()) }}. Public release is still disabled until separately approved.</p>
+                        @endif
+                    </section>
+                @endif
+                <div class="space-y-3" role="region" aria-label="Branding draft appearance">
+                    <div role="group" aria-label="Branding preview screen size" class="flex flex-wrap gap-2">
+                        <button type="button" wire:click="setPreviewMode('desktop')" class="rounded border px-3 py-2" aria-pressed="{{ $previewMode === 'desktop' ? 'true' : 'false' }}">Desktop branding</button>
+                        <button type="button" wire:click="setPreviewMode('tablet')" class="rounded border px-3 py-2" aria-pressed="{{ $previewMode === 'tablet' ? 'true' : 'false' }}">Tablet branding</button>
+                        <button type="button" wire:click="setPreviewMode('phone')" class="rounded border px-3 py-2" aria-pressed="{{ $previewMode === 'phone' ? 'true' : 'false' }}">Phone branding</button>
+                    </div>
+                    @include('filament.pages.partials.branding-preview', ['branding' => $branding, 'previewMode' => $previewMode])
+                </div>
+                @error('branding') <span role="alert" class="text-sm text-red-600">{{ $message }}</span> @enderror
+                @foreach (['siteName', 'tagline', 'footerText', 'seoDescription', 'themePreset', 'fontPreset', 'logoMediaId', 'faviconMediaId'] as $field)
+                    @error('branding.'.$field) <span role="alert" class="text-sm text-red-600">{{ $message }}</span> @enderror
+                @endforeach
+                <label class="block space-y-1">
+                    <span class="text-sm font-medium">Reason for branding change or approval</span>
+                    <textarea wire:model="brandingReason" maxlength="500" rows="2"
+                        class="w-full rounded border p-2 text-gray-900"></textarea>
+                    @error('brandingReason') <span role="alert" class="text-sm text-red-600">{{ $message }}</span> @enderror
+                </label>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" wire:click="saveBrandingDraft" wire:loading.attr="disabled"
+                        class="rounded border px-3 py-2 font-semibold">Save branding draft</button>
+                    <button type="button" wire:click="reloadBranding"
+                        wire:confirm="Discard unsaved branding changes and load the latest draft?"
+                        class="rounded border px-3 py-2">Reload branding</button>
+                    @if ($this->canPublishCurrentPage())
+                        <button type="button" wire:click="publishBranding"
+                            wire:confirm="Approve saved branding for public release?"
+                            class="rounded border px-3 py-2 font-semibold">Publish branding</button>
+                    @endif
+                </div>
+                @if ($this->canPublishCurrentPage())
+                    <div class="space-y-2" aria-label="Published branding versions">
+                        <h3 class="font-semibold">Previously approved branding</h3>
+                        <p class="text-xs">Restoring an older approved version changes only the published pointer. Your latest draft remains unchanged. Enter a reason above first.</p>
+                        <div class="flex flex-wrap gap-2">
+                            @forelse ($this->brandingPublishedHistory() as $approved)
+                                <button type="button" wire:click="restoreBranding('{{ $approved->id }}')"
+                                    wire:confirm="Restore this previously approved branding snapshot? Current draft edits will be preserved."
+                                    class="rounded border px-2 py-1 text-sm">Restore branding revision {{ $approved->revision_number }}</button>
+                            @empty
+                                <p class="text-sm">No approved branding history yet.</p>
+                            @endforelse
+                        </div>
+                    </div>
+                @endif
+            </section>
+
+            <section id="cms-media" class="vd-panel space-y-4" aria-label="Website media library">
+                <h2 class="text-lg font-semibold">Media library</h2>
+                <p class="text-sm">Stage genuine venue images privately, then request owner or publisher approval before any publication. Uploading never puts a photo on the public website.</p>
+            <label class="block max-w-md space-y-1"><span class="text-sm">Search media</span><input wire:model.live.debounce.300ms="mediaSearch" maxlength="120" placeholder="Alt text, type or reference" class="w-full rounded-lg border p-2"></label>
+                <div class="grid gap-3 md:grid-cols-2">
+                    <label class="block space-y-1">
+                        <span class="text-sm font-medium">Venue photograph (JPEG, PNG or WebP; up to 4 MB)</span>
+                        <input type="file" wire:model="pendingImage" accept="image/jpeg,image/png,image/webp"
+                            class="block w-full rounded border p-2 text-sm">
+                        @error('pendingImage') <span role="alert" class="text-sm text-red-600">{{ $message }}</span> @enderror
+                    </label>
+                    <label class="block space-y-1">
+                        <span class="text-sm font-medium">Image description for accessibility</span>
+                        <input type="text" wire:model="mediaAltText" maxlength="300"
+                            placeholder="Describe the actual venue image" class="w-full rounded border p-2 text-gray-900">
+                        @error('mediaAltText') <span role="alert" class="text-sm text-red-600">{{ $message }}</span> @enderror
+                    </label>
+                </div>
+                <label class="block space-y-1">
+                    <span class="text-sm font-medium">Media upload or approval reason</span>
+                    <textarea wire:model="mediaReason" rows="2" maxlength="500"
+                        class="w-full rounded border p-2 text-gray-900" placeholder="Why is this approved venue image needed?"></textarea>
+                    @error('mediaReason') <span role="alert" class="text-sm text-red-600">{{ $message }}</span> @enderror
+                </label>
+                <button type="button" wire:click="stageMedia" wire:loading.attr="disabled"
+                    class="rounded-lg border px-3 py-2 font-semibold">Stage image privately</button>
+                <div class="space-y-2">
+                    <h3 class="font-semibold">Company image assets</h3>
+                    @forelse ($this->filteredMedia() as $asset)
+                        @php($assetUrl = $this->mediaPreviewUrl($asset->id))
+                        <div wire:key="asset-{{ $asset->id }}" class="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
+                            <div class="flex min-w-0 items-center gap-3">
+                                @if ($assetUrl)
+                                    <img src="{{ $assetUrl }}" alt="{{ $asset->alt_text }}"
+                                        width="96" height="64" loading="lazy"
+                                        class="h-16 w-24 rounded border object-cover">
+                                @else
+                                    <span class="grid h-16 w-24 place-items-center rounded border text-xs">No preview</span>
+                                @endif
+                                <div class="min-w-0">
+                                    <p class="text-sm font-medium">{{ $asset->alt_text }}</p>
+                                    <p class="text-xs">{{ $asset->mime_type }} · {{ ucfirst($asset->status) }}</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" wire:click="addImageFromLibrary('{{ $asset->id }}')"
+                                    class="rounded border px-2 py-1 text-sm">Add to draft</button>
+                                <button type="button" wire:click="selectReplacement('{{ $asset->id }}')"
+                                    class="rounded border px-2 py-1 text-sm">Replace</button>
+                                <button type="button" wire:click="retireMedia('{{ $asset->id }}')"
+                                    wire:confirm="Retire this image? It will be refused if a published page still uses it."
+                                    class="rounded border px-2 py-1 text-sm">Retire</button>
+                                @if ($this->canPublishCurrentPage() && $asset->status === 'pending')
+                                    <button type="button" wire:click="approveMedia('{{ $asset->id }}')"
+                                        wire:confirm="Approve this actual venue image for a published page?"
+                                        class="rounded border px-2 py-1 text-sm">Approve image</button>
+                                @endif
+                            </div>
+                        </div>
+                    @empty
+                        <p class="text-sm">No staged venue images yet.</p>
+                    @endforelse
+                </div>
+                @if ($replacementMediaId !== '')
+                    <section class="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3" aria-label="Stage media replacement">
+                        <h3 class="font-semibold">Stage a replacement image</h3>
+                        <p class="text-sm">A replacement is a new private asset. Published revisions keep their existing image; insert the new asset deliberately.</p>
+                        <input type="file" wire:model="replacementImage" accept="image/jpeg,image/png,image/webp"
+                            class="block w-full rounded border p-2 text-sm">
+                        @error('replacementImage') <span role="alert" class="text-sm text-red-600">{{ $message }}</span> @enderror
+                        <input type="text" wire:model="replacementAltText" maxlength="300"
+                            aria-label="Replacement image description"
+                            class="w-full rounded border p-2 text-gray-900">
+                        @error('replacementAltText') <span role="alert" class="text-sm text-red-600">{{ $message }}</span> @enderror
+                        <button type="button" wire:click="stageReplacementMedia"
+                            class="rounded-lg border px-3 py-2 font-semibold">Stage replacement</button>
+                        <button type="button" wire:click="$set('replacementMediaId', '')"
+                            class="rounded border px-3 py-2">Cancel</button>
+                    </section>
+                @endif
+            </section>
+
+
         @else
             <p role="status">No accessible page is selected.</p>
         @endif

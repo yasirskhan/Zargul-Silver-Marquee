@@ -316,3 +316,18 @@ body,.fi-body {font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI'
   .vd-welcome-tasks{grid-template-columns:1fr}
   .vd-welcome-tasks>a{padding:9px}
 }
+
+
+/* Mock-aligned CMS: editor opens first, jump navigation to real existing forms. */
+.vd-cms-toolbar{display:flex;align-items:center;gap:3px;overflow-x:auto;overscroll-behavior-x:contain;
+  padding:5px 7px;background:#fff;border:1px solid var(--vd-line);
+  border-radius:11px;margin:14px 0 12px;scrollbar-width:thin}
+.vd-cms-toolbar>a{display:inline-flex;align-items:center;justify-content:center;flex:none;
+  font-size:12px;font-weight:650;color:#586a5b;text-decoration:none;
+  padding:11px 13px;border-bottom:2px solid transparent;white-space:nowrap}
+.vd-cms-toolbar>a:hover,.vd-cms-toolbar>a.vd-cms-active{color:var(--vd-forest);
+  border-color:var(--vd-gold);background:#fbfaf4}
+#cms-pages,#cms-branding,#cms-navigation,#cms-media,#cms-seo,#cms-publishing,#cms-visual-editor{
+  scroll-margin-top:90px}
+.vd-editor-workbench{margin-bottom:20px}
+@media(max-width:900px){.vd-cms-toolbar{position:relative}.vd-cms-toolbar>a{padding:9px 11px}}
