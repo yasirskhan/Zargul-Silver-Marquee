@@ -59,7 +59,7 @@
                         </label>
                         @error('staffReason') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" wire:click="saveStaff" class="rounded-lg bg-emerald-800 px-4 py-2 text-white">Save staff access</button>
+                            <button type="button" wire:click="saveStaff" class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-white">Save staff access</button>
                             <button type="button" wire:click="revokeStaff('{{ $selectedStaff['id'] }}')" class="rounded-lg border border-rose-300 px-4 py-2 text-rose-700">Revoke staff membership</button>
                             <button type="button" wire:click="closeStaff" class="rounded-lg border px-4 py-2">Close</button>
                         </div>
@@ -97,7 +97,7 @@
                     <p class="text-sm">No bookable halls yet.</p>
                 @endforelse
             </fieldset>
-            <button type="button" wire:click="invite" class="rounded bg-emerald-800 px-4 py-2 font-semibold text-white">Create invitation</button>
+            <button type="button" wire:click="invite" class="vd-btn-primary rounded bg-emerald-800 px-4 py-2 font-semibold text-white">Create invitation</button>
         </section>
 
         <section class="vd-panel space-y-2" aria-label="Staff invitations">

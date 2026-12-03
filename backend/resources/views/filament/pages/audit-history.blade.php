@@ -73,7 +73,7 @@
             @error('exportToDate') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
             @error('exportReason') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
             <button type="button" wire:click="downloadEncryptedExport"
-                class="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white">
+                class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white">
                 Prepare encrypted audit export
             </button>
             <p class="text-xs">Maximum window: 31 days. The export is idempotent per request and audited.</p>

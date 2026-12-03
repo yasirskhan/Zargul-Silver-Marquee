@@ -432,6 +432,12 @@ test('real owner password and TOTP flow protects mobile proposal editing without
   const hallPhotos = page.locator('section[aria-label="Approved hall photographs"]');
   const approvedImage = hallPhotos.locator('input[type="checkbox"]').first();
   await expect(approvedImage).toBeVisible({ timeout: 20_000 });
+  const hallThumbnail = hallPhotos.getByRole('img', { name: 'Synthetic owner uploaded venue photograph' });
+  await expect(hallThumbnail).toBeVisible();
+  expect(await hallThumbnail.evaluate(async image => {
+    await image.decode();
+    return image.naturalWidth;
+  })).toBeGreaterThan(0);
   await approvedImage.check();
   await hallPhotos.locator('input[maxlength="500"]').fill('Owner assigns approved hall photography');
   await hallPhotos.getByRole('button', { name: 'Save hall photography' }).click();

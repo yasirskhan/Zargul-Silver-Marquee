@@ -7,7 +7,7 @@
 <label class="block space-y-1"><span>{{ $label }} limit (%)</span><input type="number" min="0" max="100" step="0.01" wire:model="limits.{{ $role }}" class="w-full rounded-lg border p-2"></label>
 @endforeach
 </div>
-<div class="mt-4"><button type="button" wire:click="saveLimits" class="rounded-lg bg-emerald-900 px-4 py-2 font-semibold text-white">Save discount limits</button></div></section>
+<div class="mt-4"><button type="button" wire:click="saveLimits" class="vd-btn-primary rounded-lg bg-emerald-900 px-4 py-2 font-semibold text-white">Save discount limits</button></div></section>
 
 <section class="vd-panel"><div class="vd-panel-head"><h2>Delegated approvers</h2><p>Owner-appointed, time-bound authority with a maximum amount.</p></div>
 <div class="grid gap-3 md:grid-cols-2">
@@ -17,7 +17,7 @@
 <label class="block space-y-1"><span>Ends</span><input type="datetime-local" wire:model="grantEnds" class="w-full rounded-lg border p-2"></label>
 <label class="block space-y-1 md:col-span-2"><span>Reason</span><input wire:model="grantReason" maxlength="500" class="w-full rounded-lg border p-2"></label>
 </div>
-<div class="mt-4"><button type="button" wire:click="grant" class="rounded-lg bg-emerald-900 px-4 py-2 font-semibold text-white">Grant delegation</button></div>
+<div class="mt-4"><button type="button" wire:click="grant" class="vd-btn-primary rounded-lg bg-emerald-900 px-4 py-2 font-semibold text-white">Grant delegation</button></div>
 <div class="mt-5 overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr><th class="p-2">Administrator</th><th class="p-2">Categories</th><th class="p-2">Ceiling</th><th class="p-2">Ends</th><th class="p-2"></th></tr></thead><tbody>
 @forelse($this->delegations() as $grant)<tr class="border-t"><td class="p-2">#{{ $grant['delegated_to'] }}</td><td class="p-2">{{ implode(', ', $grant['categories']) }}</td><td class="p-2">PKR {{ number_format($grant['ceiling_minor']/100,2) }}</td><td class="p-2">{{ $grant['ends_at'] }}</td><td class="p-2"><button type="button" wire:click="revokeDelegation('{{ $grant['id'] }}')" class="rounded border px-3 py-1">Revoke</button></td></tr>@empty<tr><td colspan="5" class="p-4 text-center">No active delegations.</td></tr>@endforelse
 </tbody></table></div></section>

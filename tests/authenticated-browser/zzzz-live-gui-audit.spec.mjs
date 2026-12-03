@@ -56,8 +56,6 @@ const VENUE = [
   ['telegramSettings', '/admin/telegram-settings'],
   ['securitySettings', '/admin/security-settings'],
   ['emailSettings', '/admin/email-settings'],
-  // Mock's Telegram UI currently has no independent real page; the audit
-  // must not label a different settings page as its visual match.
 ];
 function evidence(page) {
   return page.evaluate(() => {
@@ -86,7 +84,27 @@ function evidence(page) {
         height: Math.round(el.getBoundingClientRect().height),
       };
     };
+    const styleFailures = [];
+    for (const el of document.querySelectorAll('.fi-page .vd-btn-primary')) {
+      if (!visible(el)) continue;
+      const style = getComputedStyle(el);
+      if (!['rgb(18, 61, 45)', 'rgb(32, 83, 62)'].includes(style.backgroundColor)
+          || style.color !== 'rgb(255, 255, 255)' || style.borderRadius !== '7px') {
+        styleFailures.push({control: el.textContent.trim().slice(0, 80), kind: 'primary',
+          background: style.backgroundColor, text: style.color, radius: style.borderRadius});
+      }
+    }
+    for (const el of document.querySelectorAll('.fi-page input:not([type=checkbox]):not([type=radio]):not([type=hidden]),.fi-page select,.fi-page textarea')) {
+      if (!visible(el)) continue;
+      const style = getComputedStyle(el);
+      if (style.borderRadius !== '7px' || parseFloat(style.minHeight) < 40) {
+        styleFailures.push({control: el.getAttribute('wire:model') || el.name || el.tagName,
+          kind: 'field', radius: style.borderRadius, minHeight: style.minHeight});
+      }
+    }
     return {
+      styleFailures,
+      actualPath: location.pathname,
       appearance: {
         body: measured('body'),
         header: measured('.site-header,.publichead,.fi-topbar,.topbar,.central-top'),
@@ -142,8 +160,8 @@ test('live Public Website and VenueDesk visual audit across approved mock widths
           const filename=path.join(ROOT,area,name+'-'+width+'.png');
           await page.screenshot({path:filename,fullPage:false,animations:'disabled'});
           results.push({area,screen:name,route,width,status,error,screenshot:filename,...data});
-          if(status!==200||data.horizontalOverflow||error) {
-            failures.push({area,name,width,status,overflow:data.horizontalOverflow,error});
+          if(status!==200||data.horizontalOverflow||error||data.actualPath!==route||data.styleFailures.length) {
+            failures.push({area,name,width,status,overflow:data.horizontalOverflow,error,actualPath:data.actualPath,styleFailures:data.styleFailures});
           }
         }
       }

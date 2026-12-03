@@ -25,22 +25,26 @@ final class CentralStaffCustomerDirectoryRenderer
                strlen($row['legal_name'])>500) {
                 throw new RegistrationError('invalid_customer_directory_response');
             }
-            $listing.='<li>'.$e($row['legal_name']).
+            $listing.='<tr><td><strong>'.$e($row['legal_name']).'</strong></td><td><code>'.$e($row['id']).'</code></td><td class="central-directory-actions">'.
                 ' <a href="/staff/customers/'.$e($row['id']).'">Open workspace</a>'.
                 '<form method="post" action="/staff/dashboard">'.$proof.
                 '<input type="hidden" name="customer_id" value="'.$e($row['id']).'">'.
-                '<button type="submit">Open protected workspace</button></form></li>';
+                '<button type="submit">Open protected workspace</button></form></td></tr>';
         }
-        if($listing==='')$listing='<li>No accessible customers match the search.</li>';
+        if($listing==='')$listing='<tr><td colspan="3">No accessible customers match the search.</td></tr>';
         return '<section aria-label="Private HAFZATECH customer directory">'.
             '<h1>Find authorized customers</h1>'.
             '<p>Only customers within your current staff permissions appear. '.
             'Opening an account requires another authorization check.</p>'.
-            '<form method="post" action="/staff/customers/directory">'.$proof.
+            '<form class="central-directory-search" method="post" action="/staff/customers/directory">'.$proof.
             '<label>Business name prefix <input name="search" maxlength="64" '.
             'value="'.$e($prefix).'"></label>'.
             '<button type="submit">Find customers</button></form>'.
-            '<ul>'.$listing.'</ul>'.
+            '<p class="central-directory-count">Showing '.count($rows).' authorized customer'.(count($rows)===1?'':'s').'.</p>'.
+            '<div class="central-directory-table"><table>'.
+            '<caption>Authorized customer workspaces</caption>'.
+            '<thead><tr><th scope="col">Business name</th><th scope="col">Customer ID</th><th scope="col">Actions</th></tr></thead>'.
+            '<tbody>'.$listing.'</tbody></table></div>'.
             '<p><a href="/staff/home">Back to staff home</a></p>'.
             '</section>';
     }

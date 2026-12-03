@@ -1,53 +1,36 @@
-﻿# Zargul — GUI Acceptance Comparison
+# Zargul GUI acceptance comparison
 
-Reference: `docs/approved-gui-mock/dist`.
+Reference: `docs/approved-gui-mock/dist`, approved 2026-11-15 mock.
 
-## Public website
+## Current evidence
 
-| Area | State |
-|---|---|
-| Header, nav, branding, hero | Implemented and browser-verified |
-| Published halls and capacity | Implemented |
-| Packages/services/gallery/about/contact | Publisher paths implemented |
-| Booking quotation and hold | Browser-verified |
-| Confirmation and status | Browser-verified |
-| License maintenance response | Verified: HTTP 503 in grace/expiry, restored 200 |
-| Responsive 1280/360 | Verified on home and booking |
-| 768 tablet | CSS breakpoints present; full three-width screenshot sweep NOT completed |
+Inherited `c6c5587`, run `46682700740`: five failed application/test jobs.
+The visual report job succeeded in generating a report; that did not accept
+the application or establish complete mock parity.
 
-## VenueDesk Owner/Admin
+Repair `0a7d426`, run `47032889303`: legal-page parser and visible Hall
+Photography heading fixed. Published Privacy/Terms regression added.
+Fresh installation subsequently exposed an MFA submission timing failure;
+the current batch handles both the actual auto-submit and verification button.
 
-| Module | State |
-|---|---|
-| Overview | Present |
-| Calendar | Present and billing/operations coverage in browser suite |
-| Bookings/reservations | Present, used for confirmed booking |
-| Customers | Present |
-| Finance review, invoices, receipts | Present, data verified |
-| Inventory | Present; catalog, opening, variance and shortage exercised |
-| Approvals | Present |
-| Staff and permissions | Present; invitation/MFA/revocation exercised |
-| Website/CMS | Present; first-page and branding publication exercised |
-| Licensing | Present; paid state, warning, grace and expiry observed |
-| HAFZATECH Support | Present; ticket and signed reply displayed |
-| Audit/settings | Present |
-| Responsive 360 mobile overlap | Initial defect fixed by reverting global header hiding; full regression sweep NOT completed |
+## Implementation and required verification
 
-## HAFZATECH Central
+| Area | Current implementation | Acceptance still required |
+|---|---|---|
+| Public Website | Shared forest/gold styles and route-specific visible sections; real CMS publication and booking | Every page and booking step compared against approved mock at 1280, 768 and 360 |
+| VenueDesk controls | Reversed selectors repaired; 45 primary actions explicitly styled; live computed-style audit | Exact new SHA full browser and PostgreSQL jobs |
+| Hall Photography | Approved authenticated thumbnails in selectable media cards; existing audited save | Thumbnail byte decode, saved selection and tenant denial in full browser run |
+| Central customers | Authorized search and accessible scrollable directory table | Three-width directory and installation captures plus foreign-customer denial |
+| Other VenueDesk/Central screens | Existing functional services and interfaces | All screen-specific fields, buttons, dialogs and layouts reconciled |
+| Visual report | Correct direct directory and installation screenshot mapping | Missing/non-equivalent screens remain explicit; human visual comparison pending |
 
-| Area | State |
-|---|---|
-| Customer/installation directory | Implemented |
-| Paid-license preparation/finalization | Services and tests pass |
-| Signed grant delivery | Isolated HTTP delivery verified |
-| Support ingress/reply queue | Services pass; isolated HTTP reply verified |
-| Staff MFA/roles | Service-level tests pass; real Billing/License Officer login acceptance NOT completed |
-| Browser portal at 1280/768/360 | Central browser suite passes its covered pages; full mockup comparison NOT completed |
+## Limits
 
-## Unresolved design/acceptance gaps
+HTTP 200, no overflow, computed styles and screenshot pairs establish only their
+specific checks. They do not establish full visual or interaction parity.
+The report must not count a different consolidated module as the approved screen.
 
-- full three-width screenshot comparison for every module;
-- authenticated Central Billing/License Officer browser flow;
-- any visual differences not covered by existing browser assertions.
-
-This document is a comparison register, not a claim of pixel-perfect parity.
+Artifact download is currently unavailable in this session: local transfer
+cannot resolve the download host; browser download authority was denied.
+No security check was bypassed. Full visual acceptance remains OPEN.
+No production deployment or real settlement.

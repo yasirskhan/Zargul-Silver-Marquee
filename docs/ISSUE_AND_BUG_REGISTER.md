@@ -500,3 +500,37 @@ No NEW defect was discovered by this documentation-only policy change. Existing 
 - The dedicated fresh-install journey continues to use only its wizard-created
   halls and never calls these fixture endpoints. Required final CI is pending
   this repair's exact source SHA; production behavior/release flags unchanged.
+
+
+## BUG-GUI-20261203-001 — Legal-page descriptions broke the public renderer
+
+- Inherited `c6c5587`, run `46682700740`: SitePublishedHtmlService.php:44
+  contained unescaped apostrophes in single-quoted strings. Four jobs failed
+  directly from the parse error; the browser job separately selected a hidden
+  sidebar label instead of the visible Hall Photography heading.
+- Repair `0a7d426`: valid quoted text, real published Privacy/Terms regression,
+  and semantic heading locator. Run `47032889303` passed the focused licensing
+  and WEB-012 integration jobs. Final full-workflow verification is pending.
+
+## BUG-GUI-20261203-002 — Shared control styles did not reach live Filament pages
+
+- Twenty-eight selectors incorrectly placed `.fi-main` below `.fi-page`;
+  the real DOM uses main as the ancestor. Primary/field/table rules did not apply.
+  Generic white button styles also obscured the hierarchy of 45 legacy actions.
+- Current batch repairs selector scope and applies explicit primary classes
+  without changing Livewire actions, authorization or financial state.
+- The three-width live audit now checks actual resolved routes and computed
+  primary colors, field height and corner radius, alongside overflow/status.
+  Full exact-SHA CI required; screenshot capture alone is not parity acceptance.
+
+## BUG-FRESH-20261203-001 — Staff MFA test assumed automatic submit
+
+- `0a7d426`, run `47032889303`, fresh-install job `144001819924` timed out
+  at journey.spec.mjs:73 during the receiver staff's real new password/MFA session.
+- The harness filled the proof and only waited for navigation. Existing panel
+  journeys already account for the normal explicit verification button.
+- Current batch first permits genuine auto-submit, then clicks the actual
+  enabled verification control if still on the challenge. No MFA bypass,
+  fake session, arbitrary code retry or relaxed authentication policy.
+- Require the same connected fresh-install journey and all hosted jobs on the
+  exact repaired SHA before marking verified.

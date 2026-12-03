@@ -72,7 +72,7 @@
                 <label class="block space-y-1"><span>QR / Raast instructions</span><textarea wire:model="qrInstructions" rows="4" maxlength="1000" class="w-full rounded-lg border p-2"></textarea></label>
                 <label class="block space-y-1"><span>Default deposit percentage</span><input type="number" min="0" max="100" wire:model="depositPercent" class="w-full rounded-lg border p-2"></label>
             </div>
-            <div class="mt-4"><button type="button" wire:click="save" class="rounded-lg bg-emerald-900 px-4 py-2 font-semibold text-white">Save payment settings</button></div>
+            <div class="mt-4"><button type="button" wire:click="save" class="vd-btn-primary rounded-lg bg-emerald-900 px-4 py-2 font-semibold text-white">Save payment settings</button></div>
         </section>
     </div>
 </x-filament-panels::page>

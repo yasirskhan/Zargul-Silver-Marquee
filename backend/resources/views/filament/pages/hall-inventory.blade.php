@@ -601,7 +601,7 @@
             </label>
             @error('itemName') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
             @error('minimumQuantity') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
-            <button type="button" wire:click="createItem" class="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-medium text-white">
+            <button type="button" wire:click="createItem" class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-sm font-medium text-white">
                 Add hall item
             </button>
         </section>
@@ -654,7 +654,7 @@
                     <input type="text" wire:model="auditReason" maxlength="500" class="w-full rounded-lg border p-3 text-gray-900">
                 </label>
                 @error('countRows') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
-                <button type="button" wire:click="submitCount" class="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-medium text-white">
+                <button type="button" wire:click="submitCount" class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-sm font-medium text-white">
                     Save physical count evidence
                 </button>
                 @if($lastCountReference)
@@ -927,7 +927,7 @@
                                 @error('loanInlineName') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
                                 @error('loanInlineMinimumQuantity') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
                                 <button type="button" wire:click="saveLoanInlineItem"
-                                    class="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-medium text-white">
+                                    class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-sm font-medium text-white">
                                     Save and select this item
                                 </button>
                             </div>
@@ -944,7 +944,7 @@
                 </label>
                 @error('loanRows') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
                 <button type="button" wire:click="submitLoanDraft"
-                    class="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-medium text-white">
+                    class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-sm font-medium text-white">
                     Save borrowing request (no stock moved)
                 </button>
                 @if($lastLoanReference)
@@ -1098,7 +1098,7 @@
                                         @endif
                                         @if($externalInReadiness['ready'])
                                             <button type="button" wire:click="issueExternalInNoncleanClosure('{{ $loan['id'] }}')"
-                                                class="rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Issue non-clean final closure</button>
+                                                class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Issue non-clean final closure</button>
                                         @endif
                                         <p class="text-xs">Read-only assessment; no stock, money, closure or final certificate is posted.</p>
                                     @endif
@@ -1909,7 +1909,7 @@
                                 class="w-full rounded-lg border p-2"></label>
                         @error('externalOutFile') <p role="alert">{{ $message }}</p> @enderror
                         <button type="button" wire:click="submitExternalOutHandover"
-                            class="rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Submit witnessed outside lending handover</button>
+                            class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Submit witnessed outside lending handover</button>
                     </section>
                 @endif
                 @if($lastExternalOutReference)
@@ -1969,7 +1969,7 @@
                                 class="w-full rounded-lg border p-2"></label>
                         @error('externalOutReturnFile') <p role="alert">{{ $message }}</p> @enderror
                         <button type="button" wire:click="submitExternalOutReturn"
-                            class="rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Record witnessed partner return only</button>
+                            class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Record witnessed partner return only</button>
                     </section>
                 @endif
                 @if(config('inventory_controls.external_out_return_enabled') && $externalOutReviewReceiptId !== '')
@@ -1996,7 +1996,7 @@
                         @endforeach
                         @error('externalOutReviewGood') <p role="alert">{{ $message }}</p> @enderror
                         <button type="button" wire:click="submitExternalOutReturnReview"
-                            class="rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Independently record partner-return condition</button>
+                            class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Independently record partner-return condition</button>
                     </section>
                 @endif
                 @if($lastExternalOutReturnReference)
@@ -2027,7 +2027,7 @@
                             <input type="file" wire:model="externalIntakeFile" accept=".jpg,.jpeg,.png,.pdf" class="w-full rounded-lg border p-2"></label>
                         @error('externalIntakeFile') <p role="alert">{{ $message }}</p> @enderror
                         <button type="button" wire:click="submitExternalBorrowedReceipt"
-                            class="rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">
+                            class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">
                             Submit witnessed outside delivery for independent review
                         </button>
                     </section>
@@ -2158,7 +2158,7 @@
                         @error('externalReturnFile') <p role="alert">{{ $message }}</p> @enderror
                         @error('externalReturnQuantities') <p role="alert">{{ $message }}</p> @enderror
                         <button type="button" wire:click="submitExternalBorrowedReturn"
-                            class="rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Record witnessed outside return shipment</button>
+                            class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Record witnessed outside return shipment</button>
                     </section>
                 @endif
                 @if(config('inventory_controls.external_borrowed_return_enabled') && $externalConfirmBatchId !== '')
@@ -2183,7 +2183,7 @@
                         @error('externalConfirmFile') <p role="alert">{{ $message }}</p> @enderror
                         @error('externalConfirmCounts') <p role="alert">{{ $message }}</p> @enderror
                         <button type="button" wire:click="submitExternalReturnConfirmation"
-                            class="rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Confirm independently counted partner receipt</button>
+                            class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Confirm independently counted partner receipt</button>
                     </section>
                 @endif
                 @if(config('inventory_controls.external_borrowed_discrepancy_enabled') && $externalDiscrepancyBatchId !== '')
@@ -2220,7 +2220,7 @@
                         @error('externalDiscrepancyFile') <p role="alert">{{ $message }}</p> @enderror
                         @error('externalDiscrepancyReceived') <p role="alert">{{ $message }}</p> @enderror
                         <button type="button" wire:click="submitExternalDiscrepancy"
-                            class="rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Record signed partner discrepancy</button>
+                            class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Record signed partner discrepancy</button>
                     </section>
                 @endif
                 @if(config('inventory_controls.external_borrowed_discrepancy_enabled') && $externalDiscrepancyDecisionTarget !== '')
@@ -2241,7 +2241,7 @@
                         @error('externalDiscrepancyDecision') <p role="alert">{{ $message }}</p> @enderror
                         @error('externalDiscrepancyDecisionReason') <p role="alert">{{ $message }}</p> @enderror
                         <button type="button" wire:click="submitExternalDiscrepancyReview"
-                            class="rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Record independent partner discrepancy review</button>
+                            class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Record independent partner discrepancy review</button>
                     </section>
                 @endif
                 @if(config('inventory_controls.external_in_loss_obligation_enabled') && $externalObligationDiscrepancyId !== '')
@@ -2264,7 +2264,7 @@
                         @error('externalObligationAmount') <p role="alert">{{ $message }}</p> @enderror
                         @error('externalObligationReason') <p role="alert">{{ $message }}</p> @enderror
                         <button type="button" wire:click="submitExternalObligation"
-                            class="rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Propose provisional partner loss obligation</button>
+                            class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Propose provisional partner loss obligation</button>
                     </section>
                 @endif
                 @if(config('inventory_controls.external_in_loss_obligation_enabled') && $externalObligationDecisionTarget !== '')
@@ -2285,7 +2285,7 @@
                         @error('externalObligationDecision') <p role="alert">{{ $message }}</p> @enderror
                         @error('externalObligationDecisionReason') <p role="alert">{{ $message }}</p> @enderror
                         <button type="button" wire:click="submitExternalObligationReview"
-                            class="rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Record independent partner loss obligation decision</button>
+                            class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Record independent partner loss obligation decision</button>
                     </section>
                 @endif
                 @if(config('inventory_controls.external_in_loss_settlement_enabled') && $externalSettlementObligationId !== '')
@@ -2319,7 +2319,7 @@
                         @error('externalSettlementPaidOn') <p role="alert">{{ $message }}</p> @enderror
                         @error('externalSettlementFile') <p role="alert">{{ $message }}</p> @enderror
                         <button type="button" wire:click="submitExternalSettlement"
-                            class="rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Record partner payment evidence</button>
+                            class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Record partner payment evidence</button>
                     </section>
                 @endif
                 @if(config('inventory_controls.external_in_loss_settlement_enabled') && $externalSettlementReviewTarget !== '')
@@ -2339,7 +2339,7 @@
                         @error('externalSettlementReviewDecision') <p role="alert">{{ $message }}</p> @enderror
                         @error('externalSettlementReviewReason') <p role="alert">{{ $message }}</p> @enderror
                         <button type="button" wire:click="submitExternalSettlementReview"
-                            class="rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Record independent partner payment review</button>
+                            class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Record independent partner payment review</button>
                     </section>
                 @endif
                 @if(config('inventory_controls.external_in_loss_settlement_enabled') && $externalSettlementReversalTarget !== '')
@@ -2352,7 +2352,7 @@
                         </label>
                         @error('externalSettlementReversalReason') <p role="alert">{{ $message }}</p> @enderror
                         <button type="button" wire:click="submitExternalSettlementReversal"
-                            class="rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Post immutable partner payment reversal</button>
+                            class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Post immutable partner payment reversal</button>
                     </section>
                 @endif
                 @if($lastExternalSettlementReversalReference)
@@ -2387,7 +2387,7 @@
                             <input type="file" wire:model="loanDispatchFile" accept=".jpg,.jpeg,.png,.pdf" class="w-full rounded-lg border p-3">
                         </label>
                         @error('loanDispatchFile') <p role="alert">{{ $message }}</p> @enderror
-                        <button type="button" wire:click="submitInternalDispatch" class="rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">
+                        <button type="button" wire:click="submitInternalDispatch" class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">
                             Confirm actual source physical dispatch
                         </button>
                     </section>
@@ -2423,7 +2423,7 @@
                         @error('loanReceiptFile') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
                         @error('loanReceiptMapping') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
                         <button type="button" wire:click="submitLoanReceipt"
-                            class="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-medium text-white">
+                            class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-sm font-medium text-white">
                             Confirm physically received stock
                         </button>
                     </section>
@@ -2455,7 +2455,7 @@
                         </label>
                         @error('returnQuantities') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
                         @error('returnHandoverFile') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
-                        <button type="button" wire:click="sendInternalReturn" class="rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">
+                        <button type="button" wire:click="sendInternalReturn" class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">
                             Record witnessed return shipment
                         </button>
                     </section>
@@ -2526,7 +2526,7 @@
                                 @elseif($internalWriteoffAuthorizedQuantity > 0)
                                     <p class="font-medium">Internal write-off authorized for {{ $internalWriteoffAuthorizedQuantity }} owned-on-loan unit(s). No final certificate has been issued.</p>
                                     <button type="button" wire:click="closeInternalAbnormal"
-                                        class="rounded bg-emerald-800 px-4 py-2 text-sm text-white">Issue internal abnormal final certificate</button>
+                                        class="vd-btn-primary rounded bg-emerald-800 px-4 py-2 text-sm text-white">Issue internal abnormal final certificate</button>
                                 @elseif($internalReadiness &&
                                     config('inventory_controls.internal_abnormal_writeoff_enabled') &&
                                     config('inventory_controls.internal_abnormal_closure_enabled') &&
@@ -2536,7 +2536,7 @@
                                     </label>
                                     @error('internalWriteoffReason') <p role="alert">{{ $message }}</p> @enderror
                                     <button type="button" wire:click="authorizeInternalAbnormalWriteOff"
-                                        class="rounded bg-emerald-800 px-4 py-2 text-sm text-white">Authorize internal write-off</button>
+                                        class="vd-btn-primary rounded bg-emerald-800 px-4 py-2 text-sm text-white">Authorize internal write-off</button>
                                 @endif
                                 @if($lastInternalClosureReference)
                                     <p role="status">Internal abnormal reference {{ $lastInternalClosureReference }} recorded. No company-level journal was posted.</p>
@@ -2608,7 +2608,7 @@
                                         @error('internalObligationCurrency') <p role="alert">{{ $message }}</p> @enderror
                                         @error('internalObligationAmount') <p role="alert">{{ $message }}</p> @enderror
                                         @error('internalObligationReason') <p role="alert">{{ $message }}</p> @enderror
-                                        <button type="button" wire:click="submitInternalObligation" class="rounded bg-emerald-800 px-4 py-2 text-white">Propose internal loss obligation</button>
+                                        <button type="button" wire:click="submitInternalObligation" class="vd-btn-primary rounded bg-emerald-800 px-4 py-2 text-white">Propose internal loss obligation</button>
                                     </section>
                                 @endif
                                 @if(config('inventory_controls.internal_loss_obligation_enabled') && $internalObligationDecisionTarget !== '')
@@ -2627,7 +2627,7 @@
                                         </label>
                                         @error('internalObligationDecision') <p role="alert">{{ $message }}</p> @enderror
                                         @error('internalObligationDecisionReason') <p role="alert">{{ $message }}</p> @enderror
-                                        <button type="button" wire:click="submitInternalObligationReview" class="rounded bg-emerald-800 px-4 py-2 text-white">Record independent internal loss obligation decision</button>
+                                        <button type="button" wire:click="submitInternalObligationReview" class="vd-btn-primary rounded bg-emerald-800 px-4 py-2 text-white">Record independent internal loss obligation decision</button>
                                     </section>
                                 @endif
                                 @if(config('inventory_controls.internal_loss_settlement_enabled') && $internalSettlementObligationId !== '')
@@ -2661,7 +2661,7 @@
                                         @error('internalSettlementReference') <p role="alert">{{ $message }}</p> @enderror
                                         @error('internalSettlementPaidOn') <p role="alert">{{ $message }}</p> @enderror
                                         @error('internalSettlementFile') <p role="alert">{{ $message }}</p> @enderror
-                                        <button type="button" wire:click="submitInternalSettlement" class="rounded bg-emerald-800 px-4 py-2 text-white">Record internal settlement evidence</button>
+                                        <button type="button" wire:click="submitInternalSettlement" class="vd-btn-primary rounded bg-emerald-800 px-4 py-2 text-white">Record internal settlement evidence</button>
                                     </section>
                                 @endif
                                 @if(config('inventory_controls.internal_loss_settlement_enabled') && $internalSettlementReviewTarget !== '')
@@ -2679,7 +2679,7 @@
                                         </label>
                                         @error('internalSettlementReviewDecision') <p role="alert">{{ $message }}</p> @enderror
                                         @error('internalSettlementReviewReason') <p role="alert">{{ $message }}</p> @enderror
-                                        <button type="button" wire:click="submitInternalSettlementReview" class="rounded bg-emerald-800 px-4 py-2 text-white">Record independent internal settlement review</button>
+                                        <button type="button" wire:click="submitInternalSettlementReview" class="vd-btn-primary rounded bg-emerald-800 px-4 py-2 text-white">Record independent internal settlement review</button>
                                     </section>
                                 @endif
                                 @if($lastInternalSettlementReference)
@@ -2863,7 +2863,7 @@
                         @error('returnConditionGood') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
                         @error('returnAcceptanceFile') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
                         <button type="button" wire:click="submitReturnAcceptance"
-                            class="rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">
+                            class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">
                             Accept observed good/damaged return quantities
                         </button>
                     </section>
@@ -2888,7 +2888,7 @@
                         @error('lateReturnGood') <p role="alert">{{ $message }}</p> @enderror
                         @error('lateReturnFile') <p role="alert">{{ $message }}</p> @enderror
                         <button type="button" wire:click="submitLatePhysicalReturn"
-                            class="rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">
+                            class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">
                             Post separately witnessed physical return
                         </button>
                     </section>

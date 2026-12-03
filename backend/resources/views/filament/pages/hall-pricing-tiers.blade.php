@@ -45,7 +45,7 @@
             <label class="block space-y-2"><span class="text-sm font-medium">Reason for this revision (required)</span>
                 <textarea wire:model="reason" rows="2" maxlength="500" class="w-full rounded-lg border p-3 text-gray-900"></textarea>
             </label>
-            <button type="button" wire:click="save" class="rounded-lg bg-primary-600 px-4 py-2 font-semibold text-white">
+            <button type="button" wire:click="save" class="vd-btn-primary rounded-lg bg-primary-600 px-4 py-2 font-semibold text-white">
                 Publish guest pricing revision
             </button>
         @endif

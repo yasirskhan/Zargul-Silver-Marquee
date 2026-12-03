@@ -18,23 +18,31 @@
                 </select>
             </label>
         </div>
-        <section class="space-y-3 rounded-xl border p-4" aria-label="Approved hall photographs">
+        <section class="vd-panel space-y-3" aria-label="Approved hall photographs">
+            @if (\App\Filament\Pages\WebsiteWorkspace::canAccess())
+                <a class="vd-btn-primary" href="{{ \App\Filament\Pages\WebsiteWorkspace::getUrl() }}#cms-media">Manage media library</a>
+            @endif
             <h2 class="text-lg font-semibold">Approved media</h2>
             <p class="text-sm">Only approved images from this company can be selected. The first selected image is the primary hall photograph.</p>
+            <div class="vd-photo-grid">
             @forelse ($this->media() as $asset)
-                <label class="flex items-center gap-3 rounded border p-3">
+                <label class="vd-photo-card" wire:key="hall-photo-{{ $asset['id'] }}">
+                    <img src="{{ route('site.media.preview', ['mediaId' => $asset['id'], 'variant' => 'thumb']) }}"
+                         alt="{{ $asset['alt'] }}" loading="lazy" width="320" height="180">
+                    <span>
                     <input type="checkbox" value="{{ $asset['id'] }}" wire:model="selectedMediaIds">
-                    <span>{{ $asset['alt'] }}</span>
+                    {{ $asset['alt'] }}</span>
                     <code class="text-xs">{{ $asset['id'] }}</code>
                 </label>
             @empty
                 <p class="text-sm">Approve images in Website → Media before assigning hall photography.</p>
             @endforelse
+            </div>
             <label class="block space-y-1"><span class="text-sm font-medium">Internal reason</span>
                 <input wire:model="reason" maxlength="500" class="w-full rounded border p-3">
                 @error('reason') <span role="alert" class="text-sm text-red-600">{{ $message }}</span> @enderror
             </label>
-            <button type="button" wire:click="save" class="rounded-lg bg-emerald-800 px-4 py-2 font-semibold text-white">Save hall photography</button>
+            <button type="button" wire:click="save" class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 font-semibold text-white">Save hall photography</button>
         </section>
     </div>
 </x-filament-panels::page>

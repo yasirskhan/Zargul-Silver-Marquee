@@ -377,10 +377,10 @@
                         <button type="button" wire:click="back" class="rounded-lg border px-4 py-2">Back</button>
                     @endif
                     @if ($step < 10)
-                        <button type="submit" class="rounded-lg bg-emerald-800 px-4 py-2 font-semibold text-white">Save and continue</button>
+                        <button type="submit" class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 font-semibold text-white">Save and continue</button>
                     @else
                         <p class="text-xs">Final completion revalidates the current signed license and server readiness. It does not activate production.</p>
-                        <button type="button" wire:click="complete" class="rounded-lg bg-emerald-800 px-4 py-2 font-semibold text-white">Complete installation</button>
+                        <button type="button" wire:click="complete" class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 font-semibold text-white">Complete installation</button>
                     @endif
                 </div>
             </form>

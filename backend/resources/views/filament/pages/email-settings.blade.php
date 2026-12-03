@@ -14,7 +14,7 @@
 <label class="block space-y-1"><span>From address</span><input type="email" wire:model="fromAddress" maxlength="254" class="w-full rounded-lg border p-2"></label>
 <label class="block space-y-1"><span>From name</span><input wire:model="fromName" maxlength="120" class="w-full rounded-lg border p-2"></label>
 </div>
-<div class="mt-4"><button type="button" wire:click="save" class="rounded-lg bg-emerald-900 px-4 py-2 font-semibold text-white">Save email settings</button></div></section>
+<div class="mt-4"><button type="button" wire:click="save" class="vd-btn-primary rounded-lg bg-emerald-900 px-4 py-2 font-semibold text-white">Save email settings</button></div></section>
 <section class="vd-panel"><div class="vd-panel-head"><h2>Test connection</h2><p>Sends a real test message through the configured SMTP server.</p></div>
 <div class="flex flex-wrap items-end gap-3"><label class="block space-y-1"><span>Test recipient</span><input type="email" wire:model="testRecipient" class="w-full rounded-lg border p-2" placeholder="owner@example.test"></label><button type="button" wire:click="sendTest" class="rounded-lg border px-4 py-2">Send test email</button></div></section>
 </div>

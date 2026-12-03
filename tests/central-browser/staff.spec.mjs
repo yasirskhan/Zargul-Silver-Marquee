@@ -119,6 +119,8 @@ test('authenticated Central operator journey through the real entrypoint', async
 
   const centralPages = [
     ['home','/staff/home'],
+    ['directory','/staff/customers/directory'],
+    ['installations','/staff/customers/11111111-1111-4111-8111-111111111111/installations'],
     ['expiry','/staff/licenses/expiring'],
     ['customer','/staff/customers/11111111-1111-4111-8111-111111111111'],
     ['licensing','/staff/customers/11111111-1111-4111-8111-111111111111/licensing'],
@@ -132,6 +134,11 @@ test('authenticated Central operator journey through the real entrypoint', async
     for (const [name, path] of centralPages) {
       const response = await page.goto(path);
       expect(response?.status(), name + ' at ' + width).toBeLessThan(400);
+      if (name === 'directory') {
+        await expect(page.getByRole('table', { name: 'Authorized customer workspaces' })).toBeVisible();
+        await expect(page.getByText('Synthetic Central Venue').first()).toBeVisible();
+        await expect(page.getByText('Foreign Central Venue')).toHaveCount(0);
+      }
       if (name === 'home') {
         await expect(page.locator('section[aria-label="Central quick actions"]')).toBeVisible();
         await expect(page.locator('.central-home .central-metrics')).toBeVisible();

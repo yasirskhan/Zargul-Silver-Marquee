@@ -31,7 +31,10 @@ final class HallPhotosPageTest extends TestCase
             ->set('selectedMediaIds', [$media])
             ->set('reason', 'Owner assigns hall photograph')
             ->call('save')->assertHasNoErrors()
-            ->assertSee('Hall photography saved');
+            ->assertSee('Hall photography saved')
+            ->assertSee('vd-photo-grid', false)
+            ->assertSee('/site-media/'.$media.'?variant=thumb', false)
+            ->assertSee('Approved page image');
 
         $this->assertSame([$media], app(\App\Services\HallMediaService::class)
             ->selectedMedia($owner, $company->id, $hall->id));

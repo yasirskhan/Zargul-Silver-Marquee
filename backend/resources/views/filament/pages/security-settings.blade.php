@@ -8,7 +8,7 @@
 <label class="block space-y-1"><span>Trusted device lifetime (days)</span><input type="number" min="1" max="365" wire:model="trustedDeviceDays" class="w-full rounded-lg border p-2"></label>
 </div>
 <p class="mt-2 text-xs text-gray-500">Revision {{ $revision }}</p>
-<div class="mt-4 flex gap-3"><button type="button" wire:click="save" class="rounded-lg bg-emerald-900 px-4 py-2 font-semibold text-white">Save security settings</button><button type="button" wire:click="trustThisDevice" class="rounded-lg border px-4 py-2">Trust this device</button></div></section>
+<div class="mt-4 flex gap-3"><button type="button" wire:click="save" class="vd-btn-primary rounded-lg bg-emerald-900 px-4 py-2 font-semibold text-white">Save security settings</button><button type="button" wire:click="trustThisDevice" class="rounded-lg border px-4 py-2">Trust this device</button></div></section>
 
 <section class="vd-panel"><div class="vd-panel-head"><h2>Staff policy</h2><p>Inherit the company default, require, or make optional per staff member.</p></div>
 <div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr><th class="p-2">Staff</th><th class="p-2">Enrolled</th><th class="p-2">Policy</th></tr></thead><tbody>

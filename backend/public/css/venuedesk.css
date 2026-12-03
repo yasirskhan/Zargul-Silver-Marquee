@@ -170,13 +170,13 @@ body{background:var(--vd-cream)}
 .vd-status.confirmed{background:#d9eddf;color:#1c6135}.vd-status.hold{background:#f7ebc8;color:#866018}.vd-status.cancelled{background:#f7dade;color:#923043}
 
 /* Global VenueDesk operational form/table parity */
-.fi-page .fi-main table{width:100%;border-collapse:collapse;background:#fff;font-size:.82rem}
-.fi-page .fi-main table thead th{background:#eef2e9!important;color:#385244!important;font-size:.68rem;text-transform:uppercase;letter-spacing:.04em;padding:10px 12px!important;text-align:left;border-bottom:1px solid #e3e6dc}
-.fi-page .fi-main table tbody td{padding:11px 12px!important;border-top:1px solid #ebeee7;vertical-align:top}
-.fi-page .fi-main table tbody tr:hover td{background:#fbfcf9}
-.fi-page .fi-main input:not([type=checkbox]):not([type=radio]),.fi-page .fi-main select,.fi-page .fi-main textarea{border:1px solid #cfd8cd!important;border-radius:7px!important;background:#fff!important;min-height:40px;padding:9px 10px!important;color:#172b24!important}
-.fi-page .fi-main section.rounded-xl,.fi-page .fi-main section.rounded-lg{box-shadow:0 3px 15px #173b2910;border-color:#e3e4db!important;background:#fff}
-.fi-page .fi-main button.rounded-lg,.fi-page .fi-main a.rounded-lg{font-weight:650}
+.fi-page table{width:100%;border-collapse:collapse;background:#fff;font-size:.82rem}
+.fi-page table thead th{background:#eef2e9!important;color:#385244!important;font-size:.68rem;text-transform:uppercase;letter-spacing:.04em;padding:10px 12px!important;text-align:left;border-bottom:1px solid #e3e6dc}
+.fi-page table tbody td{padding:11px 12px!important;border-top:1px solid #ebeee7;vertical-align:top}
+.fi-page table tbody tr:hover td{background:#fbfcf9}
+.fi-page input:not([type=checkbox]):not([type=radio]),.fi-page select,.fi-page textarea{border:1px solid #cfd8cd!important;border-radius:7px!important;background:#fff!important;min-height:40px;padding:9px 10px!important;color:#172b24!important}
+.fi-page section.rounded-xl,.fi-page section.rounded-lg{box-shadow:0 3px 15px #173b2910;border-color:#e3e4db!important;background:#fff}
+.fi-page button.rounded-lg,.fi-page a.rounded-lg{font-weight:650}
 
 
 
@@ -207,24 +207,24 @@ body,.fi-body {font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI'
 .vd-hero {border-radius:11px;background:linear-gradient(115deg,#123d2d,#20533e)}
 .vd-hero .eyebrow,.vd-eyebrow {color:var(--vd-gold)}
 .vd-metric .vd-bubble {border-radius:11px}
-.vd-actions a,.vd-action-card,.fi-page .fi-main button:not(.fi-btn):not([role="tab"]) {
+.vd-actions a,.vd-action-card,.fi-page button:not(.fi-btn):not([role="tab"]) {
   border-radius:7px!important;transition:background-color .15s,border-color .15s;
 }
 .vd-actions a,.vd-action-card {border-color:var(--vd-line);color:var(--vd-forest)}
-.fi-page .fi-main input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
-.fi-page .fi-main select,.fi-page .fi-main textarea {
+.fi-page input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.fi-page select,.fi-page textarea {
   min-height:40px;border:1px solid #cfd8cd!important;border-radius:7px!important;
   background:#fff!important;color:var(--vd-ink)!important;
   font:inherit;max-width:100%;min-width:0;
 }
-.fi-page .fi-main table {background:#fff}
-.fi-page .fi-main table thead th {background:#eef2e9!important;color:#385244!important}
-.fi-page .fi-main :is(a,button,input,textarea,select):focus-visible,
+.fi-page table {background:#fff}
+.fi-page table thead th {background:#eef2e9!important;color:#385244!important}
+.fi-page :is(a,button,input,textarea,select):focus-visible,
 .fi-sidebar :is(a,button):focus-visible,
 .fi-topbar :is(a,button,input):focus-visible {
   outline:3px solid #caa54d!important;outline-offset:2px!important;
 }
-.fi-page .fi-main :is(button,input,select,textarea):disabled {cursor:not-allowed;opacity:.55}
+.fi-page :is(button,input,select,textarea):disabled {cursor:not-allowed;opacity:.55}
 @media(max-width:900px) {
   .vd-bottom-nav {border-top:1px solid var(--vd-line)}
   .fi-main {padding-bottom:70px!important}
@@ -250,13 +250,13 @@ body,.fi-body {font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI'
 .vd-editor-workbench>section[aria-label="Save and publish"]{position:sticky;top:84px}
 .vd-editor-workbench h2{font:700 19px/1.3 Georgia,'Times New Roman',serif;color:var(--vd-forest)}
 .vd-editor-workbench :is(input,select,textarea){min-width:0;max-width:100%}
-.fi-page .fi-main .vd-editor-workbench .vd-btn-primary{
+.fi-page .vd-editor-workbench .vd-btn-primary{
   background:var(--vd-forest)!important;color:#fff!important;border-color:var(--vd-forest)!important;
 }
-.fi-page .fi-main .vd-editor-workbench .vd-btn-gold{
+.fi-page .vd-editor-workbench .vd-btn-gold{
   background:linear-gradient(120deg,#c0a14b,#a57d2c)!important;color:#fff!important;border-color:#a57d2c!important;
 }
-.fi-page .fi-main .vd-editor-workbench .vd-btn-danger{
+.fi-page .vd-editor-workbench .vd-btn-danger{
   background:#fff!important;color:#a42f45!important;border-color:#e1bcc1!important;
 }
 @media(max-width:1140px){
@@ -271,22 +271,22 @@ body,.fi-body {font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI'
 
 /* Approved mock control hierarchy: primary, gold and destructive actions.
    These are styling classes only and do not bypass Livewire authorization. */
-.fi-page .fi-main button.vd-btn-primary:not(.fi-btn),
-.fi-page .fi-main a.vd-btn-primary {
+.fi-page button.vd-btn-primary:not(.fi-btn),
+.fi-page a.vd-btn-primary {
   background:#123d2d!important;color:#fff!important;border:1px solid #123d2d!important;
   border-radius:7px!important;min-height:40px;padding:9px 14px;font-weight:650;
 }
-.fi-page .fi-main button.vd-btn-primary:not(.fi-btn):hover {background:#20533e!important}
-.fi-page .fi-main button.vd-btn-gold:not(.fi-btn) {
+.fi-page button.vd-btn-primary:not(.fi-btn):hover {background:#20533e!important}
+.fi-page button.vd-btn-gold:not(.fi-btn) {
   background:linear-gradient(120deg,#c0a14b,#a57d2c)!important;
   color:#fff!important;border:1px solid #a57d2c!important;border-radius:7px!important;
   min-height:40px;padding:9px 14px;font-weight:650;
 }
-.fi-page .fi-main button.vd-btn-danger:not(.fi-btn) {
+.fi-page button.vd-btn-danger:not(.fi-btn) {
   color:#a42f45!important;background:#fff!important;border:1px solid #e1bcc1!important;
   border-radius:7px!important;min-height:40px;padding:9px 14px;font-weight:650;
 }
-.fi-page .fi-main button.vd-btn-danger:not(.fi-btn):hover {background:#fff1f3!important}
+.fi-page button.vd-btn-danger:not(.fi-btn):hover {background:#fff1f3!important}
 
 
 /* Approved VenueDesk mock: Owner welcome, daily task cards and KPI hierarchy. */
@@ -354,3 +354,14 @@ body,.fi-body {font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI'
   .vd-commandbar{flex-wrap:wrap;gap:8px;padding:10px 12px}
   .vd-top-search-link{max-width:none;min-width:0;flex:1 1 100%;order:2}
 }
+
+/* Private hall media uses the existing authenticated thumbnail route. */
+.vd-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.vd-photo-card{display:flex;flex-direction:column;gap:12px;border:1px solid var(--vd-line);
+  border-radius:11px;overflow:hidden;background:#fff;cursor:pointer;min-width:0}
+.vd-photo-card:has(input:checked){border-color:var(--vd-gold);box-shadow:0 0 0 2px #b9954233}
+.vd-photo-card img{width:100%;height:180px;object-fit:cover;background:#eef2e9}
+.vd-photo-card>span{display:flex;gap:10px;align-items:center;padding:0 14px;font-weight:650}
+.vd-photo-card code{display:block;padding:0 14px 14px;overflow-wrap:anywhere;color:var(--vd-muted);font-size:10px}
+.vd-photo-card input{accent-color:var(--vd-forest);width:18px;height:18px;flex:none}
+@media(max-width:540px){.vd-photo-grid{grid-template-columns:minmax(0,1fr)}}

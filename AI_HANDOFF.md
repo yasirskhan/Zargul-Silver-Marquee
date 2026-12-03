@@ -1,76 +1,70 @@
-# Zargul Silver Marquee — fresh-install acceptance handoff
+# Zargul GUI implementation and acceptance
 
 Repository: `yasirskhan/Zargul-Silver-Marquee`.
-Only authorized branch: `chatgpt/phase0-foundation`.
-Snapshot: 2026-12-01 UTC. Prior handoff is preserved verbatim in
-`docs/handoffs/AI_HANDOFF_before_fresh_install_2026-12-01.md`.
+Only branch: `chatgpt/phase0-foundation`.
+Checkpoint: 2026-12-03 UTC. This session is the single active writer.
+Previous handoff preserved verbatim in
+`docs/handoffs/AI_HANDOFF_before_gui_repair_2026-12-03.md`.
 
-## Current acceptance extension
+## Current owner assignment
 
-The expanded owner directive also requires private-evidence purchase receiving,
-three independent actors, audited same-total stock correction, real HTTP Staff
-permission denials, paid signed renewal continuity and the Owner Support inbox.
-The candidate extends the existing single journey with authenticated UI actions
-and durable assertions for those operations. It is NOT VERIFIED until its exact
-source SHA and all nine hosted jobs pass. The baseline at `806ca9b` has all nine
-jobs green in run `46549468376`; its narrower journey alone does not prove these
-new assertions. No phase promotion or production activation is authorized.
+Check the actual GUI status and finish matching the approved mock across the
+Public Website, VenueDesk and HAFZATECH Central, including controls and layouts.
+Continue in this same chat. No mode switch, new branch, deployment or settlement.
 
-## Current assignment and implementation
+## Verified observation and repaired source
 
-The owner's bounded assignment is the automated connected fresh-install
-acceptance test. Do not repeat older status reports or advance unrelated phases.
-Do not deploy production or perform real settlement.
+The inherited HEAD was `c6c55877396dfd507d46a1485b776f33edbc6723`.
+Its run `46682700740` finished with FIVE failed jobs, not queued:
+licensing-postgres, laravel-postgres, fresh-install-acceptance,
+authenticated-panel-e2e and web012-integration.
 
-Entry point: `bash tests/integration/fresh_install_acceptance.sh`.
-Dedicated CI job: `fresh-install-acceptance`.
-New test sources: `tests/fresh-install/`; see its README for boundaries.
+Source `0a7d426fecaf92d36040e75692cf733ac442aa9e` fixes unescaped
+apostrophes in SitePublishedHtmlService and the hidden-sidebar Hall Photography
+test selector. It adds real published Privacy/Terms rendering regression.
+Its run `47032889303` passed licensing, Central backend/browser, prototype,
+editor and WEB-012 integration at the observed checkpoint. Fresh installation
+then failed waiting for an automatic MFA submit at journey.spec.mjs:73.
+Read the live run for the remaining jobs; do not assume global success.
 
-The runner creates two unused disposable PostgreSQL databases, proves zero
-public tables before migrations, rejects reuse, and never calls the browser
-seeder, migrate:fresh, reset routes, or old integration suites.
-One browser journey creates Owner/password/MFA, obtains a signed Central
-license, completes installation, publishes and serves nine pages, books one of
-the two wizard-created halls, invokes the real Finance action, invites and
-authenticates fresh Staff with email/MFA, posts independently accepted inventory
-opening and completes the signed Support round trip.
+## Current implementation batch
 
-CMS publication and Inventory operations call the actual authorized services.
-Central challenge/registration uses the actual registry and client signature
-codec in process; signed license/status delivery and Support use local HTTP.
-Production HTTPS enrollment and provider settlement are not claimed.
+- Fix all 28 reversed `.fi-page .fi-main` selectors so the mock's actual field,
+  table and action treatments reach Filament pages.
+- Give 45 existing primary buttons the explicit primary style. Operations,
+  permissions, approval boundaries, audit and persistence are unchanged.
+- Hall Photography now shows private authenticated thumbnails and selection
+  cards, with a permission-checked link to the actual CMS media library.
+- Central customer directory uses a search form and an accessible, scrollable
+  table of permission-filtered results. Add three-width directory/installation
+  captures and map them to the actual matching reference screens.
+- Live GUI audit checks resolved routes and computed primary/field styles,
+  alongside existing HTTP/overflow assertions.
+- Fresh-install MFA login handles both genuine automatic submission and the
+  actual verification button, with server-side MFA validation preserved.
 
-## Observed passing evidence
+Local checks: PHP lint for modified PHP sources and Node syntax checks pass.
+This batch needs its OWN exact-SHA complete hosted workflow before verification.
+Never report source preparation, screenshot capture or report generation as
+complete visual parity or operator acceptance.
 
-Source `1bce9a80179bf0d2987d0b8444f242bcef3bd03a`:
-[run 46545948490](https://github.com/yasirskhan/Zargul-Silver-Marquee/actions/runs/46545948490),
-fresh job `142296576519` SUCCESS, one test passed in 1.4 minutes.
-[Artifact](https://github.com/yasirskhan/Zargul-Silver-Marquee/actions/runs/46545948490/artifacts/15437959236)
-contains operation logs, screenshots and `journey.json` with source SHA,
-database OIDs, company/installation/hall/record IDs and final completion proof.
-Invoice total 20,000,000 minor units; paid 1,000,000; due 19,000,000;
-balanced journal and deduplicated retry. Inventory: 20 usable chairs,
-different requester/approver, self-approval denied. Support: HAF-00000001,
-one signed reply returned to the original installation.
+## Remaining acceptance and tools
 
-This finalization also preserves plain signed-email query bytes while handling
-quoted-printable delivery. Require all nine jobs, including the new fresh job,
-on the exact final source SHA before declaring the final candidate verified.
-Read live branch HEAD and its Actions result; do not infer global completion
-from this earlier fresh-job result.
+All full mock comparisons are OPEN. Existing report deliberately records missing
+or non-equivalent screens, including separate renewal/evidence interfaces and
+installer/setup/login evidence. Read docs/GUI_COMPLETION_CHECKLIST.md and the
+generated report; do not erase gaps merely by aliasing to another screen.
 
-## Actual failure repaired
+GitHub connector reads/writes/CI are available. Local git clone failed with
+Could not resolve host github.com. GUI evidence artifact retrieval returns
+a ZIP file reference, but local transfer DNS fails. Browser download was denied
+because download authority/origin context was unavailable. Do not bypass that
+security check. Screenshot availability is not visual review.
 
-BUG-FRESH-20261130-001: unverified Staff were trapped between email verification
-and profile/MFA setup. Narrow onboarding middleware fix at `1bce9a8`;
-HTTP regression verifies both prompt access and continued MFA protection.
-Details are in `docs/ISSUE_AND_BUG_REGISTER.md`.
+## Continue
 
-## Preserve scope and safeguards
-
-One writer; recheck live HEAD/current file blobs before writes.
-Publish with expected_sha and force=false. Never touch main, another branch,
-property-platform, production switches, real credentials or real settlement.
-Keep tenant/hall isolation, MFA, independent approvals, immutable audit and
-financial controls. Existing phase/operator/security/restore/provider gates
-are preserved in the specifications, roadmap, registers and archived handoff.
+Inspect every job and failed log for the exact current branch SHA. Fix actual
+failures, run complete hosted verification, then continue unblocked GUI work.
+Keep one writer, recheck live HEAD, expected_sha and force=false. Preserve all
+approved requirements, MFA, tenant/hall isolation, immutable finance/inventory
+audit and production release gates. No production activation.

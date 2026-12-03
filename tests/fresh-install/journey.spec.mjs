@@ -69,11 +69,28 @@ async function enrollMfa(page, password) {
 async function loginMfa(page, email, password, secret) {
   await passwordLogin(page, email, password);
   await fillCode(page, secret);
-  // Filament submits the complete code automatically.
-  await page.waitForURL(url => {
-    const p = new URL(url).pathname;
-    return p.startsWith('/admin') && !/login|multi-factor-authentication/.test(p);
-  });
+  const authenticated = url => {
+    const path = new URL(url).pathname;
+    return path.startsWith('/admin') && !/login|multi-factor-authentication|password-reset/.test(path);
+  };
+  // Filament may auto-submit a complete code. If that did not navigate,
+  // use the real verification button, retaining server-side MFA validation.
+  try {
+    await page.waitForURL(authenticated, { timeout: 1200 });
+  } catch {
+    if (!authenticated(page.url())) {
+      const verify = page.getByRole('button', {
+        name: /confirm sign in|verify|continue|sign in/i,
+      }).last();
+      try {
+        await expect(verify).toBeEnabled({ timeout: 10_000 });
+        if (!authenticated(page.url())) await verify.click();
+      } catch (error) {
+        if (!authenticated(page.url())) throw error;
+      }
+    }
+    await page.waitForURL(authenticated, { timeout: 30_000 });
+  }
 }
 async function logUrl(pattern) {
   let matches = [];

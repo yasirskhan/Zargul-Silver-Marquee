@@ -75,7 +75,7 @@
                         <label class="block space-y-1"><span class="text-sm">Phone</span><input wire:model="editPhone" maxlength="32" class="w-full rounded-lg border p-3"></label>
                         <label class="block space-y-1"><span class="text-sm">Reason for change (audited)</span><textarea wire:model="editReason" rows="2" maxlength="500" class="w-full rounded-lg border p-3"></textarea></label>
                         @error('editReason')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
-                        <div class="flex gap-2"><button type="submit" class="rounded-lg bg-emerald-800 px-4 py-2 font-semibold text-white">Save customer</button><button type="button" wire:click="closeCustomer" class="rounded-lg border px-4 py-2">Close</button></div>
+                        <div class="flex gap-2"><button type="submit" class="vd-btn-primary rounded-lg bg-emerald-800 px-4 py-2 font-semibold text-white">Save customer</button><button type="button" wire:click="closeCustomer" class="rounded-lg border px-4 py-2">Close</button></div>
                     </form>
                 </div>
             </section>

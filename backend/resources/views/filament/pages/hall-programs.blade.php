@@ -100,7 +100,7 @@
                         @error('reason') <span class="block text-sm text-red-600">{{ $message }}</span> @enderror
                     </label>
                     @error('rules') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
-                    <button type="submit" class="rounded-lg bg-emerald-700 px-4 py-3 font-medium text-white">
+                    <button type="submit" class="vd-btn-primary rounded-lg bg-emerald-700 px-4 py-3 font-medium text-white">
                         Save program rules
                     </button>
                     <p class="text-xs">If someone updated this hall after you loaded it, the save is rejected. Reload before retrying.</p>
@@ -220,7 +220,7 @@
                             @error('seatingReason') <span class="block text-sm text-red-600">{{ $message }}</span> @enderror
                         </label>
                         @error('seating') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
-                        <button type="submit" class="rounded-lg bg-emerald-700 px-4 py-3 font-medium text-white">Save seating rules</button>
+                        <button type="submit" class="vd-btn-primary rounded-lg bg-emerald-700 px-4 py-3 font-medium text-white">Save seating rules</button>
                         <p class="text-xs">Saved seating prices and times have independent revision histories. Reload if someone else has saved changes.</p>
                     </form>
                 @else
@@ -321,7 +321,7 @@
                             </label>
                         </div>
                         @error('addons') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
-                        <button type="submit" class="rounded-lg bg-emerald-700 px-4 py-3 font-medium text-white">Save optional services</button>
+                        <button type="submit" class="vd-btn-primary rounded-lg bg-emerald-700 px-4 py-3 font-medium text-white">Save optional services</button>
                         <p class="text-xs">A saved revision updates catalog settings only. Current bookings and issued contracts are never rewritten.</p>
                     </form>
                 @else
