@@ -378,4 +378,30 @@ class SitePublishedHtmlTest extends TestCase
         $this->assertStringContainsString('id="site-nav-toggle"', $html);
         $this->assertStringContainsString('for="site-nav-toggle"', $html);
         $this->assertStringContainsString('linear-gradient(125deg', $html);
-    }}
+    }
+    public function test_published_legal_pages_render_their_approved_content_and_page_intro(): void
+    {
+        [$company, $owner, $site] = $this->fixture();
+        $this->brand($owner, $company->id, $site);
+        $pages = app(SitePagePublishingService::class);
+
+        foreach (['privacy' => 'privacy information.', 'terms' => 'booking terms.'] as $slug => $intro) {
+            $page = (string) Str::uuid();
+            DB::table('site_pages')->insert([
+                'id' => $page, 'company_id' => $company->id, 'website_id' => $site,
+                'slug' => '/'.$slug, 'title' => ucfirst($slug),
+            ]);
+            $pages->saveDraft($owner, $company->id, $page, ['sections' => [[
+                'id' => 'legal', 'type' => 'text',
+                'data' => ['title' => 'Approved '.ucfirst($slug), 'body' => 'Published venue policy & conditions'],
+            ]]], 0, 'Approve legal page content');
+            $pages->publish($owner, $company->id, $page, 1, 'Publish approved legal page');
+
+            $html = app(SitePublishedHtmlService::class)->render($company->id, $site, '/'.$slug);
+            $this->assertStringContainsString('approved '.$intro, $html);
+            $this->assertStringContainsString('Approved '.ucfirst($slug), $html);
+            $this->assertStringContainsString('Published venue policy &amp; conditions', $html);
+            $this->assertStringNotContainsString('<script', $html);
+        }
+    }
+}

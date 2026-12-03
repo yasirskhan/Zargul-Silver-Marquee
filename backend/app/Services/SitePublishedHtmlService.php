@@ -41,8 +41,8 @@ final class SitePublishedHtmlService
             '/gallery' => ['Our gallery', 'Moments made beautiful', 'Discover approved photographs of our venue.'],
             '/about' => ['Our story', 'About our venue', 'Get to know the people and spaces behind every celebration.'],
             '/contact' => ['Get in touch', 'Let us plan your celebration', 'Ask about dates, halls and event arrangements.'],
-            '/privacy' => ['Your privacy', 'Privacy', 'Read the venue's approved privacy information.'],
-            '/terms' => ['Booking information', 'Terms', 'Read the venue's approved booking terms.'],
+            '/privacy' => ['Your privacy', 'Privacy', "Read the venue's approved privacy information."],
+            '/terms' => ['Booking information', 'Terms', "Read the venue's approved booking terms."],
             default => ['', (string) ($snapshot['page']['title'] ?? 'Venue'), ''],
         };
 
