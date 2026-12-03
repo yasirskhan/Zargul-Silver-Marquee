@@ -111,7 +111,7 @@ test('EXTERNAL_OUT MFA: independently witnessed owned dispatch, partial damaged 
   await inventoryUploadEvidence(a,back.locator('input[type="file"]'),syntheticEvidence);
   await a.waitForTimeout(1200);
   const submission=a.waitForResponse(response =>
-    response.request().method()==='POST' && response.url().includes('/livewire/update')
+    response.request().method()==='POST' && new URL(response.url()).origin===new URL(a.url()).origin
     && (response.request().postData()||'').includes('submitExternalOutReturn'));
   await back.getByRole('button',{name:'Record witnessed partner return only'}).click();
   const submitted=await submission;
