@@ -37,12 +37,30 @@ function code(secret) {
   const digest = createHmac('sha1', Buffer.from(bytes)).update(counter).digest();
   return String((digest.readUInt32BE(digest[19] & 15) & 0x7fffffff) % 1_000_000).padStart(6, '0');
 }
-async function passwordLogin(page, email, password) {
+async function passwordLogin(page, email, password, attempt=0) {
+  if(attempt>2)throw new Error('Fresh password login remained throttled');
+
   await page.goto('/admin/login');
   await page.waitForFunction(() => window.Livewire?.all?.().some(c => c.el?.querySelector('input[type=email]')), null, { timeout: 30_000 });
   await page.locator('input[type=email]').fill(email);
   await page.getByLabel(/Password/).fill(password);
   await page.getByRole('button', { name: /sign in|log in/i }).first().click();
+  const throttle=page.getByText(/Too many login attempts/i).first();
+  const challenge=page.locator('input[autocomplete="one-time-code"]:visible,input[id*="code"]:visible').first();
+  await expect.poll(async()=>new URL(page.url()).pathname!=='/admin/login'
+    || await challenge.isVisible() || await throttle.isVisible(),
+    {timeout:30_000,message:'Real password authentication outcome'}).toBe(true);
+  if(await throttle.isVisible()){
+    await respectFreshThrottle(page,throttle);
+    return passwordLogin(page,email,password,attempt+1);
+  }
+}
+async function respectFreshThrottle(page,notice){
+  const text=await notice.innerText();
+  const seconds=Number(text.match(/(\d+)\s+seconds?/i)?.[1]);
+  expect(Number.isFinite(seconds)&&seconds>=1&&seconds<=120,
+    'A real bounded server retry notice is required: '+text).toBe(true);
+  await page.waitForTimeout((seconds+2)*1000);
 }
 async function fillCode(page, secret) {
   const remaining = 30_000 - (Date.now() % 30_000);
@@ -66,7 +84,8 @@ async function enrollMfa(page, password) {
   await expect(page.getByRole('button', { name: /enable authenticator app/i })).toBeHidden();
   return secret;
 }
-async function loginMfa(page, email, password, secret) {
+async function loginMfa(page, email, password, secret, attempt=0) {
+  if(attempt>2)throw new Error('Fresh MFA login remained throttled');
   await passwordLogin(page, email, password);
   await fillCode(page, secret);
   const authenticated = url => {
@@ -76,8 +95,13 @@ async function loginMfa(page, email, password, secret) {
   // Filament may auto-submit a complete code. If that did not navigate,
   // use the real verification button, retaining server-side MFA validation.
   try {
-    await page.waitForURL(authenticated, { timeout: 1200 });
+    await page.waitForURL(authenticated, { timeout: 15_000 });
   } catch {
+    const throttle=page.getByText(/Too many login attempts/i).first();
+    if(await throttle.isVisible()){
+      await respectFreshThrottle(page,throttle);
+      return loginMfa(page,email,password,secret,attempt+1);
+    }
     if (!authenticated(page.url())) {
       const verify = page.getByRole('button', {
         name: /confirm sign in|verify|continue|sign in/i,
@@ -89,7 +113,19 @@ async function loginMfa(page, email, password, secret) {
         if (!authenticated(page.url())) throw error;
       }
     }
-    await page.waitForURL(authenticated, { timeout: 30_000 });
+    try {
+      await page.waitForURL(authenticated, { timeout: 30_000 });
+    } catch(error) {
+      if(await throttle.isVisible()){
+        await respectFreshThrottle(page,throttle);
+        return loginMfa(page,email,password,secret,attempt+1);
+      }
+      console.info('Fresh MFA failure diagnostics',JSON.stringify({
+        email,path:new URL(page.url()).pathname,
+        visibleText:(await page.locator('body').innerText()).slice(-3000),
+      }));
+      throw error;
+    }
   }
 }
 async function logUrl(pattern) {
