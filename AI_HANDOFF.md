@@ -115,3 +115,20 @@ The test now follows the actual authorized queue link. Permissions remain
 unchanged. The report also excludes redirected mock routes from its comparable
 count, and the public footer uses venue branding instead of a development label.
 Full exact-SHA verification and visual review remain required.
+
+## Public page publication binding
+
+The complete authenticated suite for source 7dfacbda ran 19 browser tests
+successfully, then the live GUI sweep found seven public pages returning 404 at
+all three widths. The setup command selected a different active website created
+by the installation wizard and reused company-wide slugs. This batch explicitly
+passes the served Phase 10 fixture website ID and scopes page lookup by website.
+A real two-website publication regression preserves the first site's published
+page while publishing all eight standard pages to the selected second site.
+
+Subsequent fresh-install and Central browser jobs passed. The external-return
+diagnostic now follows the actual installation-specific Livewire endpoint;
+the original conservation and persistence assertions are retained. All nine
+application jobs still require complete verification on this batch's exact SHA.
+Full visual acceptance remains open because artifact transfer was denied as
+recorded above. Do not equate HTTP/style/overflow checks with exact mock parity.

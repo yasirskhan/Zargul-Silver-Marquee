@@ -132,11 +132,22 @@ test('live Public Website and VenueDesk visual audit across approved mock widths
   try {
     const license = await page.request.get('/__test/license-window/valid');
     expect(license.ok()).toBe(true);
+    // Resolve the exact website served by the isolated public fixture.
+    // Its controller logs out its own synthetic actor, so keep its cookies
+    // separate from the actual MFA Owner's context.
+    const fixture=await browser.newContext({baseURL:'http://127.0.0.1:8000'});
+    let websiteId;
+    try {
+      const configured=await fixture.request.get('/__test/site-layout/classic');
+      expect(configured.ok()).toBe(true);
+      websiteId=(await configured.json()).websiteId;
+      expect(websiteId).toMatch(/^[0-9a-f-]{36}$/);
+    } finally { await fixture.close(); }
     // This command is testing-only and publishes the previously approved
     // eight public pages through real authorized CMS services.
     // It does not grant GUI permissions or bypass authentication.
     const publication = execFileSync('php',
-      ['artisan', 'venuedesk:publish-standard-pages', '--owner=' + OWNER.email],
+      ['artisan', 'venuedesk:publish-standard-pages', '--owner=' + OWNER.email, '--website='+websiteId],
       {cwd:'backend', encoding:'utf8', timeout:45_000, env:process.env});
     expect(publication).toContain('/halls');
     for (const [area, screens] of [['public',PUBLIC], ['venue',VENUE]]) {

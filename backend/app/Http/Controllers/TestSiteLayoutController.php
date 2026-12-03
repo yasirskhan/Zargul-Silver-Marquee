@@ -41,6 +41,6 @@ final class TestSiteLayoutController
             'Synthetic Phase 10 publication for '.$layout);
         Auth::logout();
 
-        return response()->json(['layout' => $layout, 'revision' => $saved]);
+        return response()->json(['layout' => $layout, 'revision' => $saved, 'websiteId' => $website->id]);
     }
 }

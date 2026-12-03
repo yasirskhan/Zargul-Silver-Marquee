@@ -602,7 +602,8 @@ Artisan::command('venuedesk:publish-standard-pages {--owner=} {--website=}', fun
     $workspace = app(SiteWorkspaceService::class);
     $publisher = app(SitePagePublishingService::class);
     foreach ($pages as $slug => [$title, $heading, $body]) {
-        $page = DB::table('site_pages')->where('company_id', $companyId)->where('slug', $slug)->first();
+        $page = DB::table('site_pages')->where('company_id', $companyId)
+            ->where('website_id', $site->id)->where('slug', $slug)->first();
         if (! $page) {
             $pageId = (string) Str::uuid();
             $workspace->createPage($owner, $companyId, $site->id, $pageId, $slug, $title, 'Create approved public page');
