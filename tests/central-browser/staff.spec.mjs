@@ -118,13 +118,16 @@ test('authenticated Central operator journey through the real entrypoint', async
   await expect(page.locator('section[aria-label="Private HAFZATECH staff audit"]')).toBeVisible();
   await page.screenshot({ path: 'docs/evidence/central-audit-desktop.png', fullPage: true });
 
+  await page.goto('/staff/customers/11111111-1111-4111-8111-111111111111/renewals');
+  const designerPath = await page.getByRole('link', {name:'Open designer workspace'}).first().getAttribute('href');
+  expect(designerPath).toMatch(/^\/staff\/licenses\/[0-9a-f-]{36}\/designer-credit$/);
   const centralPages = [
     ['home','/staff/home'],
     ['directory','/staff/customers/directory'],
     ['installations','/staff/customers/11111111-1111-4111-8111-111111111111/installations'],
     ['expiry','/staff/licenses/expiring'],
     ['renewals','/staff/customers/11111111-1111-4111-8111-111111111111/renewals'],
-    ['designer','/staff/licenses/15151515-1515-4515-8515-151515151515/designer-credit'],
+    ['designer',designerPath],
     ['customer','/staff/customers/11111111-1111-4111-8111-111111111111'],
     ['licensing','/staff/customers/11111111-1111-4111-8111-111111111111/licensing'],
     ['plans','/staff/plans'],
@@ -195,7 +198,7 @@ test('separate billing operator sees invoices and support but not staff administ
     const denied=await page.goto('/staff/customers/22222222-2222-4222-8222-222222222222/'+suffix);
     expect(denied.status()).toBeGreaterThanOrEqual(400);
   }
-  const deniedDesigner=await page.goto('/staff/licenses/15151515-1515-4515-8515-151515151515/designer-credit');
+  const deniedDesigner=await page.goto('/staff/licenses/55555555-5555-4555-8555-555555555555/designer-credit');
   expect(deniedDesigner.status()).toBeGreaterThanOrEqual(400);
   await page.goto('/staff/customers/11111111-1111-4111-8111-111111111111/billing');
   await page.getByLabel('Reason').fill('Forged evidence binding denial');

@@ -12,7 +12,7 @@ final class CentralStaffDesignerCreditRenderer
         return '<!doctype html><html lang="en"><head><meta charset="utf-8">'
             .'<meta name="viewport" content="width=device-width,initial-scale=1">'
             .'<link rel="stylesheet" href="/staff.css"><title>Designer credit</title>'
-            .'</head><body><main>'.self::fragment($licenseId,$csrf,$requestId,$history,$notice)
+            .'</head><body><main><h1>Designer credit</h1>'.self::fragment($licenseId,$csrf,$requestId,$history,$notice)
             .'<p><a href="/staff/home">Back to Control Center</a></p></main></body></html>';
     }
 

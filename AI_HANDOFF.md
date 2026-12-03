@@ -106,3 +106,12 @@ Capture checks reject horizontal overflow and preserve the original viewport.
 The visual report consumes those actual fresh-install captures. It does not
 infer human visual acceptance from their presence. Screenshot download remains
 blocked as recorded above. All application jobs require exact current-SHA CI.
+
+## Acceptance fixture correction
+
+Run `47035480589` reached the actual designer GET and correctly denied an
+invoice UUID incorrectly used as a license UUID by the new browser test.
+The test now follows the actual authorized queue link. Permissions remain
+unchanged. The report also excludes redirected mock routes from its comparable
+count, and the public footer uses venue branding instead of a development label.
+Full exact-SHA verification and visual review remain required.

@@ -312,7 +312,7 @@
 <footer class="footer">
     <div><strong>{{ strtoupper($branding['siteName']) }}</strong>@if(($branding['footerText'] ?? '') !== '')<p>{{ $branding['footerText'] }}</p>@else<p>{{ $branding['siteName'] }}</p>@endif</div>
     <div>@foreach ($snapshot['navigation'] as $link)<a href="{{ $link['href'] }}">{{ $link['label'] }}</a>@endforeach</div>
-    <small>Published venue website. No live payment provider is active.</small>
+    <small>&copy; {{ now()->year }} {{ $branding['siteName'] }}. All rights reserved.</small>
 </footer>
 @if (is_array($designerCredit ?? null) && ($designerCredit['enabled'] ?? false) === true)
     <p class="designer-credit" style="text-align: {{ $designerCredit['alignment'] }}">@if($designerCredit['prefix']!==''){{ $designerCredit['prefix'] }} @endif<a href="{{ $designerCredit['url'] }}" target="_blank" rel="noopener noreferrer">{{ $designerCredit['label'] }}</a></p>

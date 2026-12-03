@@ -51,7 +51,7 @@ for(const m of ref.items) {
   } else qualifier='No real capture is mapped for this area';
   const refPresent=await exists(refPath);
   const livePresent=target?await exists(target):false;
-  const valid=refPresent&&livePresent&&sameScreen&&(!facts||(facts.status===200&&!facts.error&&!facts.horizontalOverflow));
+  const valid=m.routeMatches!==false&&refPresent&&livePresent&&sameScreen&&(!facts||(facts.status===200&&!facts.error&&!facts.horizontalOverflow));
   const reasons=[];
   if(m.routeMatches===false)reasons.push('Approved mock redirected to '+(m.resolvedRoute||'another page'));
   if(!refPresent)reasons.push('Approved mock screenshot missing');
