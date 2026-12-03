@@ -75,7 +75,7 @@ class PublishedVenueRouteTest extends TestCase
         ];
         $this->get('http://venue.example.test/')->assertOk()
             ->assertSee('class="hero"', false)
-            ->assertSee('data-page-slug="/"');
+            ->assertSee('data-page-slug="/"', false);
         foreach ($approved as $slug => $heading) {
             $pageId = (string) Str::uuid();
             $workspace->createPage($owner, $company->id, $site, $pageId, $slug,

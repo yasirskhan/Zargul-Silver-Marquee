@@ -30,9 +30,7 @@ final class CentralStaffLicenseQueueHtmlRenderer
             if($canIssue && $proof!=='' &&
                 preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/D',
                     $license)===1) {
-                $items.='<form method="post" action="/staff/licenses/designer-credit">'.$proof
-                    .'<input type="hidden" name="license_id" value="'.$license.'">'
-                    .'<button type="submit">Designer credit</button></form>';
+                $items.='<a class="btn" href="/staff/licenses/'.$license.'/designer-credit">Designer credit</a>';
             } else {
                 $items.='—';
             }

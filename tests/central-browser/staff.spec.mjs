@@ -8,6 +8,7 @@ test('Central MFA login controls remain usable at approved mock widths', async (
     await expect(page.getByLabel('Password')).toBeVisible();
     await expect(page.getByLabel('Authenticator code')).toBeVisible();
     await expect(page.getByRole('button', { name: /sign in/i })).toBeVisible();
+    await page.screenshot({path: `docs/evidence/central-login-${width}.png`, fullPage:true});
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     expect(overflow, 'Central login must fit at ' + width).toBe(false);
   }
@@ -122,6 +123,8 @@ test('authenticated Central operator journey through the real entrypoint', async
     ['directory','/staff/customers/directory'],
     ['installations','/staff/customers/11111111-1111-4111-8111-111111111111/installations'],
     ['expiry','/staff/licenses/expiring'],
+    ['renewals','/staff/customers/11111111-1111-4111-8111-111111111111/renewals'],
+    ['designer','/staff/licenses/15151515-1515-4515-8515-151515151515/designer-credit'],
     ['customer','/staff/customers/11111111-1111-4111-8111-111111111111'],
     ['licensing','/staff/customers/11111111-1111-4111-8111-111111111111/licensing'],
     ['plans','/staff/plans'],
@@ -134,6 +137,14 @@ test('authenticated Central operator journey through the real entrypoint', async
     for (const [name, path] of centralPages) {
       const response = await page.goto(path);
       expect(response?.status(), name + ' at ' + width).toBeLessThan(400);
+      if (name === 'renewals') {
+        await expect(page.locator('section[aria-label="Private HAFZATECH licensing queue"]')).toBeVisible();
+        await expect(page.getByText('Awaiting isolated signer').first()).toBeVisible();
+      }
+      if (name === 'designer') {
+        await expect(page.getByLabel('Credit state')).toBeVisible();
+        await expect(page.getByRole('button', {name:'Save signed credit settings'})).toBeVisible();
+      }
       if (name === 'directory') {
         await expect(page.getByRole('table', { name: 'Authorized customer workspaces' })).toBeVisible();
         await expect(page.getByText('Synthetic Central Venue').first()).toBeVisible();
@@ -164,6 +175,29 @@ test('separate billing operator sees invoices and support but not staff administ
   await expect(page.locator('section[aria-label="Private HAFZATECH vendor invoices"]')).toBeVisible();
   await page.screenshot({ path: 'docs/evidence/central-billing-desktop.png', fullPage: true });
   await expect(page.getByText('BROWSER-CLAIM-0001')).toBeVisible();
+  // Separate read screens retain the actual independent Billing Officer session.
+  for (const width of [1280, 768, 360]) {
+    await page.setViewportSize({width, height:900});
+    for (const [name, suffix, label] of [
+      ['invoices','invoices','Private HAFZATECH vendor invoices'],
+      ['evidence','payment-evidence','Private HAFZATECH payment evidence queue'],
+    ]) {
+      const response=await page.goto('/staff/customers/11111111-1111-4111-8111-111111111111/'+suffix);
+      expect(response.status()).toBe(200);
+      await expect(page.locator('section[aria-label="'+label+'"]')).toBeVisible();
+      await expect(page.getByText('Foreign Central Venue')).toHaveCount(0);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)).toBe(false);
+      await page.screenshot({path:`docs/evidence/central-${name}-${width}.png`,fullPage:true});
+    }
+  }
+  await page.setViewportSize({width:1440,height:900});
+  for (const suffix of ['invoices','payment-evidence','renewals']) {
+    const denied=await page.goto('/staff/customers/22222222-2222-4222-8222-222222222222/'+suffix);
+    expect(denied.status()).toBeGreaterThanOrEqual(400);
+  }
+  const deniedDesigner=await page.goto('/staff/licenses/15151515-1515-4515-8515-151515151515/designer-credit');
+  expect(deniedDesigner.status()).toBeGreaterThanOrEqual(400);
+  await page.goto('/staff/customers/11111111-1111-4111-8111-111111111111/billing');
   await page.getByLabel('Reason').fill('Forged evidence binding denial');
   await page.locator('input[name="evidence_id"]').evaluate((el) => {
     el.value = '99999999-9999-4999-8999-999999999999';

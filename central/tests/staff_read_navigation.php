@@ -55,6 +55,18 @@ try{
     $app->serve(array_merge($get,['REQUEST_URI'=>'/staff/customers/'.$company]),$bag,'');
     $dashboard=end($bodies);readAssert(str_contains($dashboard,'read-nav.example.test')&&str_contains($dashboard,'Read Navigation Venue'),'customer workspace missing');
     try{$app->serve(array_merge($get,['REQUEST_URI'=>'/staff/customers/'.$foreign]),$bag,'');throw new RuntimeException('foreign workspace allowed');}catch(RegistrationError $e){readAssert(in_array($e->errorCode,['customer_scope_denied','staff_dashboard_denied','customer_not_found','staff_portal_denied'],true),'unexpected foreign denial');}
+    $paidBefore=(int)$db->query('SELECT count(*) FROM central_paid_license_revisions')->fetchColumn();
+    $app->serve(array_merge($get,['REQUEST_URI'=>'/staff/customers/'.$company.'/renewals']),$bag,'');
+    readAssert(str_contains(end($bodies),'Private HAFZATECH licensing queue'),'distinct renewal screen missing');
+    readAssert((int)$db->query('SELECT count(*) FROM central_paid_license_revisions')->fetchColumn()===$paidBefore,'GET prepared a license');
+    try{$app->serve(array_merge($get,['REQUEST_URI'=>'/staff/customers/'.$foreign.'/renewals']),$bag,'');throw new RuntimeException('foreign renewal queue allowed');}
+    catch(RegistrationError $e){readAssert($e->httpStatus>=400,'foreign renewal status');}
+    foreach(['invoices','payment-evidence'] as $suffix){
+        $last=end($bodies);
+        try{$app->serve(array_merge($get,['REQUEST_URI'=>'/staff/customers/'.$company.'/'.$suffix]),$bag,'');throw new RuntimeException('license role read billing screen');}
+        catch(RegistrationError $e){readAssert($e->httpStatus>=400,'billing role denial status');}
+        readAssert(end($bodies)===$last,'billing denial disclosed a page');
+    }
     $before=end($bodies);
     try{$app->serve(array_merge($get,['REQUEST_URI'=>'/staff/session/logout']),$bag,'');throw new RuntimeException('GET mutation allowed');}catch(RegistrationError){}
     readAssert(end($bodies)===$before,'GET changed state');

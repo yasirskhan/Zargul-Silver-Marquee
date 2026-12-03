@@ -24,7 +24,7 @@ foreach ([
     'CentralStaffVendorPlanPublisher','CentralStaffVendorPlanCatalogRenderer','CentralStaffVendorPlanCatalogReader',
     'CentralStaffPortalHome','CentralStaffCustomerDirectory','CentralStaffCustomerDirectoryRenderer',
     'DesignerCreditPolicy','CentralStaffDesignerCreditService','CentralStaffDesignerCreditRenderer',
-    'CentralStaffInstallationDirectory','CentralStaffPortalHttpRouter','CentralStaffPortalPrivateResponse',
+    'CentralStaffInstallationDirectory','CentralStaffPortalReadPage','CentralStaffPortalHttpRouter','CentralStaffPortalPrivateResponse',
     'CentralStaffPortalFormRequest','CentralStaffPortalOperatorKernel','CentralStaffPortalResponseEmitter',
     'CentralStaffPortalOperatorApp','CentralStaffPortalOperatorWiring',
 ] as $class) require dirname(__DIR__).'/src/'.$class.'.php';
@@ -99,6 +99,15 @@ try {
     $view=$server;$view['REQUEST_URI']='/staff/licenses/designer-credit';
     $app->serve($view,$bag,http_build_query(['staff_csrf'=>$csrf,'license_id'=>$licenseA]));
     dcAssert(str_contains(end($bodies),'Designer credit'),'authorized form missing');
+    $get=$server;$get['REQUEST_METHOD']='GET';
+    $get['REQUEST_URI']='/staff/licenses/'.$licenseA.'/designer-credit';
+    $app->serve($get,$bag,'');
+    dcAssert(str_contains(end($bodies),'Designer credit settings')
+        && str_contains(end($bodies),'/staff.css'),'styled designer GET missing');
+    dcAssert((int)$db->query("SELECT count(*) FROM central_license_designer_credits WHERE license_id='".$licenseA."'")->fetchColumn()===0,'GET changed signed credit');
+    $foreignGet=$get;$foreignGet['REQUEST_URI']='/staff/licenses/'.$licenseB.'/designer-credit';
+    dcDeny(fn()=>$app->serve($foreignGet,$bag,''));
+
 
     dcDeny(fn()=>$app->serve($view,$bag,http_build_query(['staff_csrf'=>str_repeat('a',64),'license_id'=>$licenseA])));
     dcDeny(fn()=>$app->serve($view,$bag,http_build_query(['staff_csrf'=>$csrf,'license_id'=>$licenseB])));
@@ -118,6 +127,7 @@ try {
     $db->prepare('UPDATE central_staff_role_grants SET revoked_at=now() WHERE staff_id=:staff')
         ->execute(['staff'=>$officerId]);
     dcDeny(fn()=>$app->serve($view,$bag,http_build_query(['staff_csrf'=>$csrf,'license_id'=>$licenseA])));
+    dcDeny(fn()=>$app->serve($get,$bag,''));
 } finally {
     putenv('CENTRAL_STAFF_BOOTSTRAP_ENABLED=false');putenv('CENTRAL_STAFF_PORTAL_ENABLED=false');
     putenv('CENTRAL_STAFF_RESPONSE_EMITTER_ENABLED=false');

@@ -68,3 +68,25 @@ failures, run complete hosted verification, then continue unblocked GUI work.
 Keep one writer, recheck live HEAD, expected_sha and force=false. Preserve all
 approved requirements, MFA, tenant/hall isolation, immutable finance/inventory
 audit and production release gates. No production activation.
+
+## Follow-on read views and regression repairs
+
+Source `7dfacbda1c12e7d4ba2f077527d09aaf3a464cb8`, run `47033780721`,
+passed the actual connected fresh-install journey (2.4 minutes), Central
+backend/browser, licensing, editor, prototype and WEB-012 integration.
+Laravel exposed two inherited GUI regressions: direct template callers lacked
+pageIntro, and the homepage route test incorrectly escaped its raw attribute
+matcher. The current batch supplies the safe view fallback and corrects the
+attribute assertion while retaining all checks.
+
+Separate Central GET screens: customer-scoped /renewals, /invoices,
+/payment-evidence and license-scoped /designer-credit. Reuse existing live
+session authorization and protected POSTs. The report now pairs those distinct
+screens, plus login, rather than mapping consolidated modules as equivalents.
+Tests cover real independent roles, foreign-customer denials and GET no-write.
+
+Earlier authenticated run `47032889303` failed at the witnessed external owned
+return (phase12-external-out.spec.mjs:115). Its missing success message had no
+logged validation diagnosis. Add response/visible-validation diagnostics while
+preserving the same actual operation, MFA identities and stock assertions.
+Read current exact-SHA results; do not infer that this earlier failure is fixed.

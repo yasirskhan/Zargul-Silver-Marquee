@@ -709,7 +709,10 @@ final class CentralStaffPortalHttpRouter
             $content.='<p><a href="/staff/customers/'.$m[1].'/licensing">Licensing and renewals</a> · '
                 .'<a href="/staff/customers/'.$m[1].'/billing">Customer billing</a> · '
                 .'<a href="/staff/customers/'.$m[1].'/support">Support tickets</a> · '
-                .'<a href="/staff/customers/'.$m[1].'/installations">Installations</a></p>';
+                .'<a href="/staff/customers/'.$m[1].'/installations">Installations</a> · '
+                .'<a href="/staff/customers/'.$m[1].'/renewals">Renewal queue</a> · '
+                .'<a href="/staff/customers/'.$m[1].'/invoices">Vendor invoices</a> · '
+                .'<a href="/staff/customers/'.$m[1].'/payment-evidence">Payment evidence</a></p>';
         } elseif(preg_match('#^/staff/customers/([0-9a-f-]{36})/licensing$#D',$path,$m)===1) {
             if($this->licenseDirectory===null) throw new RegistrationError('staff_portal_denied');
             $rows=$this->licenseDirectory->listForCustomer($bearer,$m[1],50);
@@ -720,6 +723,33 @@ final class CentralStaffPortalHttpRouter
                 ?$this->licenseDirectory->invoicesForRenewal($bearer,$m[1]) : [];
             $proof=$canPrepare?$csrf:null;
             $content=CentralStaffLicenseDirectoryRenderer::html($rows,$m[1],$proof,$invoices);
+        } elseif(preg_match('#^/staff/customers/([0-9a-f-]{36})/renewals$#D',$path,$m)===1) {
+            if($this->licenseQueue===null) throw new RegistrationError('staff_portal_denied');
+            $rows=$this->licenseQueue->listPending($bearer,$m[1],0,25);
+            $canIssue=$this->licenseDirectory!==null
+                &&$this->licenseDirectory->canPrepare($bearer,$m[1]);
+            $title='License preparation and renewal';$active='customers';
+            $content=CentralStaffLicenseQueueHtmlRenderer::render($rows,$csrf,$canIssue);
+        } elseif(preg_match('#^/staff/customers/([0-9a-f-]{36})/invoices$#D',$path,$m)===1) {
+            if($this->invoiceDirectory===null) throw new RegistrationError('staff_portal_denied');
+            $rows=$this->invoiceDirectory->listForCustomer($bearer,$m[1],25);
+            $title='Vendor invoice directory';$active='customers';
+            $content=CentralStaffVendorInvoiceDirectoryRenderer::render($rows,$m[1],$csrf);
+        } elseif(preg_match('#^/staff/customers/([0-9a-f-]{36})/payment-evidence$#D',$path,$m)===1) {
+            $rows=$this->billing->pendingForPage($bearer,$m[1]);
+            $title='Payment evidence review';$active='customers';
+            $content=CentralStaffBillingEvidenceRenderer::html($rows,$m[1],$csrf);
+        } elseif(preg_match('#^/staff/licenses/([0-9a-f-]{36})/designer-credit$#D',$path,$m)===1) {
+            if($this->designerCredit===null || $this->licenseDirectory===null) {
+                throw new RegistrationError('staff_portal_denied');
+            }
+            $customer=$this->designerCredit->customerForLicense($m[1]);
+            if($customer===null || !$this->licenseDirectory->canPrepare($bearer,$customer)) {
+                throw new RegistrationError('staff_portal_denied');
+            }
+            $title='Designer credit';$active='customers';
+            $content=CentralStaffDesignerCreditRenderer::fragment($m[1],$csrf,self::uuidv4(),
+                $this->designerCredit->history($bearer,$m[1]));
         } elseif(preg_match('#^/staff/customers/([0-9a-f-]{36})/billing$#D',$path,$m)===1) {
             if($this->invoiceDirectory===null) throw new RegistrationError('staff_portal_denied');
             $rows=$this->invoiceDirectory->listForCustomer($bearer,$m[1],25);

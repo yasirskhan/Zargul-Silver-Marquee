@@ -534,3 +534,15 @@ No NEW defect was discovered by this documentation-only policy change. Existing 
   fake session, arbitrary code retry or relaxed authentication policy.
 - Require the same connected fresh-install journey and all hosted jobs on the
   exact repaired SHA before marking verified.
+
+
+## BUG-GUI-20261203-003 — Direct public template caller lacked page introduction
+
+- Runs `47032889303` and `47033780721` reached the full PostgreSQL suite after
+  the parser fix. SitePublishedHtmlTest's direct signed-credit view call raised
+  Undefined variable pageIntro; PublishedVenueRouteTest's homepage matcher
+  searched for an HTML-escaped attribute rather than the actual body attribute.
+- Current batch gives direct template callers a snapshot-title fallback and
+  fixes only the raw attribute matcher. The tests still require published
+  content, every route's own heading and signed/disabled credit behavior.
+- Exact follow-on full hosted CI required before verification.

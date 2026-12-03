@@ -10,6 +10,7 @@
             'midnight' => ['background'=>'#111827','foreground'=>'#f9fafb','accent'=>'#d1d5db'],
             'sage' => ['background'=>'#f5f1e8','foreground'=>'#17372e','accent'=>'#caa56b'],
         ];
+        $pageIntro = $pageIntro ?? ['', (string) ($snapshot['page']['title'] ?? 'Venue'), ''];
         $branding=$snapshot['branding'];
         $layout=$branding['layoutPreset']??'classic';
         $palette=$palettes[$branding['themePreset']]??$palettes['ivory'];

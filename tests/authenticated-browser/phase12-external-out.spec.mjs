@@ -110,9 +110,24 @@ test('EXTERNAL_OUT MFA: independently witnessed owned dispatch, partial damaged 
   await a.waitForTimeout(1200);
   await inventoryUploadEvidence(a,back.locator('input[type="file"]'),syntheticEvidence);
   await a.waitForTimeout(1200);
+  const submission=a.waitForResponse(response =>
+    response.request().method()==='POST' && response.url().includes('/livewire/update')
+    && (response.request().postData()||'').includes('submitExternalOutReturn'));
   await back.getByRole('button',{name:'Record witnessed partner return only'}).click();
+  const submitted=await submission;
+  expect(submitted.status(), 'Witnessed partner return Livewire response').toBe(200);
   const status=a.getByRole('status').filter({hasText:'Outside partner return evidence/review'});
-  await expect(status).toBeVisible({timeout:30000});
+  try {
+    await expect(status).toBeVisible({timeout:30000});
+  } catch (error) {
+    console.info('Witnessed return submission diagnostics', JSON.stringify({
+      responseStatus:submitted.status(),
+      validation:await a.getByRole('alert').allTextContents(),
+      formStillVisible:await back.isVisible(),
+      quantity:await back.locator('input[wire\\:model^="externalOutReturnQuantities."]').inputValue().catch(()=>null),
+    }));
+    throw error;
+  }
   const returnId=(await status.textContent())?.match(/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/i)?.[0];
   expect(returnId).toMatch(/^[0-9a-f-]{36}$/i);
 

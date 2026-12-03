@@ -12,12 +12,12 @@ const widths = [1280, 768, 360];
 // explicit so missing independently approved mock screens are never hidden.
 const centralMap = {
   dashboard:'home', customers:'directory', installations:'installations',
-  licenses:'licensing', licenseQueue:'expiry', plans:'plans',
-  billing:'billing', vendorInvoices:'billing', paymentEvidence:'billing',
+  licenses:'licensing', licenseQueue:'renewals', plans:'plans',
+  billing:'billing', vendorInvoices:'invoices', paymentEvidence:'evidence',
   support:'support', staff:'staff', team:'team', audit:'audit',
-  designer:null, login:null,
+  designer:'designer', login:'login',
 };
-const consolidated = new Set(['licenseQueue','vendorInvoices','paymentEvidence']);
+const consolidated = new Set();
 const html = value => String(value ?? '').replace(/[&<>"']/g,
   c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const exists = async p => {try{await access(p);return true}catch{return false}};
