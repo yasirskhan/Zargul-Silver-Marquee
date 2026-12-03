@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\PaymentSettings;
+use Filament\Facades\Filament;
+use Livewire\Livewire;
 use App\Models\Company;
 use App\Models\CompanyMembership;
 use App\Models\User;
@@ -84,4 +87,26 @@ class TenantPaymentSettingsServiceTest extends TestCase
         $this->assertSame(1, DB::table('audit_events')
             ->where('action', 'tenant.payment_settings_updated')->count());
     }
+    public function test_owner_can_configure_manual_wallet_cards_with_current_revision(): void
+    {
+        [$company, $owner] = $this->fixture();
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        Livewire::test(PaymentSettings::class)
+            ->assertSee('Enable Easypaisa')
+            ->assertSee('Enable JazzCash')
+            ->assertSee('Manual wallet payment instructions only.')
+            ->set('methods', ['cash', 'easypaisa', 'jazzcash'])
+            ->set('instructions', 'Use approved venue wallet instructions in person.')
+            ->set('depositPercent', 20)
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertSee('Enabled');
+        $state = app(TenantPaymentSettingsService::class)->state($owner, $company->id);
+        $this->assertSame(['cash', 'easypaisa', 'jazzcash'], $state['config']['methods']);
+        $this->assertSame(20, $state['config']['depositPercent']);
+        $this->assertFalse($state['config']['providerApiEnabled']);
+        $this->assertSame(1, DB::table('tenant_payment_settings')->where('company_id', $company->id)->value('revision'));
+        $this->assertSame(1, DB::table('audit_events')->where('action', 'ui.payment_settings_saved')->count());
+    }
+
 }

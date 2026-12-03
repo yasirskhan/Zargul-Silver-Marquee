@@ -19,7 +19,7 @@ Status legend: **B** backend/service functional, **F** existing functional form/
 | Hall programs | `/admin/hall-programs` | yes | yes | partial | pending | mock program cards |
 | Pricing tiers | `/admin/guest-pricing` | yes | yes | partial | pending | package/price dialogs |
 | Hall photos | `/admin/hall-photos` | yes | yes | thumbnail selection cards | exact-SHA browser pending | final mock comparison |
-| Payment settings | `/admin/payment-settings` | yes | yes | partial | pending | provider card layout |
+| Payment settings | `/admin/payment-settings` | yes | yes | provider cards + manual preview | PHP/Livewire CI pending | exact mock comparison and desktop/mobile acceptance |
 | Email settings | `/admin/email-settings` | yes | yes | partial | tests | delivery log layout |
 | Security | `/admin/security-settings` | yes | yes | partial | trusted flow | mock policy cards |
 | Licensing | `/admin/licensing` | yes | yes | partial | pending | license timeline layout |

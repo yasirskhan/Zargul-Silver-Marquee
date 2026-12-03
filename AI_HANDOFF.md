@@ -141,3 +141,7 @@ redirected to the signed-in dashboard. Installer/start replaces the prototype-
 only scenario chooser as the real installation reference. All ten venue setup
 steps now have matching reference and fresh-install captures at three widths.
 The report retains resolved-route validation and VISUAL APPROVAL PENDING.
+
+## December 3 payment-settings GUI increment (verification pending)
+- Manual bank/cash/QR/Easypaisa/JazzCash/Raast methods now appear as accessible responsive provider cards with clear enabled state, masked-account guidance, and no live provider activation. Owner Livewire regression saves wallet selections and checks revision, audit and providerApiEnabled=false.
+- This is a functional layout increment, not full visual parity or production payment acceptance. All other open mock comparisons remain open; complete exact-SHA ten-job CI required.

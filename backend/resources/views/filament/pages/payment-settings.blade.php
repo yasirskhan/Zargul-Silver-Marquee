@@ -13,14 +13,29 @@
 
         <section class="vd-panel">
             <div class="vd-panel-head"><h2>Accepted methods</h2><p>Only enabled methods appear as venue payment instructions.</p></div>
-            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach(['bank_transfer'=>'Bank transfer','cash'=>'Cash','qr'=>'QR / Raast instructions','easypaisa'=>'Easypaisa','jazzcash'=>'JazzCash','raast'=>'Raast'] as $value=>$label)
-                    <label class="flex items-center gap-2 rounded-lg border p-3">
-                        <input type="checkbox" wire:model="methods" value="{{ $value }}">
-                        <span>{{ $label }}</span>
+            <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" role="group" aria-label="Accepted payment methods">
+                @foreach([
+                    'bank_transfer'=>['label'=>'Bank transfer','icon'=>'BANK','detail'=>'Manual transfer using a masked account reference.'],
+                    'cash'=>['label'=>'Cash','icon'=>'CASH','detail'=>'Accept in person and record through authorized Finance.'],
+                    'qr'=>['label'=>'QR instructions','icon'=>'QR','detail'=>'Share your venue QR instructions. No automatic charge.'],
+                    'easypaisa'=>['label'=>'Easypaisa','icon'=>'EASY','detail'=>'Manual wallet payment instructions only.'],
+                    'jazzcash'=>['label'=>'JazzCash','icon'=>'JAZZ','detail'=>'Manual wallet payment instructions only.'],
+                    'raast'=>['label'=>'Raast','icon'=>'RAAST','detail'=>'Manual Raast transfer instructions only.']
+                ] as $value=>$method)
+                    <label wire:key="payment-method-{{ $value }}" class="group flex min-h-28 cursor-pointer items-start gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition hover:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-600 dark:border-gray-700 dark:bg-gray-900">
+                        <input type="checkbox" wire:model.live="methods" value="{{ $value }}" aria-label="Enable {{ $method['label'] }}" class="mt-2 h-4 w-4 shrink-0 accent-emerald-800">
+                        <span class="flex min-w-0 flex-1 flex-col gap-1">
+                            <span class="flex items-center gap-2">
+                                <span aria-hidden="true" class="inline-flex min-h-9 min-w-10 items-center justify-center rounded-lg bg-emerald-50 px-2 text-xs font-bold text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">{{ $method['icon'] }}</span>
+                                <span class="text-sm font-semibold text-gray-900 dark:text-white">{{ $method['label'] }}</span>
+                            </span>
+                            <span class="text-xs leading-relaxed text-gray-600 dark:text-gray-300">{{ $method['detail'] }}</span>
+                            <span class="mt-1 text-xs font-semibold text-emerald-800 dark:text-emerald-300">{{ in_array($value, $methods, true) ? 'Enabled' : 'Disabled' }}</span>
+                        </span>
                     </label>
                 @endforeach
             </div>
+            <p class="mt-3 text-xs text-gray-600 dark:text-gray-300">Wallet and Raast details belong in the manual instructions below. Provider API connections and automatic settlement remain disabled.</p>
         </section>
 
         <section class="vd-panel">
