@@ -229,7 +229,7 @@ test('one fresh VenueDesk and Central installation completes the connected accep
       expect(state().empty.VENUE.tablesBefore).toBe(0);
       expect(state().empty.CENTRAL.tablesBefore).toBe(0);
       await page.goto('/install');
-      await captureGui(page,'install','demo');
+      await captureGui(page,'install','start');
       await page.getByLabel('Operator installation token').fill(process.env.VENUE_INSTALL_TOKEN);
       await page.getByLabel('Company legal name').fill('Fresh Acceptance Venue');
       await page.getByLabel('Owner name', { exact: true }).fill('Fresh Owner');

@@ -46,8 +46,8 @@ for(const m of ref.items) {
     if (!(await exists(target)) && m.area==='venue' && ['login','setup'].includes(m.screen)) {
       target=path.join(fresh,'venue',m.screen+'-'+m.width+'.png');
     }
-  } else if(m.area==='install') {
-    target=path.join(fresh,'install',m.screen+'-'+m.width+'.png');
+  } else if(m.area==='install'||m.area==='setup-steps') {
+    target=path.join(fresh,m.area,m.screen+'-'+m.width+'.png');
   } else qualifier='No real capture is mapped for this area';
   const refPresent=await exists(refPath);
   const livePresent=target?await exists(target):false;

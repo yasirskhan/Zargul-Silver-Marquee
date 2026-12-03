@@ -23,7 +23,8 @@ const SCREENS = [
   ...PUBLIC.map(name => ['public', name]),
   ...VENUE.map(name => ['venue', name]),
   ...CENTRAL.map(name => ['central', name]),
-  ['install', 'demo'],
+  ['install', 'start'],
+  ...Array.from({length:9},(_,i)=>['setup-steps','step-'+(i+2)]),
 ];
 const WIDTHS = [1280, 768, 360];
 const ROOT = 'test-results/gui-parity/approved-mock';
@@ -35,8 +36,27 @@ test('approved mock visual reference: public, VenueDesk, Central and installer a
   for (const [area, name] of SCREENS) {
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 900 });
+      // Set the mock's own first-run state without changing its approved
+      // source. Otherwise installed-only guards silently capture dashboard
+      // for login/setup, and the scenario chooser is mistaken for installer.
+      await page.goto('/docs/approved-gui-mock/dist/index.html#install/demo');
+      const setupStep = area==='setup-steps' ? Number(name.slice(5))-1
+        : area==='venue'&&name==='setup' ? 0 : null;
+      await page.evaluate(({area,name,setupStep})=>{
+        resetInstall(area==='install'||setupStep!==null?'fresh':'installed',
+          !(area==='venue'&&name==='login'));
+        if(setupStep!==null){
+          installState.stage=5;
+          installState.venueStep=setupStep;
+        }
+      },{area,name,setupStep});
+      if(setupStep!==null) await page.evaluate(step=>{
+        setupStep=step;
+        persistInstall();
+      },setupStep);
+      const expectedRoute=setupStep!==null?'install/start':area+'/'+name;
       const response = await page.goto(
-        '/docs/approved-gui-mock/dist/index.html#' + area + '/' + name,
+        '/docs/approved-gui-mock/dist/index.html#' + expectedRoute,
         { waitUntil: 'load' },
       );
       // Chromium returns null for a same-document URL/hash navigation
@@ -97,7 +117,10 @@ test('approved mock visual reference: public, VenueDesk, Central and installer a
       const filename = path.join(directory, name + '-' + width + '.png');
       await page.screenshot({ path: filename, animations: 'disabled', fullPage: false });
       results.push({ area, screen: name, width, screenshot: filename,
-        routeMatches: details.resolvedRoute === area + '/' + name, ...details });
+        routeMatches: details.resolvedRoute === expectedRoute,
+        referenceState: setupStep!==null?'first-run venue step '+(setupStep+1)
+          : area==='venue'&&name==='login'?'installed and signed out'
+          : area==='install'?'new server':'installed and signed in', ...details });
     }
   }
   await writeFile(path.join(ROOT, 'manifest.json'),

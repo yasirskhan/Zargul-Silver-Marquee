@@ -132,3 +132,12 @@ the original conservation and persistence assertions are retained. All nine
 application jobs still require complete verification on this batch's exact SHA.
 Full visual acceptance remains open because artifact transfer was denied as
 recorded above. Do not equate HTTP/style/overflow checks with exact mock parity.
+
+## Accurate mock installation reference state
+
+The reference harness now sets the approved prototype's own first-run state,
+without editing the approved mock. Previously venue/login and venue/setup were
+redirected to the signed-in dashboard. Installer/start replaces the prototype-
+only scenario chooser as the real installation reference. All ten venue setup
+steps now have matching reference and fresh-install captures at three widths.
+The report retains resolved-route validation and VISUAL APPROVAL PENDING.
