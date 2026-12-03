@@ -111,6 +111,19 @@ async function snap(page, name) {
   await page.screenshot({ path: evidence + '/' + name + '.png', fullPage: true });
 }
 
+async function captureGui(page, area, screen) {
+  const original=page.viewportSize() || {width:1280,height:900};
+  const directory=evidence+'/gui-parity/'+area;
+  fs.mkdirSync(directory,{recursive:true});
+  for(const width of [1280,768,360]){
+    await page.setViewportSize({width,height:900});
+    await page.evaluate(()=>document.fonts.ready);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),
+      screen+' horizontal overflow at '+width).toBe(false);
+    await page.screenshot({path:directory+'/'+screen+'-'+width+'.png',fullPage:false,animations:'disabled'});
+  }
+  await page.setViewportSize(original);
+}
 
 async function onboardStaff(page, browser, email, password, role, hallIds) {
   let staffContext;
@@ -180,6 +193,7 @@ test('one fresh VenueDesk and Central installation completes the connected accep
       expect(state().empty.VENUE.tablesBefore).toBe(0);
       expect(state().empty.CENTRAL.tablesBefore).toBe(0);
       await page.goto('/install');
+      await captureGui(page,'install','demo');
       await page.getByLabel('Operator installation token').fill(process.env.VENUE_INSTALL_TOKEN);
       await page.getByLabel('Company legal name').fill('Fresh Acceptance Venue');
       await page.getByLabel('Owner name', { exact: true }).fill('Fresh Owner');
@@ -189,6 +203,9 @@ test('one fresh VenueDesk and Central installation completes the connected accep
       await page.getByLabel('Owner password (at least 12 characters)').fill(ownerPassword);
       await page.getByLabel('Confirm password').fill(ownerPassword);
       await page.getByRole('button', { name: 'Create Owner', exact: true }).click();
+      await page.goto('/admin/login');
+      await expect(page.locator('input[type=email]')).toBeVisible();
+      await captureGui(page,'venue','login');
       await passwordLogin(page, ownerEmail, ownerPassword);
       await expect(page.getByText('Set up', { exact: true })).toBeVisible();
       await enrollMfa(page, ownerPassword);
@@ -206,12 +223,15 @@ test('one fresh VenueDesk and Central installation completes the connected accep
 
     await test.step('Complete and reload all installation stages through the Owner UI', async () => {
       await page.goto('/admin/venue-setup');
+      await expect(page.getByLabel('Legal venue name')).toBeVisible();
+      await captureGui(page,'venue','setup');
       await page.getByLabel('Legal venue name').fill('Fresh Acceptance Venue');
       await page.getByLabel('Contact email').fill(ownerEmail);
       await page.getByLabel('ISO operating currency').fill('PKR');
       await page.getByLabel('IANA timezone').selectOption('Asia/Karachi');
       await page.getByRole('button', { name: 'Save and continue' }).click();
       await expect(page.getByRole('region', { name: 'Halls', exact: true })).toBeVisible();
+      await captureGui(page,'setup-steps','step-2');
       await page.getByLabel('Hall name').first().fill('Fresh Hall One');
       await page.getByLabel('Hall address').first().fill('Synthetic first hall address');
       await page.getByLabel('Hall phone').first().fill('+1 555 0101');
@@ -223,28 +243,36 @@ test('one fresh VenueDesk and Central installation completes the connected accep
       await page.getByLabel('Capacity', { exact: true }).nth(1).fill('160');
       await page.getByRole('button', { name: 'Save and continue' }).click();
       await expect(page.getByRole('region', { name: 'Hall programs', exact: true })).toBeVisible();
+      await captureGui(page,'setup-steps','step-3');
       await page.getByRole('button', { name: 'Save and continue' }).click();
       await expect(page.getByRole('region', { name: 'Seating and guest pricing', exact: true })).toBeVisible();
+      await captureGui(page,'setup-steps','step-4');
       const prices = page.locator('input[wire\\:model$=".guestPriceMinor"]');
       await expect(prices).toHaveCount(2);
       await expect(prices.first()).toBeVisible();
       for (const input of await prices.all()) await input.fill('20000000');
       await page.getByRole('button', { name: 'Save and continue' }).click();
       await expect(page.getByRole('region', { name: 'Add-ons', exact: true })).toBeVisible();
+      await captureGui(page,'setup-steps','step-5');
       await page.getByRole('button', { name: 'Save and continue' }).click();
       await expect(page.getByRole('region', { name: 'Website branding', exact: true })).toBeVisible();
+      await captureGui(page,'setup-steps','step-6');
       await page.getByLabel('Website display name').fill('Fresh Acceptance Website');
       await page.getByRole('button', { name: 'Save and continue' }).click();
       await expect(page.getByRole('region', { name: 'Tenant payment settings', exact: true })).toBeVisible();
+      await captureGui(page,'setup-steps','step-7');
       await page.getByLabel('Approved deposit percentage (5% where applicable)').fill('5');
       await page.getByRole('button', { name: 'Save and continue' }).click();
       await expect(page.getByRole('region', { name: 'Staff invitations', exact: true })).toBeVisible();
+      await captureGui(page,'setup-steps','step-8');
       await page.getByLabel('Staff setup').selectOption('owner_only');
       await page.getByRole('button', { name: 'Save and continue' }).click();
       await expect(page.getByRole('region', { name: 'Installation licensing', exact: true })).toBeVisible();
+      await captureGui(page,'setup-steps','step-9');
       await expect(page.getByText(state().license.licenseId, { exact: true })).toBeVisible();
       await page.getByRole('button', { name: 'Save and continue' }).click();
       await expect(page.getByRole('heading', { name: 'Review', exact: true })).toBeVisible();
+      await captureGui(page,'setup-steps','step-10');
       await page.reload();
       await page.getByRole('button', { name: 'Complete installation' }).click();
       await expect(page.getByText('Venue setup completed').first()).toBeVisible();

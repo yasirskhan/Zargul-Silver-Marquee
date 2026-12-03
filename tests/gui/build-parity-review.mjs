@@ -5,6 +5,7 @@ const root = 'gui-review';
 const approved = path.join(root, 'reference');
 const live = path.join(root, 'live');
 const central = path.join(root, 'central');
+const fresh = path.join(root, 'fresh', 'fresh-install', 'gui-parity');
 const out = path.join(root, 'index.html');
 const widths = [1280, 768, 360];
 
@@ -42,7 +43,12 @@ for(const m of ref.items) {
   } else if(m.area==='public'||m.area==='venue'){
     target=path.join(live,m.area,m.screen+'-'+m.width+'.png');
     facts=byKey.get([m.area,m.screen,m.width].join(':'))||null;
-  } else qualifier='Installer mock has no paired live capture yet';
+    if (!(await exists(target)) && m.area==='venue' && ['login','setup'].includes(m.screen)) {
+      target=path.join(fresh,'venue',m.screen+'-'+m.width+'.png');
+    }
+  } else if(m.area==='install') {
+    target=path.join(fresh,'install',m.screen+'-'+m.width+'.png');
+  } else qualifier='No real capture is mapped for this area';
   const refPresent=await exists(refPath);
   const livePresent=target?await exists(target):false;
   const valid=refPresent&&livePresent&&sameScreen&&(!facts||(facts.status===200&&!facts.error&&!facts.horizontalOverflow));

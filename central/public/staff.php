@@ -158,7 +158,8 @@ if ($method === 'GET' && $path === '/staff') {
 }
 $readPath = $method === 'GET' && in_array($path,
     ['/staff/home','/staff/plans','/staff/team','/staff/audit','/staff/staff','/staff/licenses/expiring'],true)
-    || ($method === 'GET' && str_starts_with((string) $path, '/staff/customers/'));
+    || ($method === 'GET' && str_starts_with((string) $path, '/staff/customers/'))
+    || ($method === 'GET' && preg_match('#^/staff/licenses/[0-9a-f-]{36}/designer-credit$#D', (string) $path) === 1);
 if (($method !== 'POST' && ! $readPath) || ! is_string($path) || ! str_starts_with($path, '/staff/')) {
     centralStaffReply(405, '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Method denied</title></head><body><main><h1>Method not allowed</h1></main></body></html>');
 }

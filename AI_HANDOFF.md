@@ -90,3 +90,19 @@ return (phase12-external-out.spec.mjs:115). Its missing success message had no
 logged validation diagnosis. Add response/visible-validation diagnostics while
 preserving the same actual operation, MFA identities and stock assertions.
 Read current exact-SHA results; do not infer that this earlier failure is fixed.
+
+## Complete capture coverage and Central integration corrections
+
+Follow-on source `afb67ea631dc8af7e54df85f6f13dde7714e685c`,
+run `47035029011`: Central integration detected the missing public-vhost GET
+allowance for the new finite designer route and the removed CSRF proof in the
+legacy protected queue form. The current batch fixes the exact allowlist and
+retains the protected POST form alongside a link to the new designer workspace.
+No generic license GET allowance or mutation-by-GET is introduced.
+
+Fresh-install screenshots now cover first bootstrap, anonymous VenueDesk login
+and every setup step at 1280/768/360 using the actual connected installation.
+Capture checks reject horizontal overflow and preserve the original viewport.
+The visual report consumes those actual fresh-install captures. It does not
+infer human visual acceptance from their presence. Screenshot download remains
+blocked as recorded above. All application jobs require exact current-SHA CI.

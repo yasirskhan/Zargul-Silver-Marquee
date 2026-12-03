@@ -546,3 +546,16 @@ No NEW defect was discovered by this documentation-only policy change. Existing 
   fixes only the raw attribute matcher. The tests still require published
   content, every route's own heading and signed/disabled credit behavior.
 - Exact follow-on full hosted CI required before verification.
+
+
+## BUG-GUI-20261203-004 — New Central designer page missing vhost allowance
+
+- `afb67ea`, run `47035029011`: authenticated browser received 405 on the
+  new finite GET designer-credit route, while the new internal route worked.
+  The queue renderer also removed a legacy protected POST form whose CSRF proof
+  is explicitly required by existing paid-license tests.
+- Current batch adds only the finite read route to the front-controller read
+  allowance and retains that protected form alongside the new read-page link.
+  GET configure/logout remain denied; session/customer/role rechecks remain.
+- Existing paid-license, WEB-012 and real Central browser tests must pass,
+  including new foreign/role denials, before verification.

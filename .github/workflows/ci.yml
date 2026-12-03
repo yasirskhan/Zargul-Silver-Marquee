@@ -750,7 +750,7 @@ jobs:
     # Generates review evidence even if a source browser suite fails, explicitly
     # listing any missing screenshots. SUCCESS here means report generation only.
     if: always()
-    needs: [editor-browser-e2e, authenticated-panel-e2e, central-browser-e2e]
+    needs: [editor-browser-e2e, authenticated-panel-e2e, central-browser-e2e, fresh-install-acceptance]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -775,6 +775,12 @@ jobs:
         with:
           name: central-browser-evidence
           path: gui-review/central
+      - name: Download fresh installer, setup and anonymous login captures
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: fresh-install-acceptance-${{ github.sha }}
+          path: gui-review/fresh
       - name: Build complete side-by-side GUI gap report
         run: node tests/gui/build-parity-review.mjs
       - name: Upload visual comparison report and all paired screenshots

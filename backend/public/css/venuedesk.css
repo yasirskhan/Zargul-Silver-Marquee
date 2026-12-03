@@ -365,3 +365,11 @@ body,.fi-body {font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI'
 .vd-photo-card code{display:block;padding:0 14px 14px;overflow-wrap:anywhere;color:var(--vd-muted);font-size:10px}
 .vd-photo-card input{accent-color:var(--vd-forest);width:18px;height:18px;flex:none}
 @media(max-width:540px){.vd-photo-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Secure sign-in uses the same approved card and field treatment. */
+.fi-simple-layout{background:var(--vd-cream)}
+.fi-simple-main{border:1px solid var(--vd-line);border-radius:11px!important;
+  background:#fff;box-shadow:var(--vd-shadow);max-width:440px}
+.fi-simple-header-heading{font:700 30px/1.14 Georgia,'Times New Roman',serif!important;color:var(--vd-forest)}
+.fi-simple-main .fi-input-wrp{border-radius:7px!important;border-color:#cfd8cd}
+.fi-simple-main .fi-btn-color-primary{border-radius:7px!important;background:var(--vd-forest)!important;color:#fff!important}
